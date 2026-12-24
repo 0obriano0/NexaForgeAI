@@ -30,6 +30,12 @@ Tauri 啟動先註冊 single-instance，由第一個程序還原、顯示與聚�
 
 src-tauri/src/hardware.rs 用 Windows GetSystemTimes 的取樣差計算忙碌比例，多處理器群組回報無法取得。sysinfo 讀取 CPU 型號、記憶體及作業系統，固定磁碟使用 GetDiskFreeSpaceExW。GPU 獨立執行緒等待上限 750 毫秒，整次取樣上限 4 秒。使用系統目錄的 NVML 讀第一張 NVIDIA 卡，欠缺時退回 Vulkan 實體裝置或 PCI 顯示卡名稱。CUDA 以驅動初始化及裝置數檢查，Vulkan 以實體 GPU 列舉檢查。此處只驗驅動辨識，未跑推理。
 
+## 本地推理 0.2.0
+
+- 前端單一 Pinia store 接收 engine_info、model_list、engine_status 與 engine_logs。選取以 model_list 或 pick_gguf 返回的本機路徑為識別。engine_start 從後端重新核對清單、雜湊、即時可用 VRAM 及官方檔案。engine_stop 只回收本程式的子程序。engine_ask 回傳單次文字與伺服器的生成速率。
+- 只匯入官方 Windows CUDA 13.5 b13368 解壓目錄。engine_import 驗證所有 DLL 與伺服器後記住位置。預設從本機的 NexaForgeData/engines/llama.cpp/b13368 探測，使用者另選位置優先。手選 GGUF 只供本次使用，不搬檔。正式設定與測試設定分開。
+- 模型檢查、啟動、請求與日誌讀取使用背景執行緒。啟停序列化，測試訊息不阻塞停止。推理只經 Rust 存取 127.0.0.1，無需網路或 Python。
+
 ## 後續邊界
 
-Phase 2 才新增引擎管理。引擎各自運行於獨立程序，預留啟停、取消、健康檢查、埠衝突及回收。Python FastAPI 僅供需要它的擴充服務，版本待相容性驗證。後續聊天、模型、任務沿用 SQLite 遷移管理。
+Python FastAPI 僅供需要它的擴充服務，版本待相容性驗證。後續聊天、模型、任務沿用 SQLite 遷移管理。

@@ -16,7 +16,7 @@ pub struct Snapshot {
     gpu_usage: Option<u32>,
     gpu_temp: Option<u32>,
     vram_total: Option<f64>,
-    vram_free: Option<f64>,
+    pub(crate) vram_free: Option<f64>,
     ram_total: Option<f64>,
     ram_free: Option<f64>,
     os: Option<String>,

@@ -1,32 +1,34 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { PanelLeftClose, PanelLeftOpen, Box, CircuitBoard, Download, Bell, ListChecks, ShieldCheck } from 'lucide-vue-next'
+import { ArrowLeft, ChevronDown, Settings, FolderClosed, MessageSquare, PanelLeftClose, PanelLeftOpen, Box, CircuitBoard, Download, Bell, ListChecks, ShieldCheck } from 'lucide-vue-next'
+import { useInference } from './stores/inference'
 import { useStudioStore } from './stores/studio'
-import { navigation } from './navigation'
+import { primary, groups, management, modes, creative } from './navigation'
 import { pct, gb, used } from './metrics'
 import { version } from '../package.json'
 
 const store = useStudioStore()
+const ai = useInference()
 const route = useRoute()
 const main = ref<HTMLElement>()
 const s = computed(() => store.snapshot)
-const narrow = window.matchMedia('(max-width: 970px)')
-const compact = ref(narrow.matches)
-const override = ref<boolean>()
-const collapsed = computed(() => override.value ?? (compact.value || !!store.settings?.collapsed))
-const onResize = () => { compact.value = narrow.matches; override.value = undefined }
-async function toggle() {
-  const next = !collapsed.value
-  if (compact.value || !store.settings) override.value = next
-  else if (await store.save({...store.settings, collapsed:next})) override.value = undefined
+const collapsed = computed(() => !!store.settings?.collapsed)
+const isSettings = (path:string) => management.some(x => x.path === path)
+const managing = computed(() => isSettings(route.path))
+const previous = ref('/')
+function active(path:string) {
+  return route.path === path || (path === '/' ? modes : path === '/create' ? creative : []).some(x => x.path === route.path)
 }
-watch(() => route.path, () => {
-  if (compact.value) override.value = undefined
+async function toggle() {
+  if (store.settings) await store.save({...store.settings, collapsed:!collapsed.value})
+}
+watch(() => route.path, (path, old) => {
+  if (isSettings(path) && !isSettings(old)) previous.value = old
   main.value?.scrollTo(0,0)
 })
-onMounted(() => { store.start(); narrow.addEventListener('change', onResize) })
-onBeforeUnmount(() => { store.stop(); narrow.removeEventListener('change', onResize) })
+onMounted(()=>{store.start();ai.monitor()})
+onBeforeUnmount(()=>{store.stop();ai.dispose()})
 </script>
 
 <template>
@@ -38,22 +40,39 @@ onBeforeUnmount(() => { store.stop(); narrow.removeEventListener('change', onRes
           <path fill="#aa94ff" d="M2 7L9 3L30 25L23 29Z"/>
         </svg>
         <strong>NexaForge <span>AI</span></strong>
+        <button class="sidebar-toggle" @click="toggle" :disabled="store.saving || !store.settings" :aria-label="collapsed ? '展開導覽列' : '收合導覽列'" :title="collapsed ? '展開導覽列' : '收合導覽列'">
+          <component :is="collapsed ? PanelLeftOpen : PanelLeftClose"/>
+        </button>
       </div>
-      <nav aria-label="主選單">
-        <template v-for="(item, i) in navigation" :key="item.path">
-          <div v-if="[1,8,11].includes(i)" class="nav-section"><span>{{ i === 1 ? '工作室' : i === 8 ? '模型與引擎' : '管理' }}</span></div>
-          <RouterLink :to="item.path" :title="item.title" :aria-label="item.title">
+      <template v-if="managing">
+        <RouterLink class="side-link back" :to="previous" title="返回" aria-label="返回"><ArrowLeft/><span>返回</span></RouterLink>
+        <nav aria-label="設定選單">
+          <template v-for="group in groups" :key="group.label">
+            <div class="nav-section"><span>{{ group.label }}</span></div>
+            <RouterLink v-for="item in group.items" :key="item.path" :to="item.path" :title="item.title" :aria-label="item.title">
+              <component :is="item.icon"/><span>{{ item.title }}</span>
+            </RouterLink>
+          </template>
+        </nav>
+      </template>
+      <template v-else>
+        <nav aria-label="主選單">
+          <RouterLink v-for="item in primary" :key="item.path" :to="item.path" :class="{chosen:active(item.path)}" :title="item.title" :aria-label="item.title">
             <component :is="item.icon"/><span>{{ item.title }}</span>
           </RouterLink>
-        </template>
-      </nav>
-      <button class="sidebar-toggle" @click="toggle" :disabled="store.saving" :aria-label="collapsed ? '展開導覽列' : '收合導覽列'" :title="collapsed ? '展開導覽列' : '收合導覽列'">
-        <component :is="collapsed ? PanelLeftOpen : PanelLeftClose"/><span>收合導覽列</span>
-      </button>
+          <div v-if="!collapsed" class="library">
+            <details open><summary><FolderClosed/>專案<ChevronDown/></summary><p>還沒有專案</p></details>
+            <details open><summary><MessageSquare/>單獨的對話<ChevronDown/></summary><p>還沒有對話</p></details>
+          </div>
+        </nav>
+        <div class="settings-anchor">
+          <RouterLink class="side-link" to="/settings" title="設定" aria-label="設定"><Settings/><span>設定</span></RouterLink>
+        </div>
+      </template>
     </aside>
     <header>
-      <div class="model"><Box/>未載入模型</div>
-      <div class="engine"><CircuitBoard/>引擎未啟動</div>
+      <RouterLink class="model" to="/models"  :title="ai.active ? ai.status?.name || '已安裝模型' : '查看已安裝模型'"><Box/><span>{{ ai.active ? ai.status?.name : '未載入模型' }}</span><ChevronDown/></RouterLink>
+      <RouterLink class="engine" to="/engines" :class="{online:ai.ready}"><CircuitBoard/>{{ ai.ready ? 'CUDA · 運作中' : ai.label }}</RouterLink>
       <div class="top-stats">
         <span>GPU <b>{{ pct(s?.gpuUsage) }}</b></span>
         <span>VRAM <b>{{ gb(used(s?.vramTotal,s?.vramFree)) }}</b></span>
@@ -63,16 +82,19 @@ onBeforeUnmount(() => { store.stop(); narrow.removeEventListener('change', onRes
     </header>
     <main ref="main">
       <div class="content">
-        <div v-if="store.settingsError && route.path !== '/settings'" class="alert" role="alert">
+        <div v-if="store.settingsError && !['/settings','/storage'].includes(route.path)" class="alert" role="alert">
           {{ store.settingsError }} <button @click="store.reloadSettings()">重新讀取</button>
+        </div>
+        <div v-if="ai.status?.error && !['/engines','/models'].includes(route.path)" class="alert" role="alert">
+          {{ ai.status.error }} <RouterLink to="/engines">查看引擎日誌</RouterLink>
         </div>
         <RouterView :key="route.path"/>
       </div>
     </main>
     <footer>
       <span><ShieldCheck/>本機服務{{ store.settings || s ? '運作中' : store.hardwareError ? '無法取得' : '連線中' }}</span>
-      <span><ListChecks/>執行中 0</span>
-      <span class="ml-auto"><Bell/>{{ store.settingsError || store.hardwareError ? '請查看系統提示' : '無新通知' }}</span>
+      <RouterLink to="/tasks"><ListChecks/>執行中 {{ ai.asking || ai.launching ? 1 : 0 }}</RouterLink>
+      <span class="ml-auto"><Bell/>{{ store.settingsError || store.hardwareError || ai.status?.error ? '請查看系統提示' : '無新通知' }}</span>
       <span>v{{ version }}</span>
     </footer>
   </div>

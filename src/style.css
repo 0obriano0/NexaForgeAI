@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @source "./**/*.vue";
 @import "./settings.css";
+@import "./workspace.css";
 
 :root {
   color-scheme:dark; font:14px/1.5 "Segoe UI Variable","Segoe UI","Microsoft JhengHei UI",sans-serif;
@@ -16,22 +17,21 @@ svg.lucide { width:18px; height:18px; flex-shrink:0; stroke-width:1.8; }
 h1 { font-size:25px; font-weight:650; letter-spacing:.02em; line-height:36px; }
 h2 { font-size:16px; font-weight:600; display:flex; align-items:center; gap:10px; }
 p { color:var(--muted); font-size:13px; }
-.shell { display:grid; height:100dvh; grid-template-columns:214px minmax(0,1fr); grid-template-rows:57px 1fr 32px; }
+.shell { display:grid; height:100dvh; grid-template-columns:240px minmax(0,1fr); grid-template-rows:57px minmax(0,1fr) 32px; }
 .shell.collapsed { grid-template-columns:66px minmax(0,1fr); }
 aside { grid-row:1/3; background:#15161d; border-right:1px solid var(--border); min-height:0; display:flex; flex-direction:column; }
 .brand { height:68px; display:flex; align-items:center; gap:10px; padding:0 20px; flex-shrink:0; }
 .brand strong { font-size:19px; letter-spacing:-.55px; font-weight:660; white-space:nowrap; }
 .brand span { color:var(--primary); }
 nav { overflow-y:auto; overflow-x:hidden; flex:1; padding:0 12px 6px; }
-nav a,.sidebar-toggle { font-size:14px; display:flex; align-items:center; gap:13px; padding:0 13px; color:#b9becd; height:clamp(32px,4.25vh,43px); border-radius:7px; }
-nav a svg,.sidebar-toggle svg { color:#939aaf; }
-nav a:hover,.sidebar-toggle:hover,.live button:hover { background:#232530; color:white; }
-nav a.router-link-active { color:#c1b5ff; font-weight:600; background:linear-gradient(95deg,#352e59,#282440); box-shadow:inset 0 0 0 1px #493e7866; }
-nav a.router-link-active svg { color:#ad9aff; }
+nav a,.side-link { font-size:14px; display:flex; align-items:center; gap:13px; padding:0 13px; color:#b9becd; height:clamp(32px,4.25vh,43px); border-radius:7px; }
+nav a svg,.side-link svg { color:#939aaf; }
+nav a:hover,.side-link:hover,.sidebar-toggle:hover,.live button:hover { background:#232530; color:white; }
+nav a:is(.router-link-active,.chosen) { color:#c1b5ff; font-weight:600; background:linear-gradient(95deg,#352e59,#282440); box-shadow:inset 0 0 0 1px #493e7866; }
+nav a:is(.router-link-active,.chosen) svg { color:#ad9aff; }
 .nav-section { display:flex; align-items:center; height:clamp(27px,4.25vh,48px); padding:6px 13px 0; font-size:11px; letter-spacing:.1em; color:#858da3; }
-.sidebar-toggle { margin:5px 12px 10px; flex-shrink:0; color:var(--muted); font-size:13px; }
 .collapsed aside span,.collapsed .brand strong { display:none; }
-.collapsed .brand,.collapsed nav a,.collapsed .sidebar-toggle { justify-content:center; padding:0; }
+.collapsed .brand,.collapsed nav a,.collapsed .side-link { justify-content:center; padding:0; }
 .collapsed .nav-section { border-bottom:1px solid var(--border); height:8px; margin:0 5px 8px; padding:0; }
 header,footer,header>div,footer span,.top-stats,.live,.row,.legend,.legend button,.metric-label,.drive strong,.spec,.backends,.specs a,.metric p { display:flex; align-items:center; }
 header,footer { background:#15161c; color:#a9afc1; gap:22px; padding:0 28px; font-size:13px; }
@@ -117,10 +117,10 @@ main { overflow:auto; min-height:0; background:radial-gradient(ellipse at 30% -5
   .top-stats { gap:9px; }
   header>div { gap:4px; }
 }
-@media(max-width:875px) {
+@media(max-width:945px) {
   .metrics,.drives { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .dashboard-grid { grid-template-columns:minmax(0,1fr); }
-  .shell { grid-template-rows:auto 1fr 32px; }
+  .shell { grid-template-rows:auto minmax(0,1fr) 32px; }
   header { flex-wrap:wrap; padding:9px 16px; gap:6px 16px; }
   .top-stats { order:4; width:100%; gap:22px; }
   .downloads { margin-left:auto; }
@@ -134,7 +134,7 @@ main { overflow:auto; min-height:0; background:radial-gradient(ellipse at 30% -5
 }
 @media(max-height:800px) {
   .brand { height:55px; }
-  nav a,.sidebar-toggle { height:32px; }
+  nav a,.side-link { height:32px; }
   .nav-section { height:26px; }
   .content { padding-top:16px; }
   .heading { margin-bottom:14px; }

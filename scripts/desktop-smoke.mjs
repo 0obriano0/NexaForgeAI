@@ -1,123 +1,110 @@
-// Connect only to the local, hidden, explicitly launched test window.
+// Connect only to the hidden Tauri test window on the local machine.
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-
-const stage = process.argv[2]
-assert(['capture', 'reopen', 'installed'].includes(stage))
 const browser = await chromium.connectOverCDP('http://127.0.0.1:19227')
 try {
-  const page = browser.contexts()[0].pages().find(p =>
-    new URL(p.url()).origin === (stage === 'installed' ? 'http://tauri.localhost' : 'http://127.0.0.1:1420'))
-  assert(page, '找不到本機測試視窗')
-  page.setDefaultTimeout(6000)
+  const page = browser.contexts()[0].pages().find(p => new URL(p.url()).origin === 'http://127.0.0.1:1420')
+  assert(page)
+  const root = '.cache/sidebar-regression/'
+  mkdirSync(root,{recursive:true})
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
+  page.setDefaultTimeout(5000)
   const cdp = await page.context().newCDPSession(page)
-  const root = 'docs/testing/phase-1'
-  mkdirSync(root,{ recursive:true })
-  const invoke = command => page.evaluate(cmd => window.__TAURI_INTERNALS__.invoke(cmd),command)
-  const nav = page.locator('nav a')
-  const settings = () => nav.nth(15).click()
+  const invoke = cmd => page.evaluate(cmd => window.__TAURI_INTERNALS__.invoke(cmd),cmd)
+  const link = name => page.getByRole('link',{name,exact:true})
   const button = name => page.getByRole('button',{name,exact:true})
-  const shot = async name => {
-    await page.waitForTimeout(450)
-    const layout = await page.evaluate(() => ['nav','main','header','footer','.content','.metrics','.row','.section'].flatMap(
-      sel => [...document.querySelectorAll(sel)].filter(el => el.scrollWidth>el.clientWidth+1).map(()=>sel)))
-    assert.deepEqual(layout,[])
-    const dims = await page.evaluate(()=>[innerWidth,innerHeight,devicePixelRatio])
-    console.log(name,dims)
-    if (name === 'high-dpi' || name === 'compact') {
-      const {data} = await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,
-        clip:{x:0,y:0,width:dims[0],height:dims[1],scale:1}})
-      writeFileSync(root+'/'+name+'.png',Buffer.from(data,'base64'))
-    } else await page.screenshot({path:root+'/'+name+'.png'})
+  const pages = []
+  async function visit(name,title=name,dev=false) {
+    await link(name).click()
+    await page.getByRole('heading',{level:1,name:title,exact:true}).waitFor()
+    if(dev) assert.match(await page.locator('main').innerText(),/開發中/)
+    pages.push(title)
   }
-  await page.locator('h1').waitFor()
+  async function shot(name) {
+    await page.waitForTimeout(400)
+    const dims = await page.evaluate(()=> {
+      const overflow = [...document.querySelectorAll('aside,nav,main,header,footer,.content,.section')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.tagName)
+      return {width:innerWidth,height:innerHeight,overflow}
+    })
+    console.log(name,dims)
+    assert.deepEqual(dims.overflow,[])
+    const {data} = await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,
+      clip:{x:0,y:0,width:dims.width,height:dims.height,scale:1}})
+    writeFileSync(root+name+'.png',Buffer.from(data,'base64'))
+  }
+  await cdp.send('Emulation.clearDeviceMetricsOverride')
   assert.equal(await invoke('plugin:window|is_visible'),false)
   assert.equal(await invoke('plugin:window|is_focused'),false)
-  await nav.first().click()
-  await page.locator('.metric strong:not(.missing)').first().waitFor()
-  const before = await invoke('load_settings')
-  console.log(stage,before.interval)
-  if (stage === 'capture') {
-    const samples = []
-    for (let i=0;i<3;i++) {
-      const reading = await invoke('hardware_snapshot')
-      const smi = execFileSync('nvidia-smi.exe',[
-        '--query-gpu=name,utilization.gpu,temperature.gpu,memory.total,memory.free,memory.used',
-        '--format=csv,noheader,nounits'],{encoding:'utf8',windowsHide:true}).trim()
-      const windows = JSON.parse(execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
-        "$cpu=Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter \"Name='_Total'\"; $os=Get-CimInstance Win32_OperatingSystem; [pscustomobject]@{cpu=$cpu.PercentProcessorTime;ramTotalKiB=$os.TotalVisibleMemorySize;ramFreeKiB=$os.FreePhysicalMemory} | ConvertTo-Json -Compress"],{encoding:'utf8',windowsHide:true}))
-      for (const k of ['cpuUsage','gpuUsage','ramFree','ramTotal','vramTotal','vramFree']) assert(Number.isFinite(reading[k]),k)
-      assert(!/remote/i.test(reading.gpuName))
-      assert(smi.startsWith(reading.gpuName))
-      samples.push({time:new Date().toISOString(),reading,smi,windows})
-      await page.waitForTimeout(1500)
-    }
-    writeFileSync(root+'/hardware.json',JSON.stringify(samples,null,2)+'\n')
-    await button('3 分').click()
-    assert.equal(await button('3 分').getAttribute('aria-pressed'),'true')
-    await button('1 分').click()
-    await button('CPU').click()
-    assert.equal(await button('CPU').getAttribute('aria-pressed'),'false')
-    await button('CPU').click()
-    await button('立即更新').click()
-    await shot('home')
-    await cdp.send('Emulation.setDeviceMetricsOverride',{width:800,height:600,deviceScaleFactor:1,mobile:false})
-    await shot('compact')
-    await cdp.send('Emulation.setDeviceMetricsOverride',{width:1280,height:850,deviceScaleFactor:2,mobile:false})
-    await shot('high-dpi')
-    await cdp.send('Emulation.clearDeviceMetricsOverride')
-    assert.equal(await nav.count(),16)
-    const pages = []
-    for (let i=0;i<16;i++) {
-      const title = await nav.nth(i).getAttribute('aria-label')
-      await nav.nth(i).click()
-      await page.getByRole('heading',{level:1,name:title,exact:true}).waitFor()
-      if (![0,13,15].includes(i)) assert.match(await page.locator('main').innerText(),/開發中/)
-      pages.push(title)
-    }
-    await shot('settings')
-    await page.locator('form input').first().fill('relative')
-    await button('儲存設定').click()
-    await page.locator('[role=alert]').waitFor()
-    assert.deepEqual(await invoke('load_settings'),before)
-    await button('還原變更').click()
-    await button('1 秒').click()
-    await page.locator('form input').first().fill('E:\\NexaForgeData\\驗收 模型')
-    await button('儲存設定').click()
-    await page.getByText('設定已儲存').waitFor()
-    const after = await invoke('load_settings')
-    assert.equal(after.interval,1)
-    assert.equal(after.modelDir,'E:\\NexaForgeData\\驗收 模型')
-    writeFileSync('.cache/smoke.json',JSON.stringify({before,after,pages}))
-    console.log(pages)
-  } else if (stage === 'reopen') {
-    const {readFileSync} = await import('node:fs')
-    const saved = JSON.parse(readFileSync('.cache/smoke.json','utf8'))
-    assert.deepEqual(before,saved.after)
-    await settings()
-    assert.equal(await page.locator('form input').first().inputValue(),before.modelDir)
-    assert.equal(await button('1 秒').getAttribute('aria-pressed'),'true')
-    await page.locator('form input').first().fill(saved.before.modelDir)
-    await button(saved.before.interval+' 秒').click()
-    await button('儲存設定').click()
-    await page.getByText('設定已儲存').waitFor()
-    assert.deepEqual(await invoke('load_settings'),saved.before)
-    await button('收合導覽列').click()
-    await button('展開導覽列').click()
-    await button('收合導覽列').waitFor()
-    writeFileSync(root+'/navigation.json',JSON.stringify({...saved,afterRestart:before,restored:true},null,2)+'\n')
-  } else {
-    assert.equal(await page.locator('.metric strong:not(.missing)').count(),4)
-    await shot('installed')
-    await settings()
-    await page.locator('form').waitFor()
+  await page.goto('http://127.0.0.1:1420/#/')
+  await page.reload()
+  await page.getByText('還沒有專案').waitFor()
+  const before=await invoke('load_settings')
+  await page.waitForFunction(()=> document.querySelector('.top-stats')?.innerText.includes('%'))
+  await shot('workspace')
+  for(const name of ['AI 對話','AI Agent','程式工作室']) {
+    await visit(name,name,true)
+    await visit('新對話')
   }
+  await visit('搜尋','搜尋',true)
+  for(const name of ['圖片生成','影片生成','語音工作室','工作流程']) {
+    await visit('創作工作室')
+    await visit(name,name,true)
+  }
+  await visit('知識庫','私人知識庫',true)
+  await visit('執行中 0','任務管理',true)
+  await page.locator('header .model').click()
+  await page.getByRole('heading',{name:'已安裝模型',level:1}).waitFor()
+  await visit('返回','任務管理')
+  await visit('設定','一般設定')
+  const interval=before.interval===1?2:1
+  for(const value of [interval,before.interval]){
+    await button(value+' 秒').click()
+    await button('儲存設定').click()
+    await page.getByText('設定已儲存').waitFor()
+    assert.equal((await invoke('load_settings')).interval,value)
+  }
+  await visit('儲存位置')
+  await page.locator('#modelDir').waitFor()
+  await shot('settings')
+  await page.locator('#modelDir').fill('relative')
+  await button('儲存設定').click()
+  await page.locator('[role=alert]').waitFor()
+  await button('還原變更').click()
+  assert.deepEqual(await invoke('load_settings'),before)
+  for (const name of ['已安裝模型','模型商店','推理引擎','外掛中心']) await visit(name,name,['模型商店','外掛中心'].includes(name))
+  await visit('硬體監控')
+  assert.equal(await page.locator('.metric strong:not(.missing)').count(),4)
+  const samples = []
+  for(let i=0;i<2;i++){
+    const data=await invoke('hardware_snapshot')
+    const smi=execFileSync('nvidia-smi.exe',['--query-gpu=name,memory.free','--format=csv,noheader'],{windowsHide:true,encoding:'utf8'}).trim()
+    assert(smi.startsWith(data.gpuName))
+    samples.push({time:new Date(),gpu:data.gpuName,cpu:data.cpuUsage,free:data.vramFree,smi})
+    await page.waitForTimeout(1200)
+  }
+  await button('立即更新').click()
+  await button('3 分').click()
+  await button('CPU').click()
+  assert.equal(await button('CPU').getAttribute('aria-pressed'),'false')
+  await visit('返回','任務管理')
+  await visit('新對話')
+  await button('收合導覽列').click()
+  await button('展開導覽列').click()
+  await button('收合導覽列').waitFor()
+  assert.deepEqual(await invoke('load_settings'),before)
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:720,height:520,deviceScaleFactor:1,mobile:false})
+  const bottom=await link('設定').boundingBox()
+  assert(bottom.y>=0 && bottom.y+bottom.height<=520)
+  assert.equal(await page.locator('nav').evaluate(e=>e.scrollTop),0)
+  await shot('minimum')
+  await visit('設定','一般設定')
+  await visit('儲存位置')
+  assert(await page.locator('main').evaluate(e=>e.scrollWidth<=e.clientWidth))
+  await cdp.send('Emulation.clearDeviceMetricsOverride')
   assert.deepEqual(errors,[])
-  console.log('PASS',stage)
-} finally {
-  await browser.close()
-}
+  writeFileSync(root+'checks.json',JSON.stringify({pages:[...new Set(pages)],bottom,samples,errors},null,2)+'\n')
+  console.log('PASS')
+} finally { await browser.close() }

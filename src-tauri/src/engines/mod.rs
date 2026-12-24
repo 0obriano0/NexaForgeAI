@@ -1,0 +1,177 @@
+pub mod catalog;
+pub mod runtime;
+use crate::{hardware, settings};
+use catalog::Model;
+use runtime::Runtime;
+use serde::Serialize;
+use sha2::{Digest,Sha256};
+use std::{collections::BTreeMap, fs, io::Read, os::windows::fs::MetadataExt, path::{Path,PathBuf},
+    sync::{Arc,Mutex,atomic::{AtomicUsize,Ordering}}};
+
+#[derive(Serialize)]
+#[serde(rename_all="camelCase")]
+pub struct EngineInfo {
+    dir: PathBuf,
+    verified: bool,
+    problem: Option<String>,
+    bytes: u64,
+}
+
+#[derive(Serialize)]
+pub struct Library {
+    models: Vec<Model>,
+    warnings: Vec<String>,
+}
+
+pub struct Manager {
+    pub runtime: Runtime,
+    pub db: PathBuf,
+    manual: Mutex<Vec<Model>>,
+    gate: Mutex<()>,
+    generation: AtomicUsize,
+}
+pub type Shared = Arc<Manager>;
+
+fn default_dir() -> PathBuf {
+    let cache = settings::Settings::default().cache_dir;
+    Path::new(&cache).parent().unwrap_or(Path::new("")).join(r"engines\llama.cpp\b13368")
+}
+
+fn local(path:&Path) -> Result<(),String> {
+    if !hardware::fixed_drives().iter().any(|d| path.starts_with(d)) ||
+        path.components().any(|c| matches!(c,std::path::Component::ParentDir)) {
+        return Err("請選擇本機固定磁碟的引擎資料夾。".into())
+    }
+    for p in path.ancestors().collect::<Vec<_>>().into_iter().rev() {
+        let meta=fs::symlink_metadata(p).map_err(|e|format!("無法存取引擎位置：{e}"))?;
+        if meta.file_attributes() & 0x400 != 0 { return Err("引擎路徑不可含重新導向連結。".into()) }
+    }
+    Ok(())
+}
+
+// Only the server and its matching, official DLL set are trusted. Never probe
+// an unknown executable by running it with --version.
+fn validate(dir:&Path) -> Result<u64,String> {
+    local(dir)?;
+    let expected:BTreeMap<String,String> = serde_json::from_str(include_str!("b13368.json"))
+        .map_err(|_|"引擎校驗清單錯誤。")?;
+    let io=|e|format!("無法驗證引擎：{e}");
+    for file in fs::read_dir(dir).map_err(io)? {
+        let file=file.map_err(io)?;
+        let name=file.file_name().to_string_lossy().to_string();
+        if name.to_ascii_lowercase().ends_with(".dll") && !expected.contains_key(&name) {
+            return Err("資料夾含非官方 DLL，請使用乾淨的 b13368 目錄。".into())
+        }
+    }
+    let mut total=0;
+    let mut buf=vec![0u8;1024*1024];
+    for (name,digest) in expected {
+        let path=dir.join(&name);
+        let meta=fs::symlink_metadata(&path).map_err(|e|format!("缺少或無法開啟 {name}：{e}"))?;
+        if !meta.is_file() || meta.file_attributes() & 0x400 != 0 {
+            return Err(format!("{name} 並非一般檔案。"))
+        }
+        let mut file=fs::File::open(path).map_err(io)?;
+        let mut hash=Sha256::new();
+        loop {
+            let n=file.read(&mut buf).map_err(io)?;
+            if n==0 {break}
+            hash.update(&buf[..n]);
+            total+=n as u64;
+        }
+        let actual:String=hash.finalize().iter().map(|v|format!("{v:02x}")).collect();
+        if actual!=digest { return Err(format!("{name} SHA-256 與官方 b13368 版本不符。")) }
+    }
+    Ok(total)
+}
+
+impl Manager {
+    pub fn new(folder:PathBuf)->Shared {
+        Arc::new(Self{runtime:Runtime::new(folder.join("logs")), db:folder.join("settings.sqlite3"),
+            manual:Mutex::default(),gate:Mutex::default(),generation:AtomicUsize::new(0)})
+    }
+
+    fn location(&self)->PathBuf {
+        fs::read_to_string(self.db.with_file_name("engine-path.txt"))
+            .map(PathBuf::from).unwrap_or_else(|_|default_dir())
+    }
+
+    pub fn info(&self,selected:Option<PathBuf>)->Result<EngineInfo,String> {
+        let dir=selected.clone().unwrap_or_else(||self.location());
+        let result=validate(&dir);
+        if selected.is_none() {
+            if let Err(e)=&result { self.runtime.record(e); }
+        }
+        if selected.is_some() {
+            result.as_ref().map_err(Clone::clone)?;
+            fs::write(self.db.with_file_name("engine-path.txt"),dir.to_str().ok_or("無法儲存此路徑。")?)
+                .map_err(|e|format!("無法儲存引擎位置：{e}"))?;
+            self.runtime.record("已匯入並驗證 llama.cpp b13368。");
+        }
+        Ok(EngineInfo{dir,verified:result.is_ok(),bytes:result.as_ref().copied().unwrap_or(0),problem:result.err()})
+    }
+
+    pub fn library(&self)->Result<Library,String>{
+        let current=settings::load(&self.db)?.model_dir;
+        let shared=settings::Settings::default().model_dir;
+        let mut models=vec![];
+        let mut warnings=vec![];
+        let mut roots=vec![current.clone()];
+        if !current.eq_ignore_ascii_case(&shared) {roots.push(shared)}
+        for root in roots.into_iter().filter(|s|!s.is_empty()) {
+            match catalog::scan(Path::new(&root)) {
+                Ok(entries)=>models.extend(entries),
+                Err(e)=>{ self.runtime.record(&e); warnings.push(e) }
+            }
+        }
+        for item in self.manual.lock().unwrap().iter() {
+            if !models.iter().any(|m|m.path==item.path) {models.push(item.clone())}
+        }
+        Ok(Library{models,warnings})
+    }
+
+    pub fn pick(&self,path:PathBuf)->Result<Model,String>{
+        let model=catalog::inspect(&path)?;
+        if let Some(listed)=self.library()?.models.into_iter().find(|m|m.path==path) {
+            return Ok(listed)
+        }
+        let mut manual=self.manual.lock().unwrap();
+        if !manual.iter().any(|m|m.path==model.path) {manual.push(model.clone())}
+        Ok(model)
+    }
+
+    pub fn start(&self,path:PathBuf,restart:bool)->Result<(),String>{
+        let generation=self.generation.load(Ordering::SeqCst);
+        let model=self.library()?.models.into_iter().find(|m|m.path==path)
+            .ok_or("模型已變更或不在清單中，請重新整理。")?;
+        let dir=self.location();
+        validate(&dir)?;
+        if restart {
+            let _gate=self.gate.lock().unwrap();
+            if generation!=self.generation.load(Ordering::SeqCst){return Err("已取消啟動。".into())}
+            self.runtime.stop()?;
+        }
+        let free=hardware::snapshot()?.vram_free.ok_or("無法取得可用顯示記憶體，已取消啟動。")?;
+        catalog::verify(&model,free)?;
+        if generation!=self.generation.load(Ordering::SeqCst){return Err("已取消啟動。".into())}
+        self.runtime.start(dir.join("llama-server.exe"),model.path,model.name)
+    }
+    pub fn stop(&self)->Result<(),String>{
+        let _gate=self.gate.lock().unwrap();
+        self.generation.fetch_add(1,Ordering::SeqCst);
+        self.runtime.stop()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn pinned_server_and_cuda_libraries() {
+        let files:BTreeMap<String,String>=serde_json::from_str(include_str!("b13368.json")).unwrap();
+        for file in ["llama-server.exe","llama-server-impl.dll","ggml-cuda.dll","cudart64_13.dll","llama.dll"] {
+            assert_eq!(files[file].len(),64)
+        }
+        assert!(validate(Path::new(r"\\invalid\engine")).is_err());
+    }
+}

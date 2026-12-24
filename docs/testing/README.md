@@ -1,6 +1,8 @@
-# Phase 1 驗收紀錄
+# 驗收紀錄
 
-最新結果見 [0.1.1 小修驗收](0.1.1/README.md)，包含視窗還原、目錄挑選、舊設定、磁碟驗證與重新打包。
+[0.2.0 本機推理](0.2.0/README.md)
+
+[0.1.2 側欄驗收](0.1.2/README.md) ·  [0.1.1 小修驗收](0.1.1/README.md)，包含視窗還原、目錄挑選、舊設定、磁碟驗證與重新打包。
 
 ## 2026-12-24 開工重查（Asia/Taipei）
 
@@ -33,6 +35,6 @@ Node 24.16.0、npm 11.13.0、Git 2.49.0.windows.1、Python 3.15.2、WebView2 159
 
 ### 重現方式
 
-僅限本機隔離驗證。為測試程序設 NEXA_AUTOMATION=1 與 WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=`--remote-debugging-port=19227 --remote-debugging-address=127.0.0.1 --mute-audio --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows`。啟動 Start.cmd 後執行 [desktop-smoke.mjs](../../scripts/desktop-smoke.mjs) 的 capture，使用 [close-smoke.ps1](../../scripts/close-smoke.ps1) 指定測試程式完整路徑正常關閉。再啟動後跑 reopen。安裝版則在相同測試環境以 --smoke-test 啟動，執行 installed。完成後關閉測試程序，不將偵錯參數設為全域。
+僅限本機隔離驗證。為測試程序設 NEXA_AUTOMATION=1 與 WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=`--remote-debugging-port=19227 --remote-debugging-address=127.0.0.1 --mute-audio --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows`。啟動 Start.cmd 後執行當時版本（f15c318）的 desktop-smoke.mjs 的 capture，使用 [close-smoke.ps1](../../scripts/close-smoke.ps1) 指定測試程式完整路徑正常關閉。再啟動後跑 reopen。安裝版則在相同測試環境以 --smoke-test 啟動，執行 installed。完成後關閉測試程序，不將偵錯參數設為全域。
 
 安裝檔位於 `src-tauri/target/release/bundle/nsis/NexaForge AI_0.1.0_x64-setup.exe`，2,879,547 bytes，未簽章。SHA-256 為 `4104792A74F7771999F6B25F16D9051448975A78D4256A18135D33337A3D620A`。

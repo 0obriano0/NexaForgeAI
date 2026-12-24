@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { Activity, FolderOpen, Save, Check, HardDrive } from 'lucide-vue-next'
 import { useStudioStore } from '../stores/studio'
 import { chooseFolder, defaultModelDir, type Settings } from '../api'
 
+const storage = useRoute().path === '/storage'
 const store = useStudioStore()
 const draft = ref<Settings>()
 const saved = ref(false)
@@ -60,13 +62,13 @@ const fields = [{key:'modelDir',label:'模型資料夾'}, {key:'cacheDir',label:
 </script>
 
 <template>
-  <h1>系統設定</h1>
-  <p class="intro">調整硬體監控與資料儲存位置。設定只保存在這台電腦。</p>
+  <h1>{{ storage ? '儲存位置' : '一般設定' }}</h1>
+  <p class="intro">設定只保存在這台電腦。</p>
   <div v-if="store.settingsError && !draft" class="alert" role="alert">
     {{ store.settingsError }} <button @click="store.reloadSettings()">重試</button>
   </div>
   <form v-if="draft" @submit.prevent="submit" @input="edited">
-    <section class="panel section">
+    <section v-if="!storage" class="panel section">
       <h2><Activity/>硬體監控</h2>
       <div class="row">
         <div><h3>更新間隔</h3><p>間隔愈短，畫面更新愈頻繁。</p></div>
@@ -76,8 +78,8 @@ const fields = [{key:'modelDir',label:'模型資料夾'}, {key:'cacheDir',label:
         </div>
       </div>
     </section>
-    <section class="panel section">
-      <h2><HardDrive/>儲存位置</h2>
+    <section v-else class="panel section">
+      <h2><HardDrive/>模型與快取</h2>
       <p>選擇資料夾或輸入本機完整路徑。儲存時不會建立資料夾或搬移檔案。</p>
       <div v-for="field in fields" :key="field.key" class="folder-field">
         <label :for="field.key">{{ field.label }}</label>

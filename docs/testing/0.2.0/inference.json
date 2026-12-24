@@ -1,0 +1,109 @@
+{
+  "path": "E:\\AI-Models\\llm/Qwen2.5-0.5B-Instruct/qwen2.5-0.5b-instruct-q8_0.gguf",
+  "estimate": "預估需要 2.22 GiB\n可用 VRAM 10.2 GiB\n上下文 2,048",
+  "before": {
+    "time": "2026-12-24T08:56:26.000Z",
+    "smi": "NVIDIA GeForce RTX 5080, 5402, 10576, 1"
+  },
+  "ready": {
+    "state": "ready",
+    "name": "Qwen2.5-0.5B-Instruct",
+    "pid": 2104,
+    "port": 50045,
+    "error": null,
+    "gpu": "CUDA0"
+  },
+  "loaded": {
+    "time": "2026-12-24T08:56:27.997Z",
+    "smi": "NVIDIA GeForce RTX 5080, 6330, 9648, 1"
+  },
+  "health": {
+    "status": "ok"
+  },
+  "unauthorized": 401,
+  "listen": [
+    "  TCP    127.0.0.1:50045        0.0.0.0:0              LISTENING       2104"
+  ],
+  "answer": "169.43 Tokens/s\n你好！",
+  "logs": [
+    "[1798102586] 啟動 llama-server，PID 2104，本機連接埠 50045。",
+    "[1798102586] 0.00.241.051 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5080) (0000:02:00.0) - 14985 MiB free",
+    "[1798102587] 0.00.388.758 I load_tensors: offloaded 25/25 layers to GPU",
+    "[1798102587] 0.00.388.761 I load_tensors:   CPU_Mapped model buffer size =   137.94 MiB",
+    "[1798102587] 0.00.388.764 I load_tensors:        CUDA0 model buffer size =   500.84 MiB",
+    "[1798102587] 健康檢查通過，已確認 CUDA0 與完整 GPU 層卸載。"
+  ],
+  "stopped": {
+    "state": "stopped",
+    "name": null,
+    "pid": null,
+    "port": null,
+    "error": null,
+    "gpu": null
+  },
+  "after": {
+    "time": "2026-12-24T08:56:30.281Z",
+    "smi": "NVIDIA GeForce RTX 5080, 5547, 10431, 3"
+  },
+  "second": {
+    "state": "ready",
+    "name": "Qwen2.5-0.5B-Instruct",
+    "pid": 73460,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0"
+  },
+  "restart": {
+    "state": "ready",
+    "name": "Qwen2.5-0.5B-Instruct",
+    "pid": 59960,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0"
+  },
+  "crash": {
+    "state": "error",
+    "name": "Qwen2.5-0.5B-Instruct",
+    "pid": null,
+    "port": null,
+    "error": "引擎已結束（exit code: 1）。",
+    "gpu": null
+  },
+  "recovered": {
+    "state": "ready",
+    "name": "Qwen2.5-0.5B-Instruct",
+    "pid": 62792,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0"
+  },
+  "finalLogs": [
+    "[1798102586] 啟動 llama-server，PID 2104，本機連接埠 50045。",
+    "[1798102586] 0.00.241.051 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5080) (0000:02:00.0) - 14985 MiB free",
+    "[1798102587] 0.00.388.758 I load_tensors: offloaded 25/25 layers to GPU",
+    "[1798102587] 0.00.388.761 I load_tensors:   CPU_Mapped model buffer size =   137.94 MiB",
+    "[1798102587] 0.00.388.764 I load_tensors:        CUDA0 model buffer size =   500.84 MiB",
+    "[1798102587] 健康檢查通過，已確認 CUDA0 與完整 GPU 層卸載。",
+    "[1798102588] 引擎已停止。",
+    "[1798102590] 啟動 llama-server，PID 73460，本機連接埠 8080。",
+    "[1798102591] 0.00.243.120 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5080) (0000:02:00.0) - 14985 MiB free",
+    "[1798102591] 0.00.382.730 I load_tensors: offloaded 25/25 layers to GPU",
+    "[1798102591] 0.00.382.733 I load_tensors:   CPU_Mapped model buffer size =   137.94 MiB",
+    "[1798102591] 0.00.382.734 I load_tensors:        CUDA0 model buffer size =   500.84 MiB",
+    "[1798102591] 健康檢查通過，已確認 CUDA0 與完整 GPU 層卸載。",
+    "[1798102592] 引擎已停止。",
+    "[1798102592] 啟動 llama-server，PID 59960，本機連接埠 8080。",
+    "[1798102593] 0.00.219.272 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5080) (0000:02:00.0) - 14985 MiB free",
+    "[1798102593] 0.00.364.234 I load_tensors: offloaded 25/25 layers to GPU",
+    "[1798102593] 0.00.364.239 I load_tensors:   CPU_Mapped model buffer size =   137.94 MiB",
+    "[1798102593] 0.00.364.241 I load_tensors:        CUDA0 model buffer size =   500.84 MiB",
+    "[1798102593] 健康檢查通過，已確認 CUDA0 與完整 GPU 層卸載。",
+    "[1798102595] 引擎已結束（exit code: 1）。",
+    "[1798102597] 啟動 llama-server，PID 62792，本機連接埠 8080。",
+    "[1798102597] 0.00.235.208 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5080) (0000:02:00.0) - 14985 MiB free",
+    "[1798102597] 0.00.396.269 I load_tensors: offloaded 25/25 layers to GPU",
+    "[1798102597] 0.00.396.272 I load_tensors:   CPU_Mapped model buffer size =   137.94 MiB",
+    "[1798102597] 0.00.396.274 I load_tensors:        CUDA0 model buffer size =   500.84 MiB",
+    "[1798102597] 健康檢查通過，已確認 CUDA0 與完整 GPU 層卸載。"
+  ]
+}

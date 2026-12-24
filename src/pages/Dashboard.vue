@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import { RefreshCw, ArrowUpRight, HardDrive, Cpu, Gpu, Monitor, CircuitBoard, Thermometer } from 'lucide-vue-next'
+import { RefreshCw, HardDrive, Cpu, Gpu, Monitor, CircuitBoard, Thermometer } from 'lucide-vue-next'
 import { useStudioStore } from '../stores/studio'
 import { metrics, pct, gb, used, ratio, unavailable, clock } from '../metrics'
 import HistoryChart from '../components/HistoryChart.vue'
 
 const store = useStudioStore()
-const detail = useRoute().path === '/hardware'
 const s = computed(() => store.snapshot)
 const last = computed(() => store.history.at(-1)?.time)
 const support = (v: boolean|null|undefined) => v == null ? unavailable : v ? '可用' : '不可用'
@@ -34,7 +32,7 @@ const details = computed(() => [
 
 <template>
   <div class="heading row">
-    <h1>{{ detail ? '硬體監控' : '首頁總覽' }}</h1>
+    <h1>硬體監控</h1>
     <div class="live">
       <i :class="{offline:!s}"/>{{ s && last ? '更新於 ' + clock(last) : store.hardwareError ? '監控中斷' : '偵測硬體中…' }}
       <button aria-label="立即更新" title="立即更新" @click="store.refresh()" :disabled="store.refreshing"><RefreshCw :class="{spin:store.refreshing}"/></button>
@@ -54,7 +52,6 @@ const details = computed(() => [
     <section class="panel specs">
       <div class="row">
         <h2>本機資訊</h2>
-        <RouterLink v-if="!detail" to="/hardware">硬體監控<ArrowUpRight/></RouterLink>
       </div>
       <div v-for="item in details" :key="item.title" class="spec">
         <component :is="item.icon"/><div><p>{{ item.title }}</p>{{ item.text || unavailable }}</div>
@@ -66,7 +63,7 @@ const details = computed(() => [
       </div></div>
     </section>
   </div>
-  <section v-if="detail" class="panel memory">
+  <section class="panel memory">
     <h2>記憶體明細</h2>
     <div v-for="(m,i) in [[s?.ramTotal,s?.ramFree],[s?.vramTotal,s?.vramFree]]" :key="i">
       <b>{{ i ? '顯示記憶體 VRAM' : '系統記憶體 RAM' }}</b>
@@ -80,7 +77,7 @@ const details = computed(() => [
       <div v-for="d in s.disks" :key="d.drive" class="drive">
         <div class="row"><strong><HardDrive/>{{ d.drive.slice(0,2) }}</strong><span>已用 {{ pct(ratio(d.total,d.free)) }}</span></div>
         <div class="track"><div :style="{width:pct(ratio(d.total,d.free))}"/></div>
-        <p>可用 {{ gb(d.free) }} <span v-if="detail">／共 {{ gb(d.total) }}</span></p>
+        <p>可用 {{ gb(d.free) }} <span>／共 {{ gb(d.total) }}</span></p>
       </div>
     </div>
     <p v-else>{{ store.refreshing && !store.hardwareError ? '讀取中…' : unavailable }}</p>

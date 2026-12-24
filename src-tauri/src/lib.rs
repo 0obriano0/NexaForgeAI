@@ -1,11 +1,12 @@
+mod engines;
 mod hardware;
+use engines::{Shared, runtime, catalog};
 mod settings;
 
 use std::path::PathBuf;
 use tauri::{Manager, State};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
-struct Database(PathBuf);
 
 async fn background<T, F>(work: F) -> Result<T, String>
 where
@@ -18,20 +19,18 @@ where
 }
 
 #[tauri::command]
-async fn hardware_snapshot() -> Result<hardware::Snapshot, String> {
-    background(hardware::snapshot).await
+async fn hardware_snapshot(state:State<'_,Shared>) -> Result<hardware::Snapshot, String> {
+    operation(state, |_| hardware::snapshot()).await
 }
 
 #[tauri::command]
-async fn load_settings(db: State<'_, Database>) -> Result<settings::Settings, String> {
-    let path = db.0.clone();
-    background(move || settings::load(&path)).await
+async fn load_settings(state: State<'_, Shared>) -> Result<settings::Settings, String> {
+    operation(state, move |m| settings::load(&m.db)).await
 }
 
 #[tauri::command]
-async fn save_settings(db: State<'_, Database>, settings: settings::Settings) -> Result<settings::Settings, String> {
-    let path = db.0.clone();
-    background(move || settings::save(&path, settings)).await
+async fn save_settings(state: State<'_, Shared>, settings: settings::Settings) -> Result<settings::Settings, String> {
+    operation(state, move |m| settings::save(&m.db, settings)).await
 }
 
 #[tauri::command]
@@ -40,8 +39,8 @@ async fn default_model_dir() -> Result<String, String> {
 }
 
 #[tauri::command]
-async fn choose_folder(window: tauri::WebviewWindow, current: String) -> Result<Option<String>, String> {
-    background(move || {
+async fn choose_folder(state:State<'_,Shared>,window: tauri::WebviewWindow, current: String) -> Result<Option<String>, String> {
+    operation(state, move |_| {
         let mut picker = window.dialog().file().set_parent(&window).set_title("選擇資料夾");
         // Do not pass an arbitrary typed UNC path to the Windows shell.
         let path = PathBuf::from(&current);
@@ -55,6 +54,57 @@ async fn choose_folder(window: tauri::WebviewWindow, current: String) -> Result<
             Some(_) => Err("請選擇本機資料夾。".into()),
         }
     }).await
+}
+
+async fn operation<T:Send+'static>(
+    state:State<'_,Shared>, work:impl FnOnce(&Shared)->Result<T,String>+Send+'static
+)->Result<T,String>{
+    let manager=state.inner().clone();
+    background(move ||work(&manager).inspect_err(|err|manager.runtime.record(err))).await
+}
+
+#[tauri::command]
+async fn engine_info(state:State<'_,Shared>)->Result<engines::EngineInfo,String>{
+    operation(state,|m|m.info(None)).await
+}
+#[tauri::command]
+async fn engine_import(state:State<'_,Shared>,dir:PathBuf)->Result<engines::EngineInfo,String>{
+    operation(state,move|m|m.info(Some(dir))).await
+}
+#[tauri::command]
+async fn model_list(state:State<'_,Shared>)->Result<engines::Library,String>{
+    operation(state,|m|m.library()).await
+}
+#[tauri::command]
+async fn pick_gguf(state:State<'_,Shared>,window:tauri::WebviewWindow)->Result<Option<catalog::Model>,String>{
+    operation(state,move|m|{
+        let picker=window.dialog().file().set_parent(&window).set_title("匯入 GGUF 模型").add_filter("GGUF",&["gguf"]);
+        match picker.blocking_pick_file(){
+            None=>Ok(None),
+            Some(FilePath::Path(path))=>m.pick(path).map(Some),
+            Some(_)=>Err("請選擇本機 GGUF。".into())
+        }
+    }).await
+}
+#[tauri::command]
+async fn engine_start(state:State<'_,Shared>,path:PathBuf,restart:bool)->Result<(),String>{
+    operation(state,move|m|m.start(path,restart)).await
+}
+#[tauri::command]
+async fn engine_stop(state:State<'_,Shared>)->Result<(),String>{
+    operation(state,|m|m.stop()).await
+}
+#[tauri::command]
+async fn engine_status(state:State<'_,Shared>)->Result<runtime::Status,String>{
+    operation(state,|m|Ok(m.runtime.status())).await
+}
+#[tauri::command]
+async fn engine_ask(state:State<'_,Shared>,prompt:String)->Result<runtime::Reply,String>{
+    operation(state,move|m|m.runtime.ask(prompt)).await
+}
+#[tauri::command]
+async fn engine_logs(state:State<'_,Shared>)->Result<Vec<String>,String>{
+    operation(state,|m|Ok(m.runtime.logs())).await
 }
 
 fn activate_main(app: &tauri::AppHandle, testing: bool) -> tauri::Result<()> {
@@ -94,15 +144,21 @@ pub fn run() {
                 folder = folder.join("smoke-tests");
             }
             std::fs::create_dir_all(&folder)?;
-            app.manage(Database(folder.join("settings.sqlite3")));
+            app.manage(engines::Manager::new(folder));
             if !testing {
                 app.get_webview_window("main").ok_or("main window missing")?.show()?;
             }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            hardware_snapshot, load_settings, save_settings, default_model_dir, choose_folder
+            hardware_snapshot, load_settings, save_settings, default_model_dir, choose_folder,
+            engine_info,engine_import,model_list,pick_gguf,engine_start,engine_stop,engine_status,engine_ask,engine_logs
         ])
+        .on_window_event(|window,event| {
+            if matches!(event,tauri::WindowEvent::Destroyed) && window.label()=="main" {
+                if let Some(manager)=window.try_state::<Shared>() { let _=manager.stop(); }
+            }
+        })
         .run(context)
         .expect("無法啟動 NexaForge AI");
 }
