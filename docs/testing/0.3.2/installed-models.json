@@ -1,0 +1,39 @@
+{
+  "version": "0.3.2",
+  "savedPreferences": false,
+  "prompt": "new-default",
+  "models": [
+    {
+      "name": "Qwen3-8B",
+      "gpu": "CUDA0",
+      "context": 4096,
+      "cpuMoe": null,
+      "reply": "台灣的日出常被形容為一幅壯麗的自然畫卷，太陽從太平洋的海平線緩緩升起，為天空染上絢爛的色彩，象徵著新一天的開始。",
+      "finish": "stop"
+    },
+    {
+      "name": "Qwen3-30B-A3B-Instruct-2507",
+      "gpu": "CUDA0",
+      "context": 4096,
+      "cpuMoe": 33,
+      "reply": "台灣的日出壯麗迷人，尤其在太魯閣或玉山之巔，晨曦破曉時分，金色光芒灑落山谷，彷彿大地甦醒的詩篇。",
+      "finish": "stop"
+    },
+    {
+      "name": "Gemma-4-12B-it-qat",
+      "gpu": "CUDA0",
+      "context": 4096,
+      "cpuMoe": null,
+      "reply": "台灣的日出是將壯麗的層次雲海與壯闊的自然景觀，與第一抹晨光交織出的動人詩篇。",
+      "finish": "stop"
+    },
+    {
+      "name": "Qwen4-35B-A3B",
+      "gpu": "CUDA0",
+      "context": 4096,
+      "cpuMoe": 32,
+      "reply": "台灣的日出是太平洋與中央山脈交會處的一場光影盛宴，從三貂角的峭壁到阿里山雲海，每一道破曉都為島嶼披上金紅交織的詩意面紗。",
+      "finish": "stop"
+    }
+  ]
+}

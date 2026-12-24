@@ -1,0 +1,117 @@
+{
+  "idle": [
+    {
+      "gpuUsage": 21,
+      "cpuUsage": 45.3125,
+      "vramFree": 8.08828353881836,
+      "ramFree": 28.449810028076172
+    },
+    {
+      "gpuUsage": 21,
+      "cpuUsage": 44.252872,
+      "vramFree": 8.08828353881836,
+      "ramFree": 28.47296142578125
+    },
+    {
+      "gpuUsage": 21,
+      "cpuUsage": 40.0369,
+      "vramFree": 8.09121322631836,
+      "ramFree": 28.476825714111328
+    },
+    {
+      "gpuUsage": 22,
+      "cpuUsage": 33.333332,
+      "vramFree": 8.09853744506836,
+      "ramFree": 28.476924896240234
+    }
+  ],
+  "name": "dense",
+  "model": "Qwen3-8B",
+  "thinking": false,
+  "systemHash": "101f3d9a8a9473ed6454a2c942be0947bdcee615ce8d565d6f5c612448688457",
+  "start": {
+    "vramGiB": 7.83,
+    "ramGiB": 35.09
+  },
+  "status": {
+    "state": "ready",
+    "name": "Qwen3-8B",
+    "pid": 41980,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0",
+    "context": 8192,
+    "gpuLayers": null,
+    "cpuMoe": null,
+    "modelPath": "E:\\AI-Models\\llm/Qwen3-8B/Qwen3-8B-Q4_K_M.gguf"
+  },
+  "logs": [
+    "[1798113390] 健康檢查通過，已確認 CUDA0 模型緩衝區與 49 層卸載。",
+    "[1798113437] 0.00.788.521 I load_tensors: offloaded 37/37 layers to GPU",
+    "[1798113437] 0.00.788.525 I load_tensors:   CPU_Mapped model buffer size =   333.84 MiB",
+    "[1798113437] 0.00.788.528 I load_tensors:        CUDA0 model buffer size =  4455.34 MiB",
+    "[1798113439] 健康檢查通過，已確認 CUDA0 模型緩衝區與 37 層卸載。"
+  ],
+  "loaded": {
+    "vramGiB": 13.66,
+    "ramGiB": 39.93
+  },
+  "limit": 192,
+  "results": [
+    {
+      "prompt": "請寫一篇六百字的故事，描寫一位攝影師在台灣東海岸等待日出的經過，從天黑時開始。",
+      "rate": 107.47363801078112,
+      "finish": "length",
+      "outputLength": 235,
+      "outputHash": "4f2ad51872283879258bd3c98380ba903efe9d86faf8ae3949b5155c3824163f",
+      "timing": "[1798113441] predicted_per_second=107.474 predicted_n=192",
+      "peak": {
+        "vramGiB": 13.66,
+        "ramGiB": 39.99
+      },
+      "samples": 9,
+      "end": {
+        "vramGiB": 13.64,
+        "ramGiB": 39.97
+      }
+    },
+    {
+      "prompt": "請以繁體中文撰寫四百字的文章，介紹台灣不同季節的自然風景與代表植物。",
+      "rate": 109.5636441441674,
+      "finish": "length",
+      "outputLength": 218,
+      "outputHash": "6aae61d6b3d255b7a5a2d9daf6015d79d25ecab4985d7b18f4320447f67eba64",
+      "timing": "[1798113443] predicted_per_second=109.564 predicted_n=192",
+      "peak": {
+        "vramGiB": 13.64,
+        "ramGiB": 40.01
+      },
+      "samples": 9,
+      "end": {
+        "vramGiB": 13.64,
+        "ramGiB": 40.08
+      }
+    },
+    {
+      "prompt": "請設計一份完整的讀書計畫，分成八週，每週說明目標、練習和檢討方式，每週至少六十個字。",
+      "rate": 108.8685705556686,
+      "finish": "length",
+      "outputLength": 304,
+      "outputHash": "a4ac724144cb2ce8a7bc020ef5254359f0cd59820056fd2a29bc4193a4cf8acd",
+      "timing": "[1798113445] predicted_per_second=108.869 predicted_n=192",
+      "peak": {
+        "vramGiB": 13.64,
+        "ramGiB": 40.11
+      },
+      "samples": 9,
+      "end": {
+        "vramGiB": 13.64,
+        "ramGiB": 40.08
+      }
+    }
+  ],
+  "stopped": {
+    "vramGiB": 7.81,
+    "ramGiB": 35.07
+  }
+}

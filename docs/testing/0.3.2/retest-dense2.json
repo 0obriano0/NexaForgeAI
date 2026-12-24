@@ -1,0 +1,91 @@
+{
+  "name": "dense2",
+  "model": "Qwen3-8B",
+  "thinking": false,
+  "systemHash": "101f3d9a8a9473ed6454a2c942be0947bdcee615ce8d565d6f5c612448688457",
+  "start": {
+    "vramGiB": 8.03,
+    "ramGiB": 35.46
+  },
+  "status": {
+    "state": "ready",
+    "name": "Qwen3-8B",
+    "pid": 19932,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0",
+    "context": 8192,
+    "gpuLayers": null,
+    "cpuMoe": null,
+    "modelPath": "E:\\AI-Models\\llm/Qwen3-8B/Qwen3-8B-Q4_K_M.gguf"
+  },
+  "logs": [
+    "[1798113206] 健康檢查通過，已確認 CUDA0 模型緩衝區與 49 層卸載。",
+    "[1798113237] 0.00.730.745 I load_tensors: offloaded 37/37 layers to GPU",
+    "[1798113237] 0.00.730.750 I load_tensors:   CPU_Mapped model buffer size =   333.84 MiB",
+    "[1798113237] 0.00.730.751 I load_tensors:        CUDA0 model buffer size =  4455.34 MiB",
+    "[1798113239] 健康檢查通過，已確認 CUDA0 模型緩衝區與 37 層卸載。"
+  ],
+  "loaded": {
+    "vramGiB": 13.87,
+    "ramGiB": 40.32
+  },
+  "limit": 192,
+  "results": [
+    {
+      "prompt": "請寫一篇六百字的故事，描寫一位攝影師在台灣東海岸等待日出的經過，從天黑時開始。",
+      "rate": 108.62672501798596,
+      "finish": "length",
+      "outputLength": 230,
+      "outputHash": "75df9cff48f82a52f65022a83a926de6c75b952cde0127c52476ea75cebfc54d",
+      "timing": "[1798113241] predicted_per_second=108.627 predicted_n=192",
+      "peak": {
+        "vramGiB": 13.87,
+        "ramGiB": 40.37
+      },
+      "samples": 9,
+      "end": {
+        "vramGiB": 13.87,
+        "ramGiB": 40.3
+      }
+    },
+    {
+      "prompt": "請以繁體中文撰寫四百字的文章，介紹台灣不同季節的自然風景與代表植物。",
+      "rate": 109.42975068350624,
+      "finish": "length",
+      "outputLength": 222,
+      "outputHash": "02150f671018ad6373950664bd92152480db883726fa0c97bdb604b7588b8bd7",
+      "timing": "[1798113243] predicted_per_second=109.430 predicted_n=192",
+      "peak": {
+        "vramGiB": 13.87,
+        "ramGiB": 40.36
+      },
+      "samples": 9,
+      "end": {
+        "vramGiB": 13.87,
+        "ramGiB": 40.36
+      }
+    },
+    {
+      "prompt": "請設計一份完整的讀書計畫，分成八週，每週說明目標、練習和檢討方式，每週至少六十個字。",
+      "rate": 108.33615517821298,
+      "finish": "length",
+      "outputLength": 286,
+      "outputHash": "5d5abaad2f92e093e80045ba0923078c77eee54f39668c187abe6ad10784f614",
+      "timing": "[1798113245] predicted_per_second=108.336 predicted_n=192",
+      "peak": {
+        "vramGiB": 13.87,
+        "ramGiB": 40.41
+      },
+      "samples": 8,
+      "end": {
+        "vramGiB": 13.87,
+        "ramGiB": 40.32
+      }
+    }
+  ],
+  "stopped": {
+    "vramGiB": 8.03,
+    "ramGiB": 35.36
+  }
+}

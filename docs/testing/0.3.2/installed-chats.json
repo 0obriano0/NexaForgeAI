@@ -1,0 +1,81 @@
+{
+  "version": "installed-chats",
+  "old": 45,
+  "matchedRows": 84,
+  "new": [
+    {
+      "model": "Gemma-4-12B-it-qat",
+      "id": 59,
+      "verifiedMessages": 20,
+      "hash": "ce64a9f72212adbaa42e493c7e29a812de25034617be4718cfa3509da5902026",
+      "separateReasoningChars": 515
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "id": 61,
+      "verifiedMessages": 20,
+      "hash": "309b9004cb892778bd8041f8a405e60912ee06931bf3bd37a55c00dc28d29634",
+      "separateReasoningChars": 80
+    },
+    {
+      "model": "Qwen3-30B-A3B-Instruct-2507",
+      "id": 58,
+      "verifiedMessages": 10,
+      "hash": "4f628958d2054d3f36130efb88239a69ef45a4d64b55aa1fbbc74bfb04b02197",
+      "separateReasoningChars": 0
+    },
+    {
+      "model": "Qwen3-8B",
+      "id": 57,
+      "verifiedMessages": 10,
+      "hash": "1e4bb0d273a3bfd229c0e7e7685e98c042a5a5563170df6a8319b9eb3fb8d36b",
+      "separateReasoningChars": 0
+    }
+  ],
+  "models": [
+    [
+      "Qwen2.5-0.5B-Instruct",
+      1,
+      675710816
+    ],
+    [
+      "Qwen3-8B",
+      1,
+      5027783488
+    ],
+    [
+      "Qwen3-30B-A3B-Instruct-2507",
+      1,
+      18556686752
+    ],
+    [
+      "Gemma-4-12B-it-qat",
+      1,
+      6975879296
+    ],
+    [
+      "Qwen4-35B-A3B",
+      3,
+      32897838496
+    ]
+  ],
+  "settings": null,
+  "engine": {
+    "state": "stopped",
+    "name": null,
+    "pid": null,
+    "port": null,
+    "error": null,
+    "gpu": null,
+    "context": 0,
+    "gpuLayers": null,
+    "cpuMoe": null,
+    "modelPath": null
+  },
+  "backups": [
+    "nexaforge-chats-01798109456657962700-20261224-before.sqlite3",
+    "nexaforge-chats-01798109456353844200-20261224-before.sqlite3",
+    "nexaforge-chats-01798109198493881600-20261224-daily.sqlite3"
+  ],
+  "prefsMatch": true
+}

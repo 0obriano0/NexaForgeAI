@@ -1,0 +1,91 @@
+{
+  "name": "layers",
+  "model": "Qwen3-30B-A3B-Instruct-2507",
+  "thinking": false,
+  "systemHash": "101f3d9a8a9473ed6454a2c942be0947bdcee615ce8d565d6f5c612448688457",
+  "start": {
+    "vramGiB": 6.94,
+    "ramGiB": 34.57
+  },
+  "status": {
+    "state": "ready",
+    "name": "Qwen3-30B-A3B-Instruct-2507",
+    "pid": 52768,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0",
+    "context": 8192,
+    "gpuLayers": 14,
+    "cpuMoe": null,
+    "modelPath": "E:\\AI-Models\\llm/Qwen3-30B-A3B-Instruct-2507/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf"
+  },
+  "logs": [
+    "[1798113117] 健康檢查通過，已確認 CUDA0 模型緩衝區與 49 層卸載。",
+    "[1798113152] 0.01.741.048 I load_tensors: offloaded 14/49 layers to GPU",
+    "[1798113152] 0.01.741.052 I load_tensors:   CPU_Mapped model buffer size = 12643.25 MiB",
+    "[1798113152] 0.01.741.054 I load_tensors:        CUDA0 model buffer size =  5048.10 MiB",
+    "[1798113155] 健康檢查通過，已確認 CUDA0 模型緩衝區與 14 層卸載。"
+  ],
+  "loaded": {
+    "vramGiB": 13.61,
+    "ramGiB": 43.12
+  },
+  "limit": 192,
+  "results": [
+    {
+      "prompt": "請寫一篇六百字的故事，描寫一位攝影師在台灣東海岸等待日出的經過，從天黑時開始。",
+      "rate": 19.90777385019056,
+      "finish": "length",
+      "outputLength": 213,
+      "outputHash": "b0bc37b576fe50cef691af08a753b325516f54c103f5d57743d8d4d91fbeb296",
+      "timing": "[1798113167] predicted_per_second=19.908 predicted_n=192",
+      "peak": {
+        "vramGiB": 13.71,
+        "ramGiB": 50.73
+      },
+      "samples": 56,
+      "end": {
+        "vramGiB": 13.71,
+        "ramGiB": 50.73
+      }
+    },
+    {
+      "prompt": "請以繁體中文撰寫四百字的文章，介紹台灣不同季節的自然風景與代表植物。",
+      "rate": 19.73859690405791,
+      "finish": "length",
+      "outputLength": 210,
+      "outputHash": "5d327b3c7eabc367b45e23c2193e3ea6914ababe254893e7e82128284fb0aec1",
+      "timing": "[1798113178] predicted_per_second=19.739 predicted_n=192",
+      "peak": {
+        "vramGiB": 13.73,
+        "ramGiB": 51.46
+      },
+      "samples": 45,
+      "end": {
+        "vramGiB": 13.71,
+        "ramGiB": 51.16
+      }
+    },
+    {
+      "prompt": "請設計一份完整的讀書計畫，分成八週，每週說明目標、練習和檢討方式，每週至少六十個字。",
+      "rate": 17.79845587678921,
+      "finish": "length",
+      "outputLength": 288,
+      "outputHash": "cf5bb5a5ffdd3d40bb74a4bd70239ad3c8bb2c6c9c90fa3de5d10bedd23622b8",
+      "timing": "[1798113189] predicted_per_second=17.798 predicted_n=192",
+      "peak": {
+        "vramGiB": 13.99,
+        "ramGiB": 51.76
+      },
+      "samples": 51,
+      "end": {
+        "vramGiB": 13.85,
+        "ramGiB": 51.64
+      }
+    }
+  ],
+  "stopped": {
+    "vramGiB": 8.11,
+    "ramGiB": 35.32
+  }
+}
