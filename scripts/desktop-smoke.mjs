@@ -40,15 +40,20 @@ try {
   assert.equal(await invoke('plugin:window|is_focused'),false)
   await page.goto('http://127.0.0.1:1420/#/')
   await page.reload()
-  await page.getByText('還沒有專案').waitFor()
+  await button('新增專案').waitFor()
   const before=await invoke('load_settings')
   await page.waitForFunction(()=> document.querySelector('.top-stats')?.innerText.includes('%'))
   await shot('workspace')
-  for(const name of ['AI 對話','AI Agent','程式工作室']) {
+  await link('AI 對話').click()
+  await page.locator('dialog[open]').waitFor()
+  await button('取消').click()
+  pages.push('AI 對話')
+  for(const name of ['AI Agent','程式工作室']) {
     await visit(name,name,true)
     await visit('新對話')
   }
-  await visit('搜尋','搜尋',true)
+  await visit('搜尋')
+  await page.getByLabel('搜尋對話').waitFor()
   for(const name of ['圖片生成','影片生成','語音工作室','工作流程']) {
     await visit('創作工作室')
     await visit(name,name,true)

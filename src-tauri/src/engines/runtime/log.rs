@@ -79,7 +79,7 @@ impl Log {
 }
 
 #[derive(Default)]
-pub(super) struct Evidence { pub full: bool, pub cuda: bool, pub error: Option<String>, pub private: bool }
+pub(super) struct Evidence { pub layers:u32, pub full: bool, pub cuda: bool, pub error: Option<String>, pub private: bool }
 
 impl Evidence {
     fn observe(&mut self, line: &str, log: &Log) {
@@ -107,7 +107,9 @@ impl Evidence {
         if let Some((_, tail)) = lower.split_once("offloaded ") {
             if let Some((ratio, _)) = tail.split_once(" layers to gpu") {
                 if let Some((a,b)) = ratio.trim().split_once('/') {
-                    self.full |= a == b && a.parse::<u32>().is_ok_and(|n| n > 0);
+                    if let (Ok(n),Ok(total)) = (a.parse::<u32>(),b.parse::<u32>()) {
+                        if n > 0 && n <= total { self.layers = n; self.full = n == total; }
+                    }
                 }
             }
         }

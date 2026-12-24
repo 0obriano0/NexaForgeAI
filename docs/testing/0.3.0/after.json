@@ -1,0 +1,87 @@
+{
+  "nodes": "acb207bf6c82115a3c7b5700627ea6e6d88262074284f006683f271c18a4dba5",
+  "prefs": "10d53c6d26a6726358fef27e44312f8947399ffeb5c3bb087ce601c17d883237",
+  "rows": [
+    {
+      "id": 1,
+      "title": "海風・旅行計畫",
+      "thinking": false,
+      "count": 24,
+      "thinkingCount": 0,
+      "formal": 12,
+      "hash": "8ef5a3f2867a1a93c312614fa4600377a1c1c8888eb68ba42f85a3e03963bc73"
+    },
+    {
+      "id": 2,
+      "title": "搭火車旅行",
+      "thinking": true,
+      "count": 6,
+      "thinkingCount": 3,
+      "formal": 3,
+      "hash": "ca562380266e62c3f630a4c0fb74e0c1637e08d83a4c483a86ec39ebc5692be7"
+    },
+    {
+      "id": 3,
+      "title": "宜蘭行前筆記",
+      "thinking": false,
+      "count": 24,
+      "thinkingCount": 0,
+      "formal": 12,
+      "hash": "6722d257bb2ca4b404d504b84db47eb87cc847a4e9da99c1ba46f99eee53b3bc"
+    },
+    {
+      "id": 4,
+      "title": "海邊的燈塔",
+      "thinking": false,
+      "count": 2,
+      "thinkingCount": 0,
+      "formal": 1,
+      "hash": "68595cbd5966a3b40b946ee67dc6c263b19aeae4aaadf9b3400f21b5fd1ee862"
+    },
+    {
+      "id": 5,
+      "title": "守護者與星光",
+      "thinking": true,
+      "count": 2,
+      "thinkingCount": 1,
+      "formal": 1,
+      "hash": "3e97fd295dfad76175782648b6e198cc61c35b7e7d1eaf4568adc6c96211f094"
+    },
+    {
+      "id": 6,
+      "title": "旅行提案草稿",
+      "thinking": false,
+      "count": 8,
+      "thinkingCount": 3,
+      "formal": 2,
+      "hash": "ae6780b0a29c22295180ef7f9fddb7c6a707c91fddfea738a554525675f8fffe"
+    },
+    {
+      "id": 8,
+      "title": "採訪筆記",
+      "thinking": false,
+      "count": 0,
+      "thinkingCount": 0,
+      "formal": 0,
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": 9,
+      "title": "行程小工具",
+      "thinking": false,
+      "count": 4,
+      "thinkingCount": 0,
+      "formal": 2,
+      "hash": "e92b963b29e59d2ac880dd056d9c881215795fe8d03899e3d281c7072f0a11e9"
+    },
+    {
+      "id": 11,
+      "title": "上下文邊界",
+      "thinking": false,
+      "count": 4,
+      "thinkingCount": 0,
+      "formal": 1,
+      "hash": "279b7807ed4df7c44aae1b1f4ef7f6e51a1c3c2ac9c9291b13fb4c9887281693"
+    }
+  ]
+}

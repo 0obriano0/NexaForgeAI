@@ -1,0 +1,64 @@
+{
+  "start": {
+    "vramGiB": 5.6,
+    "ramGiB": 30.48
+  },
+  "moe": {
+    "q": "請列出三種適合帶去海邊的裝備。",
+    "answer": "當然可以！以下是三種適合帶去海邊的裝備，方便又實用：\n\n1. **防曬用品**（如防曬乳、防曬帽、太陽眼鏡）  \n   海邊陽光強烈，紫外線輻射高，建議攜帶高SPF值的防曬乳，並搭配遮陽帽與太陽眼鏡，保護皮膚與眼睛。\n\n2. **浮潛組合裝備**（蛙鞋、面鏡、呼吸管）  \n   若想體驗浮潛觀賞海底生態，一套合適的浮潛組合能讓你輕鬆探索美麗的珊瑚礁與魚群，是海邊活動的經典配備。\n\n3. **防水袋或防潮收納袋**  \n   用來保護手機、相機、衣物等怕水的物品，避免被海水或沙子弄濕，特別適合在沙灘上活動時使用。\n\n這些裝備不僅提升海邊活動的舒適度與安全性，也能讓你的假期更盡興！🌊☀️",
+    "finish": "stop",
+    "reasoningChars": 0,
+    "elapsedMs": 22778,
+    "changes": 106,
+    "phases": [
+      "正在準備對話…",
+      "正在驗證並載入模型…",
+      "正在生成回覆…"
+    ],
+    "rate": 28.984,
+    "end": {
+      "vramGiB": 11.27,
+      "ramGiB": 46.13
+    },
+    "peak": {
+      "vramGiB": 11.27,
+      "ramGiB": 46.12
+    },
+    "samples": 68
+  },
+  "status": {
+    "state": "ready",
+    "name": "Qwen3-30B-A3B-Instruct-2507",
+    "pid": 68672,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0",
+    "context": 8192,
+    "gpuLayers": 14,
+    "modelPath": "E:\\AI-Models\\llm/Qwen3-30B-A3B-Instruct-2507/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf"
+  },
+  "proof": [
+    "[1798105556] 0.01.670.717 I load_tensors: offloaded 14/49 layers to GPU",
+    "[1798105558] 健康檢查通過，已確認 CUDA0 模型緩衝區與 14 層卸載。"
+  ],
+  "autoCollapsed": true,
+  "denseStatus": {
+    "state": "ready",
+    "name": "Qwen3-8B",
+    "pid": 45692,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0",
+    "context": 8192,
+    "gpuLayers": null,
+    "modelPath": "E:\\AI-Models\\llm/Qwen3-8B/Qwen3-8B-Q4_K_M.gguf"
+  },
+  "proof8": [
+    "[1798105575] 0.00.657.717 I load_tensors: offloaded 37/37 layers to GPU",
+    "[1798105577] 健康檢查通過，已確認 CUDA0 模型緩衝區與 37 層卸載。"
+  ],
+  "stopped": {
+    "vramGiB": 5.52,
+    "ramGiB": 30.44
+  }
+}

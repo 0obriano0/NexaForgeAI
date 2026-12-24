@@ -2,11 +2,13 @@
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { Box, Cpu, Play, Square, RotateCw, FilePlus2, Send, ScrollText, FolderOpen, CheckCircle2, RefreshCw } from 'lucide-vue-next'
+import { useChats } from '../stores/chats'
 import { useInference } from '../stores/inference'
 import { gb } from '../metrics'
+const c=useChats()
 const enginePage=useRoute().path==='/engines'
 const ai=useInference()
-const busy=computed(()=>ai.launching||ai.stopping||ai.checking)
+const busy=computed(()=>c.busy||ai.launching||ai.stopping||ai.checking)
 const locked=computed(()=>busy.value||ai.active)
 const format=(s:string)=>s.replace(/^\[(\d+)\]/,(_,unix)=>new Date(Number(unix)*1000).toLocaleTimeString('zh-TW',{hour12:false}))
 onMounted(()=>ai.prepare())
@@ -46,11 +48,15 @@ onMounted(()=>ai.prepare())
       <p v-else>{{ ai.checking?'正在檢查模型庫…':'找不到可用的單檔 GGUF。請匯入本機檔案或檢查儲存位置。' }}</p>
       <p v-if="ai.model" class="file-location">{{ ai.model.path.replaceAll('/','\\') }}</p>
       <div class="capacity">
-        <span v-if="ai.model">預估需要 <b>{{ ai.model.estimatedGib.toFixed(2) }} GiB</b></span>
+        <span v-if="ai.model">預估需要 <b>{{ ai.plan.vram.toFixed(2) }} GiB</b></span>
         <span>可用 VRAM <b>{{ gb(ai.free) }}</b></span>
-        <span>上下文 <b>2,048</b></span>
+        <span>預估 RAM <b>{{ ai.plan.ram.toFixed(1) }} GiB</b></span>
+        <span>上下文 <b>{{ ai.status?.context || c.context }}</b></span>
+        <span>回覆上限 <b>{{ c.limit }}</b></span>
+        <button type="button" class="reset-text" :disabled="c.busy" @click="c.preferences()">對話設定</button>
       </div>
-      <p v-if="ai.exceeds && !ai.active" role="alert" class="warning">可用顯示記憶體不足，已阻止啟動。請釋放空間或改選較小的模型。</p>
+      <p v-if="ai.plan.layers" class="warning">混合載入，GPU {{ ai.plan.layers }} 層，其他層使用系統記憶體，速度會變慢。</p>
+      <p v-if="ai.exceeds && !ai.active" role="alert" class="warning">可用顯示記憶體不足，已阻止啟動。請到對話設定選擇混合載入或減少 GPU 層數。</p>
       <p v-if="ai.free==null" class="warning">無法取得可用顯示記憶體，暫時無法啟動。</p>
       <div class="engine-line">
         <span v-if="ai.checking">正在檢查模型與引擎…</span>
@@ -75,6 +81,7 @@ onMounted(()=>ai.prepare())
         <input aria-label="測試訊息" v-model="ai.prompt" placeholder="輸入一句想測試的話" maxlength="1000" :disabled="ai.asking"/>
         <button class="button primary" :disabled="!ai.ready || ai.asking || busy || !ai.prompt.trim()">{{ ai.asking?'生成中…':'送出' }}</button>
       </form>
+      <p role="status" class="warning" v-if="ai.reply?.finish==='length'">已達回覆長度上限</p>
       <div class="answer" v-if="ai.reply" role="status"><strong>{{ ai.reply.tokensPerSecond.toFixed(2) }} Tokens/s</strong>{{ ai.reply.text }}</div>
     </section>
     <details class="panel output" :open="enginePage || !!ai.status?.error || !!ai.error">

@@ -1,0 +1,290 @@
+{
+  "id": 3,
+  "title": "宜蘭行前筆記",
+  "model": "Qwen3-30B-A3B-Instruct-2507",
+  "thinking": false,
+  "hybrid": true,
+  "start": {
+    "vramGiB": 11.44,
+    "ramGiB": 35.8
+  },
+  "turns": [
+    {
+      "q": "我想把這趟旅行叫做「海風」，目的地是宜蘭。請只用一句話確認。",
+      "answer": "這趟以「海風」為名的旅行，目的地是宜蘭。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 15685,
+      "changes": 8,
+      "phases": [
+        "正在準備對話…",
+        "正在切換模型或上下文…",
+        "正在生成回覆…"
+      ],
+      "rate": 28.959,
+      "end": {
+        "vramGiB": 11.26,
+        "ramGiB": 45.26
+      },
+      "peak": {
+        "vramGiB": 11.44,
+        "ramGiB": 45.22
+      },
+      "samples": 46
+    },
+    {
+      "q": "如果下雨，適合去哪裡走走？請簡短回答。",
+      "answer": "下雨天適合去宜蘭的冬山河親水公園，沿河步道漫步，感受雨霧中的寧靜與清新。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1307,
+      "changes": 15,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 29.135,
+      "end": {
+        "vramGiB": 11.29,
+        "ramGiB": 45.6
+      },
+      "peak": {
+        "vramGiB": 11.28,
+        "ramGiB": 45.6
+      },
+      "samples": 4
+    },
+    {
+      "q": "請用一句話說明搭火車的好處。",
+      "answer": "搭火車的好處是能悠閒欣賞沿途風景，輕鬆抵達目的地，還不用煩惱停車問題。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1371,
+      "changes": 16,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 28.321,
+      "end": {
+        "vramGiB": 11.29,
+        "ramGiB": 45.69
+      },
+      "peak": {
+        "vramGiB": 11.29,
+        "ramGiB": 45.65
+      },
+      "samples": 4
+    },
+    {
+      "q": "出門前要帶什麼？請列出三樣物品。",
+      "answer": "出門前要帶：傘、手機與充電器、個人護照或身份證。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1121,
+      "changes": 12,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 28.571,
+      "end": {
+        "vramGiB": 11.29,
+        "ramGiB": 45.91
+      },
+      "peak": {
+        "vramGiB": 11.29,
+        "ramGiB": 45.81
+      },
+      "samples": 3
+    },
+    {
+      "q": "我一開始取的旅行名稱和目的地是什麼？",
+      "answer": "你一開始取的旅行名稱是「海風」，目的地是宜蘭。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 995,
+      "changes": 11,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 29.155,
+      "end": {
+        "vramGiB": 11.3,
+        "ramGiB": 45.99
+      },
+      "peak": {
+        "vramGiB": 11.3,
+        "ramGiB": 45.98
+      },
+      "samples": 3
+    },
+    {
+      "q": "What is a good snack for the train? Answer in one short sentence.",
+      "answer": "A good train snack is crispy rice crackers—they’re easy to eat and won’t make a mess.",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1065,
+      "changes": 11,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 27.256,
+      "end": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.14
+      },
+      "peak": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.11
+      },
+      "samples": 3
+    },
+    {
+      "q": "Why keep a travel journal? Use one sentence.",
+      "answer": "Keeping a travel journal helps preserve memories and reflections, turning experiences into lasting stories.",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 872,
+      "changes": 10,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 29.401,
+      "end": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.17
+      },
+      "peak": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.18
+      },
+      "samples": 3
+    },
+    {
+      "q": "Suggest a short title for my travel journal.",
+      "answer": "「海風記行」",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 498,
+      "changes": 4,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 28.293,
+      "end": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.23
+      },
+      "peak": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.2
+      },
+      "samples": 1
+    },
+    {
+      "q": "旅先で雨が降ったら何をしますか。一文で答えてください。",
+      "answer": "旅先で雨が降ったら、カフェでコーヒーを飲みながら本を読むことにします。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1073,
+      "changes": 11,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 28.723,
+      "end": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.28
+      },
+      "peak": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.27
+      },
+      "samples": 3
+    },
+    {
+      "q": "お土産を一つ提案してください。",
+      "answer": "宜蘭の「三星葱油餅」をおすすめします，香り豔やかで、手軽に楽しめる人気お土産です。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1634,
+      "changes": 18,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 24.731,
+      "end": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.33
+      },
+      "peak": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.34
+      },
+      "samples": 5
+    },
+    {
+      "q": "電車の旅の魅力を一文で教えてください。",
+      "answer": "電車の旅の魅力は、窓の外に流れる風景と共に、ゆっくりと時間を味わえることです。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1385,
+      "changes": 15,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 27.208,
+      "end": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.33
+      },
+      "peak": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.34
+      },
+      "samples": 4
+    },
+    {
+      "q": "請用英文回答，如何用一句話跟朋友說明我為什麼要去旅行？",
+      "answer": "I'm traveling to recharge my spirit and reconnect with nature and myself.",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 883,
+      "changes": 9,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 27.691,
+      "end": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.36
+      },
+      "peak": {
+        "vramGiB": 11.3,
+        "ramGiB": 46.36
+      },
+      "samples": 3
+    }
+  ],
+  "hash": "6722d257bb2ca4b404d504b84db47eb87cc847a4e9da99c1ba46f99eee53b3bc",
+  "engine": {
+    "state": "ready",
+    "name": "Qwen3-30B-A3B-Instruct-2507",
+    "pid": 19756,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0",
+    "context": 8192,
+    "gpuLayers": 14,
+    "modelPath": "E:\\AI-Models\\llm/Qwen3-30B-A3B-Instruct-2507/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf"
+  }
+}

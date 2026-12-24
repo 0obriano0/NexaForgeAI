@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ArrowUpRight, ShieldCheck } from 'lucide-vue-next'
+import { useChats } from '../stores/chats'
 import { useRoute } from 'vue-router'
 import { modes, creative } from '../navigation'
+const chats=useChats()
 const create = useRoute().path === '/create'
 </script>
 
@@ -29,9 +31,9 @@ const create = useRoute().path === '/create'
     <h1>{{ create ? '創作工作室' : '新對話' }}</h1>
     <p>{{ create ? '選擇創作工具' : '選擇對話類型' }}</p>
     <div class="options">
-      <RouterLink v-for="item in create ? creative : modes" :key="item.path" :to="item.path"
+      <RouterLink v-for="item in create ? creative : modes" :key="item.path" :to="item.path" @click.capture="item.path==='/chat' && !chats.busy && ($event.preventDefault(),chats.newChat(null))"
         :style="{'--accent':item.color}" :aria-label="item.title">
-        <div class="option-top"><component :is="item.icon"/><small>開發中</small></div>
+        <div class="option-top"><component :is="item.icon"/><small v-if="item.path!=='/chat'">開發中</small><small v-else class="available">可使用</small></div>
         <h2>{{ item.title }}<ArrowUpRight/></h2>
         <p>{{ item.note }}</p>
       </RouterLink>

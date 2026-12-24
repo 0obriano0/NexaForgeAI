@@ -1,3 +1,5 @@
+mod chat;
+mod conversations;
 mod engines;
 mod hardware;
 use engines::{Shared, runtime, catalog};
@@ -87,20 +89,27 @@ async fn pick_gguf(state:State<'_,Shared>,window:tauri::WebviewWindow)->Result<O
     }).await
 }
 #[tauri::command]
-async fn engine_start(state:State<'_,Shared>,path:PathBuf,restart:bool)->Result<(),String>{
-    operation(state,move|m|m.start(path,restart)).await
+async fn engine_start(state:State<'_,Shared>,path:PathBuf,restart:bool,context:u32,layers:Option<u32>)->Result<(),String>{
+    operation(state,move|m|{
+        let _lock=m.exclusive.try_lock().map_err(|_|"已有推理工作執行中。")?;
+        m.cancelled.store(false,std::sync::atomic::Ordering::Release);
+        m.start(path,restart,context,layers)
+    }).await
 }
 #[tauri::command]
 async fn engine_stop(state:State<'_,Shared>)->Result<(),String>{
-    operation(state,|m|m.stop()).await
+    operation(state,|m|{m.cancelled.store(true,std::sync::atomic::Ordering::Release);m.stop()}).await
 }
 #[tauri::command]
 async fn engine_status(state:State<'_,Shared>)->Result<runtime::Status,String>{
     operation(state,|m|Ok(m.runtime.status())).await
 }
 #[tauri::command]
-async fn engine_ask(state:State<'_,Shared>,prompt:String)->Result<runtime::Reply,String>{
-    operation(state,move|m|m.runtime.ask(prompt)).await
+async fn engine_ask(state:State<'_,Shared>,prompt:String,system:String,limit:u32)->Result<runtime::Reply,String>{
+    operation(state,move|m|{
+        let _lock=m.exclusive.try_lock().map_err(|_|"已有推理工作執行中。")?;
+        m.runtime.test(prompt,system,limit)
+    }).await
 }
 #[tauri::command]
 async fn engine_logs(state:State<'_,Shared>)->Result<Vec<String>,String>{
@@ -144,7 +153,9 @@ pub fn run() {
                 folder = folder.join("smoke-tests");
             }
             std::fs::create_dir_all(&folder)?;
-            app.manage(engines::Manager::new(folder));
+            let manager=engines::Manager::new(folder.clone());
+            if let Err(e)=chat::init(&folder.join("chats.sqlite3")){manager.runtime.record(&e);}
+            app.manage(manager);
             if !testing {
                 app.get_webview_window("main").ok_or("main window missing")?.show()?;
             }
@@ -152,6 +163,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             hardware_snapshot, load_settings, save_settings, default_model_dir, choose_folder,
+            conversations::chat_nodes,conversations::chat_preferences,conversations::chat_put,
+            conversations::chat_messages,conversations::chat_remove,conversations::chat_search,
+            conversations::chat_send,conversations::chat_cancel,
             engine_info,engine_import,model_list,pick_gguf,engine_start,engine_stop,engine_status,engine_ask,engine_logs
         ])
         .on_window_event(|window,event| {

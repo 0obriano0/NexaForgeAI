@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useChats } from '../stores/chats'
 import { useRoute } from 'vue-router'
 import { Activity, FolderOpen, Save, Check, HardDrive } from 'lucide-vue-next'
 import { useStudioStore } from '../stores/studio'
 import { chooseFolder, defaultModelDir, type Settings } from '../api'
 
+const chats=useChats()
 const storage = useRoute().path === '/storage'
 const store = useStudioStore()
 const draft = ref<Settings>()
@@ -67,6 +69,7 @@ const fields = [{key:'modelDir',label:'模型資料夾'}, {key:'cacheDir',label:
   <div v-if="store.settingsError && !draft" class="alert" role="alert">
     {{ store.settingsError }} <button @click="store.reloadSettings()">重試</button>
   </div>
+  <section v-if="!storage" class="panel section row"><div><h3>對話設定</h3><p>預設模型、語言提示、上下文、回覆上限與記憶體分配</p></div><button class="button" :disabled="chats.busy" @click="chats.preferences()">對話設定</button></section>
   <form v-if="draft" @submit.prevent="submit" @input="edited">
     <section v-if="!storage" class="panel section">
       <h2><Activity/>硬體監控</h2>

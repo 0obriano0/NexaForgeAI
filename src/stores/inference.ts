@@ -1,14 +1,15 @@
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { invoke } from '@tauri-apps/api/core'
+import {initial,budget} from '../chats'
 import { chooseFolder } from '../api'
 import { useStudioStore } from './studio'
 
-type Model = {name:string, path:string, sizeBytes:number, estimatedGib:number, sha256:string|null}
+type Model = {layers?:number|null,thinking?:boolean,name:string, path:string, sizeBytes:number, estimatedGib:number, sha256:string|null}
 type Engine = {dir:string, verified:boolean, bytes:number, problem:string|null}
-type Status = {state:'stopped'|'starting'|'ready'|'error', name:string|null, port:number|null, pid:number|null, gpu:string|null, error:string|null}
+type Status = {modelPath?:string|null,context?:number,gpuLayers?:number|null,state:'stopped'|'starting'|'ready'|'error', name:string|null, port:number|null, pid:number|null, gpu:string|null, error:string|null}
 type Library = {models:Model[], warnings:string[]}
-type Reply = {text:string, tokensPerSecond:number}
+type Reply = {finish:string,text:string, tokensPerSecond:number}
 const labels = {stopped:'引擎未啟動',starting:'載入中',ready:'運作中',error:'引擎異常'}
 
 export const useInference = defineStore('inference',()=>{
@@ -19,7 +20,9 @@ export const useInference = defineStore('inference',()=>{
   const selected=ref('')
   const model=computed(()=>library.value.models.find(m=>m.path===selected.value))
   const free=computed(()=>studio.snapshot?.vramFree)
-  const exceeds=computed(()=>model.value!=null && free.value!=null && model.value.estimatedGib>free.value)
+  const prefs=ref({...initial})
+  const plan=computed(()=>budget(model.value,prefs.value))
+  const exceeds=computed(()=>model.value!=null && free.value!=null && (plan.value.vram>free.value || (prefs.value.hybrid&&!plan.value.layers)))
   const logs=shallowRef<string[]>([])
   const imported=ref('')
   const error=ref('')
@@ -41,7 +44,10 @@ export const useInference = defineStore('inference',()=>{
     const id=++request
     try {
       const s=await invoke<Status>('engine_status')
-      if(id===request) status.value=s
+      if(id===request){
+        status.value=s
+        if(s?.modelPath)selected.value=s.modelPath
+      }
       if(s.pid || s.error || launching.value) await readLogs()
     } catch(e){if(id===request){status.value=undefined;error.value=String(e)}}
   }
@@ -105,7 +111,7 @@ export const useInference = defineStore('inference',()=>{
     launching.value=true
     error.value=''
     reply.value=undefined
-    try{await invoke('engine_start',{path:selected.value,restart})}
+    try{await invoke('engine_start',{path:selected.value,restart,context:prefs.value.context,layers:plan.value.layers})}
     catch(e){if(id===action)error.value=String(e)}
     finally{
       if(id===action)launching.value=false
@@ -128,11 +134,11 @@ export const useInference = defineStore('inference',()=>{
     reply.value=undefined
     error.value=''
     try{
-      const answer=await invoke<Reply>('engine_ask',{prompt:prompt.value.trim()})
+      const answer=await invoke<Reply>('engine_ask',{prompt:prompt.value.trim(),system:prefs.value.prompt,limit:prefs.value.limit})
       if(id===action)reply.value=answer
     }catch(e){if(id===action)error.value=String(e)}
     finally{asking.value=false;await refresh()}
   }
-  return {imported,status,engine,library,selected,model,free,exceeds,logs,error,checking,launching,stopping,asking,
+  return {prefs,plan,scan,refresh,imported,status,engine,library,selected,model,free,exceeds,logs,error,checking,launching,stopping,asking,
     pending,prompt,reply,ready,active,label,allowStart,monitor,dispose,prepare,pick,importEngine,confirmImport,start,stop,ask}
 })

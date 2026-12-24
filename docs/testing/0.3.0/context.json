@@ -1,0 +1,13 @@
+{
+  "id": 11,
+  "thinking": false,
+  "context": 512,
+  "finish": "error",
+  "error": "HTTP 400：訊息超出模型的上下文限制。",
+  "previous": "e8bc7f6534c830c0fe233cfd3414dfc3847ee17a5aba72feffc35cd5dbf34d40",
+  "after": "e8bc7f6534c830c0fe233cfd3414dfc3847ee17a5aba72feffc35cd5dbf34d40",
+  "offline": "Q drive missing",
+  "blocked": "無法取得模型。請在「已安裝模型」匯入或選擇可用的 GGUF。",
+  "hash": "279b7807ed4df7c44aae1b1f4ef7f6e51a1c3c2ac9c9291b13fb4c9887281693",
+  "afterOffline": "279b7807ed4df7c44aae1b1f4ef7f6e51a1c3c2ac9c9291b13fb4c9887281693"
+}

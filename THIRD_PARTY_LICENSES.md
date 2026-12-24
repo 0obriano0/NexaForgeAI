@@ -17,10 +17,18 @@
 | 測試及型別 | [Vitest](https://github.com/vitest-dev/vitest)、[Playwright Core](https://github.com/microsoft/playwright)、[Node 型別](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT、Apache-2.0、MIT |
 | 作業系統提供 | [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)、[NVIDIA 驅動與 NVML](https://developer.nvidia.com/management-library-nvml)、[Vulkan Loader](https://github.com/KhronosGroup/Vulkan-Loader) | 依本機安裝版本的原廠條款，未重新散布這些執行環境 |
 | 本機 HTTP、Windows 程序、雜湊、敏感資訊遮蔽 | [reqwest](https://crates.io/crates/reqwest)、[windows-sys](https://crates.io/crates/windows-sys)、[sha2](https://crates.io/crates/sha2)、[regex](https://crates.io/crates/regex) | MIT 或 Apache-2.0 |
+| Markdown 與型別 | [markdown-it](https://github.com/markdown-it/markdown-it)、[@types/markdown-it](https://www.npmjs.com/package/@types/markdown-it) | MIT |
 
 ## 本機另備，不隨安裝檔散布
 
 - [llama.cpp b13368](https://github.com/ggml-org/llama.cpp/releases/tag/b13368) 為 [MIT](https://github.com/ggml-org/llama.cpp/blob/b13368/LICENSE)。配套的 NVIDIA CUDA 13.5 執行階段依 [NVIDIA 授權](https://docs.nvidia.com/cuda/eula/index.html) 使用，其他元件依官方套件隨附聲明。
 - 共用庫測試模型 ID 為 `qwen2.5-0.5b-instruct-q8_0`，來自 [Qwen 官方 GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q8_0.gguf)，[Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)，允許商用，重新散布須依條款保留授權及適用聲明。
+
+### 0.3.0 驗收用模型
+
+兩款檔案採 [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)，可商用，重新散布須遵循條款。兩者皆留在共用模型庫。模型與量化發布日可能不同，見 [Qwen 發布紀錄](https://github.com/QwenLM/Qwen3)。
+
+- [Qwen3-8B Q4_K_M](https://huggingface.co/Qwen/Qwen3-8B-GGUF/blob/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q4_K_M.gguf) · 原模型公告 2025-04-29，官方 GGUF 2025-05-03 · 5027783488 bytes · SHA-256 `d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785`
+- [Qwen3-30B-A3B-Instruct-2507 Q4_K_M](https://huggingface.co/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF/blob/eea7b2be5805a5f151f8847ede8e5f9a9284bf77/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf) · 原模型公告 2025-07-30，Unsloth GGUF 2025-07-29 · 18556686752 bytes · SHA-256 `6c997b8af17debdfb01d890214400ccbab00db6acc0ba8da5de1cc906c4774d0`
 
 本專案自製 N 圖標，製作腳本見 [make-icon.ps1](scripts/make-icon.ps1)。目前 lucide-vue-next 0.577.0 的 npm 安裝訊息已標示棄用，後續維護時應驗證同專案的 @lucide/vue。此版尚未進行正式對外發布的完整授權稽核。

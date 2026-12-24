@@ -1,6 +1,8 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createRouter, createWebHashHistory } from 'vue-router'
+import ChatPage from './pages/ChatPage.vue'
+import SearchPage from './pages/SearchPage.vue'
 import App from './App.vue'
 import InferencePage from './pages/InferencePage.vue'
 import Launchpad from './pages/Launchpad.vue'
@@ -13,7 +15,7 @@ import './inference.css'
 
 const routes = navigation.map(({ path, title }) => ({
   path, name: title,
-  component: path === '/' || path === '/create' ? Launchpad :
+  component: path === '/chat' ? ChatPage : path === '/search' ? SearchPage : path === '/' || path === '/create' ? Launchpad :
     path === '/models' || path === '/engines' ? InferencePage :
     path === '/hardware' ? Dashboard :
     path === '/settings' || path === '/storage' ? SettingsPage : ComingSoon,

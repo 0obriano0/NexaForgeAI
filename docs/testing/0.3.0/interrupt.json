@@ -1,0 +1,48 @@
+{
+  "id": 6,
+  "thinking": true,
+  "events": [
+    {
+      "action": "stop",
+      "finish": "cancelled",
+      "error": null,
+      "reasoningChars": 19,
+      "contentLength": 0,
+      "priorHash": "92b6d7a6b6d09c17c02e85cfe9c0c2d94988270fcfbeb6963420a888c11087a2",
+      "afterPrefixHash": "92b6d7a6b6d09c17c02e85cfe9c0c2d94988270fcfbeb6963420a888c11087a2"
+    },
+    {
+      "action": "kill",
+      "finish": "error",
+      "error": "本機推理串流中斷。",
+      "reasoningChars": 171,
+      "contentLength": 0,
+      "priorHash": "952c7cdfcdfe87f70d94c2e2f7ed4699e94516ac02648c1e49be7b4978e0879d",
+      "afterPrefixHash": "952c7cdfcdfe87f70d94c2e2f7ed4699e94516ac02648c1e49be7b4978e0879d"
+    }
+  ],
+  "recovery": {
+    "q": "請只回答「好」。",
+    "answer": "好",
+    "finish": "stop",
+    "reasoningChars": 0,
+    "elapsedMs": 5546,
+    "changes": 2,
+    "phases": [
+      "正在準備對話…",
+      "正在驗證並載入模型…",
+      "正在生成回覆…"
+    ],
+    "rate": 73.735,
+    "end": {
+      "vramGiB": 11.38,
+      "ramGiB": 35.34
+    },
+    "peak": {
+      "vramGiB": 11.31,
+      "ramGiB": 35.32
+    },
+    "samples": 17
+  },
+  "hash": "ae6780b0a29c22295180ef7f9fddb7c6a707c91fddfea738a554525675f8fffe"
+}

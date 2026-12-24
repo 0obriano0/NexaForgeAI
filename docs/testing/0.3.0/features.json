@@ -1,0 +1,77 @@
+{
+  "copyAnswerOnly": true,
+  "nested": {
+    "parent": 8,
+    "id": 9,
+    "prompt": "請用台灣繁體中文寫作，保留程式碼原文。",
+    "renamed": true,
+    "model": "Qwen3-8B"
+  },
+  "code": {
+    "q": "請用 Markdown 提供一個 Python 程式碼區塊，只用 print 印出「龜山島」，並在程式碼上方加上粗體標題。",
+    "answer": "**印出「龜山島」的 Python 程式碼**\n\n```python\nprint(\"龜山島\")\n```",
+    "finish": "stop",
+    "reasoningChars": 0,
+    "elapsedMs": 496,
+    "changes": 4,
+    "phases": [
+      "正在準備對話…",
+      "正在生成回覆…"
+    ],
+    "rate": 148.753,
+    "end": {
+      "vramGiB": 11.46,
+      "ramGiB": 35.32
+    },
+    "peak": {
+      "vramGiB": 11.43,
+      "ramGiB": 35.31
+    },
+    "samples": 2
+  },
+  "copyCode": true,
+  "search": true,
+  "minimum": {
+    "aside a[aria-label=\"設定\"]": {
+      "x": 12,
+      "y": 450,
+      "width": 177.1999969482422,
+      "height": 32,
+      "top": 450,
+      "right": 189.1999969482422,
+      "bottom": 482,
+      "left": 12
+    },
+    ".chat-send": {
+      "x": 621.8875122070312,
+      "y": 418.70001220703125,
+      "width": 71.5999984741211,
+      "height": 34,
+      "top": 418.70001220703125,
+      "right": 693.4875106811523,
+      "bottom": 452.70001220703125,
+      "left": 621.8875122070312
+    },
+    ".chat-transcript": {
+      "x": 202,
+      "y": 155.40000915527344,
+      "width": 518,
+      "height": 213.0749969482422,
+      "top": 155.40000915527344,
+      "right": 720,
+      "bottom": 368.4750061035156,
+      "left": 202
+    },
+    ".chat-page": {
+      "x": 202,
+      "y": 68.80000305175781,
+      "width": 518,
+      "height": 419.20001220703125,
+      "top": 68.80000305175781,
+      "right": 720,
+      "bottom": 488.00001525878906,
+      "left": 202
+    }
+  },
+  "removeTestRecord": true
+}

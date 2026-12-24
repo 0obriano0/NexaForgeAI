@@ -24,6 +24,8 @@ pub struct Library {
 }
 
 pub struct Manager {
+    pub cancelled: std::sync::atomic::AtomicBool,
+    pub exclusive: Mutex<()>,
     pub runtime: Runtime,
     pub db: PathBuf,
     manual: Mutex<Vec<Model>>,
@@ -87,7 +89,7 @@ fn validate(dir:&Path) -> Result<u64,String> {
 
 impl Manager {
     pub fn new(folder:PathBuf)->Shared {
-        Arc::new(Self{runtime:Runtime::new(folder.join("logs")), db:folder.join("settings.sqlite3"),
+        Arc::new(Self{exclusive:Mutex::default(),cancelled:false.into(),runtime:Runtime::new(folder.join("logs")), db:folder.join("settings.sqlite3"),
             manual:Mutex::default(),gate:Mutex::default(),generation:AtomicUsize::new(0)})
     }
 
@@ -140,10 +142,14 @@ impl Manager {
         Ok(model)
     }
 
-    pub fn start(&self,path:PathBuf,restart:bool)->Result<(),String>{
+    pub fn start(&self,path:PathBuf,restart:bool,ctx:u32,layers:Option<u32>)->Result<(),String>{
         let generation=self.generation.load(Ordering::SeqCst);
         let model=self.library()?.models.into_iter().find(|m|m.path==path)
             .ok_or("模型已變更或不在清單中，請重新整理。")?;
+        if !(512..=65536).contains(&ctx){return Err("上下文範圍是 512 至 65536。".into())}
+        if layers.is_some_and(|n|n==0 || n>=model.layers.unwrap_or(0)){
+            return Err("混合模式須指定少於模型總層數的正整數。".into())
+        }
         let dir=self.location();
         validate(&dir)?;
         if restart {
@@ -151,10 +157,16 @@ impl Manager {
             if generation!=self.generation.load(Ordering::SeqCst){return Err("已取消啟動。".into())}
             self.runtime.stop()?;
         }
-        let free=hardware::snapshot()?.vram_free.ok_or("無法取得可用顯示記憶體，已取消啟動。")?;
-        catalog::verify(&model,free)?;
+        let snapshot=hardware::snapshot()?;
+        let free=snapshot.vram_free.ok_or("無法取得可用顯示記憶體，已取消啟動。")?;
+        let size=model.size_bytes as f64/1073741824.0;
+        let ratio=layers.map_or(1.,|n|n as f64/model.layers.unwrap() as f64);
+        let ram=size*(1.-ratio)*1.08+1.0;
+        let vram=size*ratio*1.05+1.25+ctx as f64/8192.*1.2;
+        if snapshot.ram_free.is_none_or(|free|free<ram){return Err(format!("系統記憶體不足或無法取得，預估需要 {ram:.2} GiB。"))}
+        catalog::verify_budget(&model,free,vram,Some(&self.cancelled))?;
         if generation!=self.generation.load(Ordering::SeqCst){return Err("已取消啟動。".into())}
-        self.runtime.start(dir.join("llama-server.exe"),model.path,model.name)
+        self.runtime.start_config(dir.join("llama-server.exe"),model.path,model.name,ctx,layers)
     }
     pub fn stop(&self)->Result<(),String>{
         let _gate=self.gate.lock().unwrap();

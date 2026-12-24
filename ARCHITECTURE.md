@@ -36,6 +36,13 @@ src-tauri/src/hardware.rs 用 Windows GetSystemTimes 的取樣差計算忙碌比
 - 只匯入官方 Windows CUDA 13.5 b13368 解壓目錄。engine_import 驗證所有 DLL 與伺服器後記住位置。預設從本機的 NexaForgeData/engines/llama.cpp/b13368 探測，使用者另選位置優先。手選 GGUF 只供本次使用，不搬檔。正式設定與測試設定分開。
 - 模型檢查、啟動、請求與日誌讀取使用背景執行緒。啟停序列化，測試訊息不阻塞停止。推理只經 Rust 存取 127.0.0.1，無需網路或 Python。
 
+## 本機對話 0.3.0
+
+- Pinia 的 useChats 管理目前聊天、各聊天草稿及樹狀清單。模型與提示各自從當前節點往上解析。節點儲存 parent、model、prompt、thinking，SQLite 交易拒絕循環，刪除前要求確認，子節點提升一層。
+- conversations.rs 透過 Tauri Channel 傳送階段與增量。先以交易新增問題與待答列，再按通道分批落盤。chat.rs 啟動時將未完列轉為中斷，保留已寫入文字。續寫沿用末列，僅傳正式歷史，不回送思考。若完全沒有正文，使用原問題關閉思考重試。
+- runtime/stream.rs 解碼 SSE，分開處理 reasoning_content、reasoning 與 content。關閉上下文平移，超長時報錯。使用排他鎖讓模型啟動、測試與聊天互斥，模型、上下文或分載變更時於送出時重載。
+- catalog.rs 有界讀取 GGUF 的 block_count 及聊天範本 enable_thinking。混合載入以 GPU 層數切分，仍檢查 CUDA 緩衝區與非零 GPU 層數。記憶體預估按量化檔大小、層數比例與上下文計算，快取與各層實際大小依模型而異。
+
 ## 後續邊界
 
-Python FastAPI 僅供需要它的擴充服務，版本待相容性驗證。後續聊天、模型、任務沿用 SQLite 遷移管理。
+Python FastAPI 僅供需要它的擴充服務，版本待相容性驗證。後續模型、任務沿用 SQLite 遷移管理。

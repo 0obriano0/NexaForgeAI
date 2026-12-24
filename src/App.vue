@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { ArrowLeft, ChevronDown, Settings, FolderClosed, MessageSquare, PanelLeftClose, PanelLeftOpen, Box, CircuitBoard, Download, Bell, ListChecks, ShieldCheck } from 'lucide-vue-next'
+import { ArrowLeft, ChevronDown, Settings, PanelLeftClose, PanelLeftOpen, Box, CircuitBoard, Download, Bell, ListChecks, ShieldCheck } from 'lucide-vue-next'
+import ChatTree from './components/ChatTree.vue'
+import ChatDialogs from './components/ChatDialogs.vue'
+import { useChats } from './stores/chats'
+import './tree.css'
 import { useInference } from './stores/inference'
 import { useStudioStore } from './stores/studio'
 import { primary, groups, management, modes, creative } from './navigation'
@@ -10,6 +14,7 @@ import { version } from '../package.json'
 
 const store = useStudioStore()
 const ai = useInference()
+const chats=useChats()
 const route = useRoute()
 const main = ref<HTMLElement>()
 const s = computed(() => store.snapshot)
@@ -27,7 +32,7 @@ watch(() => route.path, (path, old) => {
   if (isSettings(path) && !isSettings(old)) previous.value = old
   main.value?.scrollTo(0,0)
 })
-onMounted(()=>{store.start();ai.monitor()})
+onMounted(()=>{store.start();ai.monitor();void chats.init()})
 onBeforeUnmount(()=>{store.stop();ai.dispose()})
 </script>
 
@@ -61,8 +66,8 @@ onBeforeUnmount(()=>{store.stop();ai.dispose()})
             <component :is="item.icon"/><span>{{ item.title }}</span>
           </RouterLink>
           <div v-if="!collapsed" class="library">
-            <details open><summary><FolderClosed/>專案<ChevronDown/></summary><p>還沒有專案</p></details>
-            <details open><summary><MessageSquare/>單獨的對話<ChevronDown/></summary><p>還沒有對話</p></details>
+            <ChatTree :project="true"/>
+            <ChatTree :project="false"/>
           </div>
         </nav>
         <div class="settings-anchor">
@@ -81,11 +86,12 @@ onBeforeUnmount(()=>{store.stop();ai.dispose()})
       <div class="downloads" title="背景下載"><Download/>無下載</div>
     </header>
     <main ref="main">
-      <div class="content">
+      <div class="content" :class="{'conversation-content':route.path==='/chat'}">
+        <div v-if="chats.error && !chats.modal && route.path!=='/chat'" class="alert">{{ chats.error }}<button @click="chats.error=''">關閉</button></div>
         <div v-if="store.settingsError && !['/settings','/storage'].includes(route.path)" class="alert" role="alert">
           {{ store.settingsError }} <button @click="store.reloadSettings()">重新讀取</button>
         </div>
-        <div v-if="ai.status?.error && !['/engines','/models'].includes(route.path)" class="alert" role="alert">
+        <div v-if="ai.status?.error && !['/engines','/models','/chat'].includes(route.path)" class="alert" role="alert">
           {{ ai.status.error }} <RouterLink to="/engines">查看引擎日誌</RouterLink>
         </div>
         <RouterView :key="route.path"/>
@@ -93,9 +99,10 @@ onBeforeUnmount(()=>{store.stop();ai.dispose()})
     </main>
     <footer>
       <span><ShieldCheck/>本機服務{{ store.settings || s ? '運作中' : store.hardwareError ? '無法取得' : '連線中' }}</span>
-      <RouterLink to="/tasks"><ListChecks/>執行中 {{ ai.asking || ai.launching ? 1 : 0 }}</RouterLink>
+      <RouterLink to="/tasks"><ListChecks/>執行中 {{ chats.busy || ai.asking || ai.launching ? 1 : 0 }}</RouterLink>
       <span class="ml-auto"><Bell/>{{ store.settingsError || store.hardwareError || ai.status?.error ? '請查看系統提示' : '無新通知' }}</span>
       <span>v{{ version }}</span>
     </footer>
+    <ChatDialogs/>
   </div>
 </template>

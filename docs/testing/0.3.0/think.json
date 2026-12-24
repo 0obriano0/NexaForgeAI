@@ -1,0 +1,93 @@
+{
+  "id": 2,
+  "title": "搭火車旅行",
+  "model": "Qwen3-8B",
+  "thinking": true,
+  "hybrid": false,
+  "start": {
+    "vramGiB": 11.44,
+    "ramGiB": 35.63
+  },
+  "turns": [
+    {
+      "q": "我想把這趟旅行叫做「海風」，目的地是宜蘭。請只用一句話確認。",
+      "answer": "「海風」這個名字很貼切，宜蘭的海風與自然景觀確實能完美呼應，祝旅途愉快！",
+      "finish": "stop",
+      "reasoningChars": 217,
+      "elapsedMs": 1195,
+      "changes": 5,
+      "phases": [
+        "正在準備對話…",
+        "思考中",
+        "正在生成回覆…"
+      ],
+      "rate": 151.704,
+      "end": {
+        "vramGiB": 11.44,
+        "ramGiB": 35.71
+      },
+      "peak": {
+        "vramGiB": 11.44,
+        "ramGiB": 35.72
+      },
+      "samples": 4
+    },
+    {
+      "q": "如果下雨，適合去哪裡走走？請簡短回答。",
+      "answer": "礁溪溫泉。",
+      "finish": "stop",
+      "reasoningChars": 659,
+      "elapsedMs": 2960,
+      "changes": 3,
+      "phases": [
+        "正在準備對話…",
+        "思考中",
+        "正在生成回覆…"
+      ],
+      "rate": 150.901,
+      "end": {
+        "vramGiB": 11.44,
+        "ramGiB": 35.75
+      },
+      "peak": {
+        "vramGiB": 11.44,
+        "ramGiB": 35.76
+      },
+      "samples": 9
+    },
+    {
+      "q": "請用一句話說明搭火車的好處。",
+      "answer": "搭火車能悠閒欣賞沿途風景，讓旅程更放鬆。",
+      "finish": "stop",
+      "reasoningChars": 481,
+      "elapsedMs": 2209,
+      "changes": 2,
+      "phases": [
+        "正在準備對話…",
+        "思考中"
+      ],
+      "rate": 151.239,
+      "end": {
+        "vramGiB": 11.41,
+        "ramGiB": 35.79
+      },
+      "peak": {
+        "vramGiB": 11.44,
+        "ramGiB": 35.84
+      },
+      "samples": 7
+    }
+  ],
+  "hash": "ca562380266e62c3f630a4c0fb74e0c1637e08d83a4c483a86ec39ebc5692be7",
+  "engine": {
+    "state": "ready",
+    "name": "Qwen3-8B",
+    "pid": 34012,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0",
+    "context": 8192,
+    "gpuLayers": null,
+    "modelPath": "E:\\AI-Models\\llm/Qwen3-8B/Qwen3-8B-Q4_K_M.gguf"
+  }
+}

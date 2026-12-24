@@ -18,7 +18,7 @@ pub struct Snapshot {
     vram_total: Option<f64>,
     pub(crate) vram_free: Option<f64>,
     ram_total: Option<f64>,
-    ram_free: Option<f64>,
+    pub(crate) ram_free: Option<f64>,
     os: Option<String>,
     cuda: Option<bool>,
     vulkan: Option<bool>,

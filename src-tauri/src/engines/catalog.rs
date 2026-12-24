@@ -11,6 +11,8 @@ pub struct Model {
     pub name: String,
     pub path: PathBuf,
     pub size_bytes: u64,
+    pub layers: Option<u32>,
+    pub thinking: bool,
     pub estimated_gib: f64,
     pub sha256: Option<String>,
 }
@@ -71,6 +73,68 @@ fn header(mut input: impl Read, size: u64) -> Result<(), String> {
     Ok(())
 }
 
+// Read only the bounded GGUF metadata prefix. Unknown layouts still allow full GPU loading.
+fn metadata(input:&mut (impl Read+Seek))->Option<(u32,bool)> {
+    use std::io::{BufReader,SeekFrom};
+    fn uint<R:Read>(r:&mut R)->Option<u64>{
+        let mut b=[0;8];r.read_exact(&mut b).ok()?;Some(u64::from_le_bytes(b))
+    }
+    fn word<R:Read>(r:&mut R)->Option<u32>{
+        let mut b=[0;4];r.read_exact(&mut b).ok()?;Some(u32::from_le_bytes(b))
+    }
+    fn string<R:Read>(r:&mut R)->Option<String>{
+        let len=uint(r)?;
+        if len>65536{return None}
+        let mut data=vec![0;len as usize];r.read_exact(&mut data).ok()?;
+        String::from_utf8(data).ok()
+    }
+    input.seek(SeekFrom::Start(16)).ok()?;
+    let mut r=BufReader::new(input.take(16*1024*1024));
+    let n=uint(&mut r)?;
+    let mut arch=String::new();
+    fn skip<R: std::io::BufRead>(r: &mut R, ty:u32, count:u64)->Option<()> {
+        if count>524288 {return None}
+        let width=match ty {
+            0|1|7=>1,2|3=>2,4..=6=>4,10..=12=>8,
+            8=>{
+                for _ in 0..count {
+                    let len=uint(r)?;
+                    if len>16*1024*1024 {return None}
+                    let mut left=len as usize;
+                    while left>0 {
+                        let take=left.min(r.fill_buf().ok()?.len());
+                        if take==0 {return None}
+                        r.consume(take);
+                        left-=take;
+                    }
+                }
+                return Some(())
+            },
+            _=>return None,
+        };
+        let bytes=count*width;
+        (std::io::copy(&mut r.take(bytes),&mut std::io::sink()).ok()?==bytes).then_some(())
+    }
+    let mut blocks=None;
+    let mut thinking=false;
+    for _ in 0..n.min(4096) {
+        let Some(key)=string(&mut r) else {break};
+        let ty=word(&mut r)?;
+        if key=="general.architecture" && ty==8 { arch=string(&mut r)?;continue }
+        if key==format!("{arch}.block_count") && ty==4 {
+            let layers=word(&mut r)?;
+            blocks=(1..=1024).contains(&layers).then_some(layers);
+        } else if key=="tokenizer.chat_template" && ty==8 {
+            thinking=string(&mut r).is_some_and(|s|s.contains("enable_thinking"));
+            if blocks.is_some(){break}
+        } else {
+            let (item,count)=if ty==9 {(word(&mut r)?,uint(&mut r)?)}else{(ty,1)};
+            if skip(&mut r,item,count).is_none(){break}
+        }
+    }
+    blocks.map(|layers|(layers,thinking))
+}
+
 fn open_model(path: &Path) -> Result<(File, Model), String> {
     let name = path.file_stem().and_then(|s| s.to_str()).ok_or("模型檔名無效。")?;
     let shard = name.rsplit_once("-of-").is_some_and(|(prefix, total)| {
@@ -88,7 +152,10 @@ fn open_model(path: &Path) -> Result<(File, Model), String> {
     // Full GPU offload, ctx=2048, one sequence. Allow overhead for KV cache,
     // CUDA context and compute buffers. Architecture-specific usage varies.
     let estimated_gib = size_bytes as f64 / 1073741824.0 * 1.15 + 1.5;
-    Ok((file, Model { name: name.into(), path: path.into(), size_bytes, estimated_gib, sha256: None }))
+    let meta=metadata(&mut file);
+    let layers=meta.map(|x|x.0);
+    let thinking=meta.is_some_and(|x|x.1);
+    Ok((file, Model { layers, thinking, name: name.into(), path: path.into(), size_bytes, estimated_gib, sha256: None }))
 }
 
 pub fn inspect(path: &Path) -> Result<Model, String> {
@@ -130,18 +197,23 @@ pub fn scan(root: &Path) -> Result<Vec<Model>, String> {
     Ok(manifest.models.into_iter().filter_map(|v| listed(root, v)).collect())
 }
 
+#[cfg(test)]
 pub fn verify(model: &Model, free_gib: f64) -> Result<(), String> {
+    verify_budget(model,free_gib,model.estimated_gib,None)
+}
+pub fn verify_budget(model:&Model,free_gib:f64,needed:f64,cancel:Option<&std::sync::atomic::AtomicBool>)->Result<(),String>{
     let (mut file, current) = open_model(&model.path)?;
     if current.size_bytes != model.size_bytes { return Err("模型檔案大小已變更，請重新掃描。".into()); }
     if !free_gib.is_finite() || free_gib < 0.0 { return Err("無法取得可用顯示記憶體。".into()); }
-    if free_gib < current.estimated_gib {
-        return Err(format!("可用顯示記憶體 {free_gib:.2} GiB，模型預估需要 {:.2} GiB。", current.estimated_gib));
+    if free_gib < needed {
+        return Err(format!("可用顯示記憶體 {free_gib:.2} GiB，模型預估需要 {:.2} GiB。", needed));
     }
     if let Some(expected) = &model.sha256 {
         file.rewind().map_err(error)?;
         let mut hash = Sha256::new();
         let mut buffer = vec![0; 1024 * 1024];
         loop {
+            if cancel.is_some_and(|flag|flag.load(std::sync::atomic::Ordering::Acquire)){return Err("已取消啟動。".into())}
             let count = file.read(&mut buffer).map_err(error)?;
             if count == 0 { break; }
             hash.update(&buffer[..count]);
@@ -157,6 +229,34 @@ pub fn verify(model: &Model, free_gib: f64) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn metadata_skips_lists_and_requires_an_explicit_thinking_template() {
+        fn string(b:&mut Vec<u8>,value:&str) {
+            b.extend_from_slice(&(value.len() as u64).to_le_bytes());
+            b.extend_from_slice(value.as_bytes());
+        }
+        for (template,enabled) in [("plain",false),("{% if enable_thinking %}",true)] {
+            let mut b=vec![0u8;16];
+            b.extend_from_slice(&4u64.to_le_bytes());
+            string(&mut b,"general.architecture");
+            b.extend_from_slice(&8u32.to_le_bytes());
+            string(&mut b,"qwen3moe");
+            string(&mut b,"general.tags");
+            b.extend_from_slice(&9u32.to_le_bytes());
+            b.extend_from_slice(&8u32.to_le_bytes());
+            b.extend_from_slice(&2u64.to_le_bytes());
+            string(&mut b,"enable_thinking");
+            string(&mut b,"second");
+            string(&mut b,"qwen3moe.block_count");
+            b.extend_from_slice(&4u32.to_le_bytes());
+            b.extend_from_slice(&48u32.to_le_bytes());
+            string(&mut b,"tokenizer.chat_template");
+            b.extend_from_slice(&8u32.to_le_bytes());
+            string(&mut b,template);
+            assert_eq!(metadata(&mut io::Cursor::new(b)),Some((48,enabled)));
+        }
+    }
 
     #[test]
     fn scans_only_listed_models_and_rechecks_before_loading() {
