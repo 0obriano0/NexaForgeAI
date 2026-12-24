@@ -1,0 +1,143 @@
+[
+  {
+    "time": "2026-12-24T08:11:24.522Z",
+    "reading": {
+      "cpuName": "Intel(R) Core(TM) Ultra 7 265KF",
+      "cores": 20,
+      "threads": 20,
+      "cpuUsage": 20.09804,
+      "gpuName": "NVIDIA GeForce RTX 5080",
+      "gpuUsage": 1,
+      "gpuTemp": 32,
+      "vramTotal": 15.9208984375,
+      "vramFree": 10.254077911376953,
+      "ramTotal": 63.524166107177734,
+      "ramFree": 32.69908142089844,
+      "os": "Windows 11 Pro",
+      "cuda": true,
+      "vulkan": true,
+      "disks": [
+        {
+          "drive": "C:\\",
+          "free": 55.464088439941406,
+          "total": 464.63671493530273
+        },
+        {
+          "drive": "D:\\",
+          "free": 638.0096130371094,
+          "total": 1907.7265586853027
+        },
+        {
+          "drive": "E:\\",
+          "free": 493.03613662719727,
+          "total": 1863.0146446228027
+        },
+        {
+          "drive": "G:\\",
+          "free": 1061.3414764404297,
+          "total": 1862.9999961853027
+        }
+      ]
+    },
+    "smi": "NVIDIA GeForce RTX 5080, 1, 31.98, 16303, 10529, 5449",
+    "windows": {
+      "cpu": 12,
+      "ramTotalKiB": 66609916,
+      "ramFreeKiB": 34246008
+    }
+  },
+  {
+    "time": "2026-12-24T08:11:26.972Z",
+    "reading": {
+      "cpuName": "Intel(R) Core(TM) Ultra 7 265KF",
+      "cores": 20,
+      "threads": 20,
+      "cpuUsage": 11.494775,
+      "gpuName": "NVIDIA GeForce RTX 5080",
+      "gpuUsage": 1,
+      "gpuTemp": 32,
+      "vramTotal": 15.9208984375,
+      "vramFree": 10.311817169189453,
+      "ramTotal": 63.524166107177734,
+      "ramFree": 32.69975662231445,
+      "os": "Windows 11 Pro",
+      "cuda": true,
+      "vulkan": true,
+      "disks": [
+        {
+          "drive": "C:\\",
+          "free": 55.464027404785156,
+          "total": 464.63671493530273
+        },
+        {
+          "drive": "D:\\",
+          "free": 638.0096130371094,
+          "total": 1907.7265586853027
+        },
+        {
+          "drive": "E:\\",
+          "free": 493.03613662719727,
+          "total": 1863.0146446228027
+        },
+        {
+          "drive": "G:\\",
+          "free": 1061.3414764404297,
+          "total": 1862.9999961853027
+        }
+      ]
+    },
+    "smi": "NVIDIA GeForce RTX 5080, 1, 31.98, 16303, 10560, 5418",
+    "windows": {
+      "cpu": 7,
+      "ramTotalKiB": 66609916,
+      "ramFreeKiB": 34252288
+    }
+  },
+  {
+    "time": "2026-12-24T08:11:29.542Z",
+    "reading": {
+      "cpuName": "Intel(R) Core(TM) Ultra 7 265KF",
+      "cores": 20,
+      "threads": 20,
+      "cpuUsage": 12.307693,
+      "gpuName": "NVIDIA GeForce RTX 5080",
+      "gpuUsage": 5,
+      "gpuTemp": 32,
+      "vramTotal": 15.9208984375,
+      "vramFree": 10.330005645751953,
+      "ramTotal": 63.524166107177734,
+      "ramFree": 32.69624710083008,
+      "os": "Windows 11 Pro",
+      "cuda": true,
+      "vulkan": true,
+      "disks": [
+        {
+          "drive": "C:\\",
+          "free": 55.464027404785156,
+          "total": 464.63671493530273
+        },
+        {
+          "drive": "D:\\",
+          "free": 638.0096130371094,
+          "total": 1907.7265586853027
+        },
+        {
+          "drive": "E:\\",
+          "free": 493.03613662719727,
+          "total": 1863.0146446228027
+        },
+        {
+          "drive": "G:\\",
+          "free": 1061.3414764404297,
+          "total": 1862.9999961853027
+        }
+      ]
+    },
+    "smi": "NVIDIA GeForce RTX 5080, 5, 32.06, 16303, 10578, 5400",
+    "windows": {
+      "cpu": 11,
+      "ramTotalKiB": 66609916,
+      "ramFreeKiB": 34245688
+    }
+  }
+]

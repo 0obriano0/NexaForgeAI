@@ -1,0 +1,39 @@
+{
+  "before": {
+    "interval": 2,
+    "modelDir": "E:\\NexaForgeData\\models",
+    "cacheDir": "E:\\NexaForgeData\\cache",
+    "collapsed": false
+  },
+  "after": {
+    "interval": 1,
+    "modelDir": "E:\\NexaForgeData\\驗收 模型",
+    "cacheDir": "E:\\NexaForgeData\\cache",
+    "collapsed": false
+  },
+  "pages": [
+    "首頁總覽",
+    "AI 對話",
+    "AI Agent",
+    "程式工作室",
+    "圖片生成",
+    "影片生成",
+    "語音工作室",
+    "私人知識庫",
+    "模型商店",
+    "已安裝模型",
+    "推理引擎",
+    "工作流程",
+    "任務管理",
+    "硬體監控",
+    "外掛中心",
+    "系統設定"
+  ],
+  "afterRestart": {
+    "interval": 1,
+    "modelDir": "E:\\NexaForgeData\\驗收 模型",
+    "cacheDir": "E:\\NexaForgeData\\cache",
+    "collapsed": false
+  },
+  "restored": true
+}

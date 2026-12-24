@@ -1,0 +1,35 @@
+# 桌面架構
+
+Vue 3 + TypeScript + Vite，以 Vue Router 雜湊路由切頁，Pinia 管理共享狀態。Tailwind CSS 與 CSS 變數統一版面，Lucide Vue 提供圖示，ECharts 繪製實測歷史。Tauri 2 封裝本機前端，Rust 管理系統取樣及 SQLite。部署版無須 Node、Python 或網路即可使用 Phase 1 功能。
+
+## Phase 1 介面契約
+
+- 前端 src/api/ 封裝 invoke。Rust src-tauri/src/lib.rs 註冊下列非同步命令，阻塞工作交給背景執行緒。失敗回傳繁中錯誤字串，記錄不含敏感值的診斷。前端分開處理設定與硬體錯誤。
+- hardware_snapshot() → Snapshot。每次回傳一筆，時間由前端收到時記為毫秒。所有欄位都存在，讀不到為 null，磁碟沒有資料則空陣列。單位為百分比 0–100、GiB、攝氏度。以下是 JSON 對應的 TypeScript 形狀。
+
+```ts
+type Snapshot = {
+  cpuName: string|null, cores: number|null, threads: number|null, cpuUsage: number|null,
+  gpuName: string|null, gpuUsage: number|null, gpuTemp: number|null,
+  vramTotal: number|null, vramFree: number|null, ramTotal: number|null, ramFree: number|null,
+  os: string|null, cuda: boolean|null, vulkan: boolean|null,
+  disks: {drive:string, free:number, total:number}[]
+}
+type Settings = { interval: 1|2|5, modelDir: string, cacheDir: string, collapsed: boolean }
+```
+
+- load_settings() → Settings。save_settings({settings: Settings}) → 寫入後的 Settings。初始每 2 秒，優先 E:\AI-Models 和 E:\NexaForgeData\cache，沒有 E 時選其他非系統固定磁碟或留空，導覽展開。保留既有設定，SQLite 以版本化交易升級。
+- default_model_dir() 取得 Rust 依磁碟計算的預設模型位置。choose_folder({current}) 開啟有父視窗的原生目錄選擇器，取消回傳 null。兩者只供表單帶入，儲存時才驗證並寫入。
+- Pinia 的 useStudioStore（src/stores/studio.ts）提供 snapshot、settings（未取得時 null）、history（{time:number, data:Snapshot}[]，最多 5 分鐘）、hardwareError、settingsError（空字串代表無）、saving、refreshing、start()、stop()、refresh()、save(settings): Promise<boolean>。輪詢不重疊，失敗清除即時值、保留有時間的歷史。停止後不再排程。
+
+## 實作與限制
+
+前端 src/main.ts 掛載路由，src/App.vue 管理殼層。src/pages/ 放頁面，src/components/HistoryChart.vue 管理圖表生命週期。讀取時保留暫時離線的舊路徑。儲存時檢查絕對路徑、本機磁碟與最近的既有上層目錄，不建立目錄、不搬檔、不保證後續寫入權限。正式設定在 `%LOCALAPPDATA%\studio.nexaforge.desktop\settings.sqlite3`。
+
+Tauri 啟動先註冊 single-instance，由第一個程序還原、顯示與聚焦主視窗。開發腳本另用工作階段內的互斥鎖避免重開 Vite。自動驗證使用獨立應用程式識別碼與 `studio.nexaforge.desktop.smoke\smoke-tests` 資料夾，避免喚回一般視窗。
+
+src-tauri/src/hardware.rs 用 Windows GetSystemTimes 的取樣差計算忙碌比例，多處理器群組回報無法取得。sysinfo 讀取 CPU 型號、記憶體及作業系統，固定磁碟使用 GetDiskFreeSpaceExW。GPU 獨立執行緒等待上限 750 毫秒，整次取樣上限 4 秒。使用系統目錄的 NVML 讀第一張 NVIDIA 卡，欠缺時退回 Vulkan 實體裝置或 PCI 顯示卡名稱。CUDA 以驅動初始化及裝置數檢查，Vulkan 以實體 GPU 列舉檢查。此處只驗驅動辨識，未跑推理。
+
+## 後續邊界
+
+Phase 2 才新增引擎管理。引擎各自運行於獨立程序，預留啟停、取消、健康檢查、埠衝突及回收。Python FastAPI 僅供需要它的擴充服務，版本待相容性驗證。後續聊天、模型、任務沿用 SQLite 遷移管理。
