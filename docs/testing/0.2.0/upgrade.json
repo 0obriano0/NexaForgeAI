@@ -1,0 +1,11 @@
+{
+  "settingsUnchanged": true,
+  "dbIdentical": true,
+  "integrity": "ok",
+  "checked": [
+    "interval",
+    "modelDir",
+    "cacheDir",
+    "collapsed"
+  ]
+}

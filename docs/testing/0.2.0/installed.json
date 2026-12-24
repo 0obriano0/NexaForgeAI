@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "settingsMatch": true,
+  "running": {
+    "state": "ready",
+    "name": "Qwen2.5-0.5B-Instruct",
+    "pid": 47256,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0"
+  },
+  "reply": "194.79 Tokens/s\n早安！",
+  "gpuEvidence": [
+    "[1798103335] 0.00.208.280 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5080) (0000:02:00.0) - 14985 MiB free",
+    "[1798103335] 0.00.342.333 I load_tensors: offloaded 25/25 layers to GPU",
+    "[1798103336] 0.00.342.339 I load_tensors:        CUDA0 model buffer size =   500.84 MiB"
+  ],
+  "stopped": {
+    "state": "stopped",
+    "name": null,
+    "pid": null,
+    "port": null,
+    "error": null,
+    "gpu": null
+  }
+}
