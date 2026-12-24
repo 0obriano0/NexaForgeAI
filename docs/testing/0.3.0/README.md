@@ -46,7 +46,13 @@
 
 - [功能紀錄](features.json)包含專案 → 對話 → 子對話、沿用模型及提示、收合、改名、搜尋訊息、取消刪除與確認刪除一次性測試紀錄。複製按鈕以攔截剪貼簿寫入參數比對，回答不含思考、程式碼只複製區塊。未測 Windows 跨程式貼上。
 - [導覽與硬體](navigation.json)回歸通過。720 × 520 以 WebView2 模擬內容區實測送出與開啟設定。修正橫向溢出後重新量測，聊天區寬 508 px、捲動內容寬 508 px。未測實體視窗手動拖曳。
-- vue-tsc、Vitest 11/11、cargo check --locked、cargo test --locked 29/29 及 Build.cmd 通過。Windows x64 NSIS 未簽章安裝檔共 4,167,674 bytes，位於 `src-tauri\target\release\bundle\nsis\NexaForge AI_0.3.0_x64-setup.exe`。SHA-256 為 `E46E7C55F8062A8DAD62DA0C66B0DD27382CF2E3847099D3B6496EE7F4AB5E59`。安裝及升級未測。
+- vue-tsc、Vitest 11/11、cargo check --locked、cargo test --locked 29/29 及 Build.cmd 通過。Windows x64 NSIS 未簽章安裝檔共 4,167,674 bytes，位於 `src-tauri\target\release\bundle\nsis\NexaForge AI_0.3.0_x64-setup.exe`。SHA-256 為 `E46E7C55F8062A8DAD62DA0C66B0DD27382CF2E3847099D3B6496EE7F4AB5E59`。
+
+### 已安裝版本升級
+
+經本人同意於 2026-12-24 在 E:\NexaForgeAI-Preview 原地將 0.2.0 升至 0.3.0。比對安裝檔雜湊後靜音安裝，退出碼 0，程式與 Windows 解除安裝登記均為 0.3.0。以正式資料啟動，開啟設定及新增對話視窗後取消。[原設定比對](upgrade.json)確認四個欄位相同，SQLite 完整性為 ok，資料庫 SHA-256 一致。
+
+同一支已安裝的 EXE 另以隔離資料庫新增「升級後首次對話」，Qwen3-8B 回覆「歡迎使用本軟體，祝您使用愉快！」。保持引擎運作時關閉主程式，確認程序均退出。重開比較 12 個聊天、節點、偏好及訊息完整雜湊一致，實際進入該聊天核對回覆，關閉後再次檢查無殘留。[實測](installed.json) · [重開畫面](installed-reopen.png)。未測使用者手動操作安裝精靈。
 
 ## 後續候選
 

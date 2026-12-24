@@ -29,25 +29,48 @@ export const useChats=defineStore('chats',()=>{
   const promptSource=computed(()=>prompt.value.source)
   const selected=computed(()=>models.value.find(m=>m.path===effectiveModel.value))
   const supportsThinking=computed(()=>!!selected.value?.thinking)
-  const plan=computed(()=>budget(selected.value,prefs.value))
+  const plan=computed(()=>budget(selected.value,prefs.value,ai.available))
   const estimate=computed(()=>{
     const pending=ai.active && ai.status?.modelPath!==effectiveModel.value && selected.value && !busy.value
     return (pending?'送出時切換模型 · ':'')+plan.value.text
   })
   const blocked=computed(()=>{
+    if(restoring.value)return '正在還原對話…'
     if(loading.value||editing.value)return '正在更新對話…'
     if(!selected.value)return '無法取得模型。請在「已安裝模型」匯入或選擇可用的 GGUF。'
-    if(prefs.value.hybrid&&!plan.value.layers)return '無法判斷模型層數，請改用全 GPU。'
+    if(!selected.value.moe&&prefs.value.hybrid&&!plan.value.layers)return '無法判斷模型層數，請改用全 GPU。'
     const free=ai.active?studio.snapshot?.vramTotal:studio.snapshot?.vramFree
-    if(free!=null&&plan.value.vram>free)return '顯示記憶體不足，請在對話設定啟用混合載入或減少 GPU 層數。'
+    if(plan.value.expert && free==null)return '無法取得可用顯示記憶體。'
+    if(plan.value.expert && free!=null&&plan.value.required>free)return '顯示記憶體不足，請增加交由 CPU 的專家比例或改用整層分載。'
+    if(free!=null&&plan.value.required>free)return '顯示記憶體不足，請在對話設定啟用混合載入或減少 GPU 層數。'
     if(ai.asking||ai.launching||ai.stopping)return '請等待引擎工作完成。'
     return ''
   })
+  const backups=ref<string[]>([]),backupWarning=ref(''),restoring=ref(false)
+  async function listBackups(){
+    try{
+      const result=await invoke<{files:string[],warning:string|null}>('backup_list')
+      backups.value=result.files
+      backupWarning.value=result.warning||''
+    } catch(e){backupWarning.value=String(e)}
+  }
+  async function restore(name:string){
+    if(busy.value||restoring.value||editing.value||loading.value)throw Error('請先等目前工作完成。')
+    restoring.value=true
+    try{
+      const previous=await invoke<string>('backup_restore',{name,confirmed:true})
+      currentId.value=null;messages.value=[];draft.value='';drafts.clear();folded.value.clear()
+      nodes.value=[];error.value='';prefs.value={...initial}
+      await init()
+      return previous
+    }finally{restoring.value=false;await listBackups()}
+  }
   const folded=ref(new Set<number>())
   const drafts=new Map<number,string>()
   const editing=ref(false)
   async function reload(){nodes.value=await invoke<TreeNode[]>('chat_nodes')}
   async function init(){
+    await listBackups()
     try{
       await reload()
       prefs.value=await invoke<Prefs|null>('chat_preferences',{update:null})||{...initial}
@@ -56,7 +79,7 @@ export const useChats=defineStore('chats',()=>{
   }
   watch(()=>studio.settings?.modelDir,()=>{void ai.scan().catch(e=>{error.value=String(e)})})
   async function open(id:number){
-    if(busy.value||loading.value)return
+    if(busy.value||loading.value||restoring.value)return
     loading.value=true
     try{
       const history=await invoke<Message[]>('chat_messages',{id})
@@ -86,7 +109,7 @@ export const useChats=defineStore('chats',()=>{
   const newChat=(parent:number|null)=>create('chat',parent)
   function preferences(){if(!busy.value){error.value='';modal.value='prefs'}}
   async function persist(node:TreeNode,show=true){
-    if(busy.value||editing.value)return
+    if(busy.value||editing.value||restoring.value)return
     editing.value=true
     try {
       const id=await invoke<number>('chat_put',{node})
@@ -141,7 +164,8 @@ export const useChats=defineStore('chats',()=>{
     }
     try{
       await invoke('chat_send',{turn:{id,question,path:effectiveModel.value,system:effectivePrompt.value,context:context.value,
-        limit:limit.value,layers:plan.value.layers,thinking:supportsThinking.value&&!!current.value?.thinking},events})
+        limit:limit.value,layers:plan.value.layers,cpuMoe:plan.value.cpuMoe,automatic:plan.value.automatic,
+        thinking:supportsThinking.value&&!!current.value?.thinking},events})
     }catch(e){error.value=String(e)}
     finally{
       events.onmessage=()=>{}
@@ -153,7 +177,7 @@ export const useChats=defineStore('chats',()=>{
       void ai.refresh();void studio.refresh()
     }
   }
-  return {nodes,messages,prefs,currentId,current,busy,loading,phase,error,draft,modal,form,editing,models,context,limit,
+  return {backups,backupWarning,restoring,restore,listBackups,nodes,messages,prefs,currentId,current,busy,loading,phase,error,draft,modal,form,editing,models,context,limit,
     modelFor,modelName,effectiveModel,inheritedModel,effectivePrompt,promptSource,supportsThinking,estimate,blocked,folded,
     init,reload,open,edit,create,newChat,preferences,persist,remove,savePrefs,setModel,setThinking,cancel,send}
 })

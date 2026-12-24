@@ -1,0 +1,87 @@
+{
+  "id": 48,
+  "auto": [
+    "適用所有聊天與模型測試。調整上下文或分載後，下一次對話會重新載入模型。",
+    "只將部分專家放在系統記憶體，其餘運算留在顯示卡。按可用約 9.2 GiB，建議將 35 層的專家交由 CPU。啟動時會重新檢查。",
+    "Qwen3-30B-A3B-Instruct-2507 · 預估 VRAM 7.4 GiB · RAM 16.6 GiB · MoE 自動 · 35/48 層專家交由 CPU，會較慢 · 預留 1.5 GiB"
+  ],
+  "backups": [
+    "nexaforge-chats-01798109456657962700-20261224-before.sqlite3",
+    "nexaforge-chats-01798109456353844200-20261224-before.sqlite3",
+    "nexaforge-chats-01798109198493881600-20261224-daily.sqlite3"
+  ],
+  "manual": "預估 VRAM 6.0 GiB · RAM 18.1 GiB · MoE 手動 · 39/48 層專家交由 CPU，會較慢 · 預留 1.5 GiB",
+  "reply": {
+    "q": "請用一句繁體中文介紹火車旅行。",
+    "answer": "火車旅行是一種悠閒又便捷的出行方式，讓你沿著鐵軌穿梭於城市與鄉間，欣賞窗外不斷變換的風景，享受一段舒適而有韻味的旅程。",
+    "finish": "stop",
+    "reasoningChars": 0,
+    "elapsedMs": 16671,
+    "changes": 13,
+    "phases": [
+      "正在準備對話…",
+      "正在驗證並載入模型…",
+      "正在生成回覆…"
+    ],
+    "rate": 44.937,
+    "end": {
+      "vramGiB": 13.36,
+      "ramGiB": 47.19
+    },
+    "peak": {
+      "vramGiB": 13.48,
+      "ramGiB": 47.12
+    },
+    "samples": 49
+  },
+  "a": {
+    "state": "ready",
+    "name": "Qwen3-30B-A3B-Instruct-2507",
+    "pid": 64424,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0",
+    "context": 8192,
+    "gpuLayers": null,
+    "cpuMoe": 35,
+    "modelPath": "E:\\AI-Models\\llm/Qwen3-30B-A3B-Instruct-2507/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf"
+  },
+  "evidence": [
+    "[1798109606] 健康檢查通過，已確認 CUDA0 模型緩衝區與 49 層卸載。",
+    "[1798109606] 已確認前 35 層的 MoE 專家權重分載到 CPU。"
+  ],
+  "followup": {
+    "q": "這趟旅行搭什麼交通工具？請只回答交通工具。",
+    "answer": "火車",
+    "finish": "stop",
+    "reasoningChars": 0,
+    "elapsedMs": 311,
+    "changes": 2,
+    "phases": [
+      "正在準備對話…",
+      "正在生成回覆…"
+    ],
+    "rate": 38.185,
+    "end": {
+      "vramGiB": 13.38,
+      "ramGiB": 47.34
+    },
+    "peak": {
+      "vramGiB": 13.38,
+      "ramGiB": 47.31
+    },
+    "samples": 1
+  },
+  "b": {
+    "state": "ready",
+    "name": "Qwen3-30B-A3B-Instruct-2507",
+    "pid": 64424,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0",
+    "context": 8192,
+    "gpuLayers": null,
+    "cpuMoe": 35,
+    "modelPath": "E:\\AI-Models\\llm/Qwen3-30B-A3B-Instruct-2507/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf"
+  }
+}

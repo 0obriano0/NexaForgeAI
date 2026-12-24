@@ -1,0 +1,14 @@
+[
+  {
+    "include": false,
+    "content": 6,
+    "reasoning": 0,
+    "hash": "47214be9833aceaf5234a5acd8eb17f128bddd5c788cc644dbb812cfd5fb7da2"
+  },
+  {
+    "include": true,
+    "content": 6,
+    "reasoning": 3,
+    "hash": "ca9bce1352634ecee965ac41f01aaa176d18053cea23e4195dcacb8622f62d38"
+  }
+]

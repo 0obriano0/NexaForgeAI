@@ -1,0 +1,104 @@
+{
+  "id": 14,
+  "reply": {
+    "q": "請用一句簡短的繁體中文向剛開啟軟體的使用者打招呼。",
+    "answer": "歡迎使用本軟體，祝您使用愉快！",
+    "finish": "stop",
+    "reasoningChars": 0,
+    "elapsedMs": 5436,
+    "changes": 2,
+    "phases": [
+      "正在準備對話…",
+      "正在驗證並載入模型…",
+      "正在生成回覆…"
+    ],
+    "rate": 122.324,
+    "end": {
+      "vramGiB": 12.67,
+      "ramGiB": 37.13
+    },
+    "peak": {
+      "vramGiB": 12.67,
+      "ramGiB": 37.04
+    },
+    "samples": 16
+  },
+  "engine": {
+    "state": "ready",
+    "name": "Qwen3-8B",
+    "pid": 18748,
+    "port": 8080,
+    "error": null,
+    "gpu": "CUDA0",
+    "context": 8192,
+    "gpuLayers": null,
+    "modelPath": "E:\\AI-Models\\llm/Qwen3-8B/Qwen3-8B-Q4_K_M.gguf"
+  },
+  "snapshot": {
+    "nodes": "3541fa0422766873e50f036d78e3ba31b787b36be56536fce376428a4d25f330",
+    "prefs": "10d53c6d26a6726358fef27e44312f8947399ffeb5c3bb087ce601c17d883237",
+    "rows": [
+      {
+        "id": 1,
+        "count": 24,
+        "hash": "8ef5a3f2867a1a93c312614fa4600377a1c1c8888eb68ba42f85a3e03963bc73"
+      },
+      {
+        "id": 2,
+        "count": 6,
+        "hash": "ca562380266e62c3f630a4c0fb74e0c1637e08d83a4c483a86ec39ebc5692be7"
+      },
+      {
+        "id": 3,
+        "count": 24,
+        "hash": "6722d257bb2ca4b404d504b84db47eb87cc847a4e9da99c1ba46f99eee53b3bc"
+      },
+      {
+        "id": 4,
+        "count": 2,
+        "hash": "68595cbd5966a3b40b946ee67dc6c263b19aeae4aaadf9b3400f21b5fd1ee862"
+      },
+      {
+        "id": 5,
+        "count": 2,
+        "hash": "3e97fd295dfad76175782648b6e198cc61c35b7e7d1eaf4568adc6c96211f094"
+      },
+      {
+        "id": 6,
+        "count": 8,
+        "hash": "ae6780b0a29c22295180ef7f9fddb7c6a707c91fddfea738a554525675f8fffe"
+      },
+      {
+        "id": 8,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 9,
+        "count": 4,
+        "hash": "e92b963b29e59d2ac880dd056d9c881215795fe8d03899e3d281c7072f0a11e9"
+      },
+      {
+        "id": 11,
+        "count": 4,
+        "hash": "279b7807ed4df7c44aae1b1f4ef7f6e51a1c3c2ac9c9291b13fb4c9887281693"
+      },
+      {
+        "id": 12,
+        "count": 2,
+        "hash": "f0cc91784ef70c806ab9c194d2a00f1d05a40ecc71781fcab2d6ba1a9d0aa90e"
+      },
+      {
+        "id": 13,
+        "count": 2,
+        "hash": "885825ccedd4dcc8f18c46857d4d0f83c2000f74256212d9cd432b2400752e85"
+      },
+      {
+        "id": 14,
+        "count": 2,
+        "hash": "df70fdda173d31ee8e94a4fb2289aa0e0af491f26979963a079f425b1779ff57"
+      }
+    ]
+  },
+  "reopened": true
+}

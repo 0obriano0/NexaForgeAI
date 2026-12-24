@@ -1,0 +1,21 @@
+{
+  "version": "0.3.1",
+  "build": "release --smoke-test",
+  "chatCount": 45,
+  "comparedChats": 12,
+  "matchedMessages": 80,
+  "backupsUnchanged": true,
+  "thinkingCount": 3,
+  "engine": {
+    "state": "stopped",
+    "name": null,
+    "pid": null,
+    "port": null,
+    "error": null,
+    "gpu": null,
+    "context": 0,
+    "gpuLayers": null,
+    "cpuMoe": null,
+    "modelPath": null
+  }
+}

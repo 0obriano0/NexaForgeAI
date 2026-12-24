@@ -79,11 +79,26 @@ impl Log {
 }
 
 #[derive(Default)]
-pub(super) struct Evidence { pub layers:u32, pub full: bool, pub cuda: bool, pub error: Option<String>, pub private: bool }
+pub(super) struct Evidence {
+    cpu_expert_layers: std::collections::BTreeSet<u32>,
+    pub layers:u32, pub full: bool, pub cuda: bool, pub error: Option<String>, pub private: bool,
+}
 
 impl Evidence {
+    pub fn matches_placement(&self, gpu_layers:Option<u32>, cpu_moe:Option<u32>) -> bool {
+        if !self.cuda { return false; }
+        if let Some(n) = cpu_moe {
+            // CPU model buffers may contain embeddings even in full GPU mode.
+            return self.full && n > 0 && self.cpu_expert_layers.len() == n as usize
+                && self.cpu_expert_layers.last() == Some(&(n - 1));
+        }
+        if gpu_layers.is_some() { self.layers > 0 } else { self.full }
+    }
+
     fn observe(&mut self, line: &str, log: &Log) {
         let lower = line.to_ascii_lowercase();
+        // Debug status snapshots may embed model metadata and arbitrary text.
+        if lower.contains("status_change") { return; }
         if self.private {
             // Runtime diagnostics may echo request content. Retain the error
             // category, never the raw line once the server has seen a prompt.
@@ -99,6 +114,15 @@ impl Evidence {
             self.error = Some(category.into());
             log.push(category);
             return;
+        }
+        if lower.contains("buffer type overridden to ") {
+            static CPU_EXPERT: OnceLock<Regex> = OnceLock::new();
+            let pattern = CPU_EXPERT.get_or_init(|| Regex::new(
+                r"\btensor blk\.(\d+)\.ffn_(?:up|down|gate|gate_up)_(?:ch)?exps\.weight \([^)]*\) buffer type overridden to (?:cpu(?:_mapped)?|cuda_host)(?:\s|$)"
+            ).unwrap());
+            if let Some(layer) = pattern.captures(&lower).and_then(|c| c[1].parse().ok()) {
+                self.cpu_expert_layers.insert(layer);
+            }
         }
         if lower.contains("cuda0") && lower.contains("model buffer size") {
             self.cuda |= lower.split('=').nth(1).and_then(|s| s.split_whitespace().next())
@@ -149,6 +173,44 @@ mod tests {
     fn directory(label: &str) -> PathBuf {
         let tick = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
         std::env::temp_dir().join(format!("nexaforge-log-{label}-{}-{tick}", std::process::id()))
+    }
+
+    #[test]
+    fn cuda_host_is_host_placement_and_status_json_is_ignored() {
+        let log = Log::new(directory("cuda-host"));
+        let mut evidence = Evidence::default();
+        evidence.observe("0.01.734.515 I load_tensors: offloaded 49/49 layers to GPU", &log);
+        evidence.observe("CUDA0 model buffer size = 6100 MiB", &log);
+        let tensor = "0.00.351.058 D tensor blk.0.ffn_gate_exps.weight (108 MiB q4_K) buffer type overridden to CUDA_Host";
+        let snapshot = format!(r#"srv status_change: {{"error":"{}", "padding":"{}"}}"#, tensor, "x".repeat(8192));
+        let entries = log.entries();
+        evidence.observe(&snapshot, &log);
+        assert_eq!(log.entries(), entries);
+        assert!(evidence.error.is_none());
+        evidence.observe(&tensor.replace("CUDA_Host","CUDA0"), &log);
+        assert!(!evidence.matches_placement(None,Some(1)));
+        evidence.observe(tensor, &log);
+        assert!(evidence.matches_placement(None,Some(1)));
+        assert!(!evidence.matches_placement(None,Some(39)));
+    }
+
+    #[test]
+    fn moe_requires_cuda_and_cpu_expert_placement_for_each_requested_layer() {
+        let log = Log::new(directory("moe"));
+        let mut evidence = Evidence::default();
+        evidence.observe("offloaded 49/49 layers to GPU", &log);
+        evidence.observe("CPU_Mapped model buffer size = 410 MiB", &log);
+        evidence.observe("tensor blk.0.ffn_gate_exps.weight (310 MiB Q4_K) buffer type overridden to CPU", &log);
+        assert!(!evidence.matches_placement(None,Some(1)));
+        evidence.observe("CUDA0 model buffer size = 6100 MiB", &log);
+        assert!(evidence.matches_placement(None,Some(1)));
+        evidence.observe("tensor blk.1.attn_k.weight (310 MiB Q4_K) buffer type overridden to CPU", &log);
+        assert!(!evidence.matches_placement(None,Some(2)));
+        evidence.observe("tensor blk.1.ffn_down_exps.weight (310 MiB Q4_K) buffer type overridden to CPU", &log);
+        assert!(evidence.matches_placement(None,Some(2)));
+        evidence.observe("offloaded 14/49 layers to GPU", &log);
+        assert!(!evidence.matches_placement(None,Some(2)));
+        assert!(evidence.matches_placement(Some(14),None));
     }
 
     #[test]

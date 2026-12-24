@@ -13,6 +13,7 @@ pub struct Model {
     pub size_bytes: u64,
     pub layers: Option<u32>,
     pub thinking: bool,
+    pub moe: bool,
     pub estimated_gib: f64,
     pub sha256: Option<String>,
 }
@@ -74,7 +75,7 @@ fn header(mut input: impl Read, size: u64) -> Result<(), String> {
 }
 
 // Read only the bounded GGUF metadata prefix. Unknown layouts still allow full GPU loading.
-fn metadata(input:&mut (impl Read+Seek))->Option<(u32,bool)> {
+fn metadata(input:&mut (impl Read+Seek))->Option<(u32,bool,bool)> {
     use std::io::{BufReader,SeekFrom};
     fn uint<R:Read>(r:&mut R)->Option<u64>{
         let mut b=[0;8];r.read_exact(&mut b).ok()?;Some(u64::from_le_bytes(b))
@@ -116,6 +117,7 @@ fn metadata(input:&mut (impl Read+Seek))->Option<(u32,bool)> {
         (std::io::copy(&mut r.take(bytes),&mut std::io::sink()).ok()?==bytes).then_some(())
     }
     let mut blocks=None;
+    let mut experts=None;
     let mut thinking=false;
     for _ in 0..n.min(4096) {
         let Some(key)=string(&mut r) else {break};
@@ -124,15 +126,16 @@ fn metadata(input:&mut (impl Read+Seek))->Option<(u32,bool)> {
         if key==format!("{arch}.block_count") && ty==4 {
             let layers=word(&mut r)?;
             blocks=(1..=1024).contains(&layers).then_some(layers);
+        } else if key==format!("{arch}.expert_count") && ty==4 {
+            experts=Some(word(&mut r)?);
         } else if key=="tokenizer.chat_template" && ty==8 {
             thinking=string(&mut r).is_some_and(|s|s.contains("enable_thinking"));
-            if blocks.is_some(){break}
         } else {
             let (item,count)=if ty==9 {(word(&mut r)?,uint(&mut r)?)}else{(ty,1)};
             if skip(&mut r,item,count).is_none(){break}
         }
     }
-    blocks.map(|layers|(layers,thinking))
+    blocks.map(|layers|(layers,thinking,experts.map_or_else(||arch.contains("moe"),|count|count>1)))
 }
 
 fn open_model(path: &Path) -> Result<(File, Model), String> {
@@ -155,7 +158,7 @@ fn open_model(path: &Path) -> Result<(File, Model), String> {
     let meta=metadata(&mut file);
     let layers=meta.map(|x|x.0);
     let thinking=meta.is_some_and(|x|x.1);
-    Ok((file, Model { layers, thinking, name: name.into(), path: path.into(), size_bytes, estimated_gib, sha256: None }))
+    Ok((file, Model { layers, thinking, moe:meta.is_some_and(|x|x.2), name: name.into(), path: path.into(), size_bytes, estimated_gib, sha256: None }))
 }
 
 pub fn inspect(path: &Path) -> Result<Model, String> {
@@ -254,7 +257,7 @@ mod tests {
             string(&mut b,"tokenizer.chat_template");
             b.extend_from_slice(&8u32.to_le_bytes());
             string(&mut b,template);
-            assert_eq!(metadata(&mut io::Cursor::new(b)),Some((48,enabled)));
+            assert_eq!(metadata(&mut io::Cursor::new(b)),Some((48,enabled,true)));
         }
     }
 

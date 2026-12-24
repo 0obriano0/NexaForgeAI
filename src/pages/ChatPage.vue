@@ -4,6 +4,7 @@ import type { ObjectDirective } from 'vue'
 import {
   ArrowDown, ArrowUp, ChevronDown, Cpu, MessageSquare, Pencil, Plus, SlidersHorizontal, Square,
 } from 'lucide-vue-next'
+import ExportChat from '../components/ExportChat.vue'
 import MessageBody from '../components/MessageBody.vue'
 import { useChats } from '../stores/chats'
 import '../chat.css'
@@ -132,9 +133,10 @@ function onComposerKeydown(event: KeyboardEvent) {
             </select>
             <ChevronDown aria-hidden="true" />
           </label>
-          <button type="button" class="chat-tool-button" aria-label="對話參數與提示設定" title="對話參數與提示設定" :disabled="c.busy" @click="c.preferences()">
+          <button type="button" class="chat-tool-button chat-preferences-button" aria-label="對話參數與提示設定" title="對話參數與提示設定" :disabled="c.busy" @click="c.preferences()">
             <SlidersHorizontal aria-hidden="true" /><span>對話設定</span>
           </button>
+          <ExportChat :key="c.current.id" :id="c.current.id" :title="c.current.title" :disabled="c.busy" />
         </div>
       </div>
 

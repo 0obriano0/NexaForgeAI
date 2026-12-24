@@ -19,14 +19,14 @@ use std::{env, io::Read, net::TcpListener, os::windows::process::CommandExt, pat
 pub struct Status {
     pub state: String, pub name: Option<String>, pub pid: Option<u32>, pub port: Option<u16>,
     pub error: Option<String>, pub gpu: Option<String>,
-    pub context:u32, pub gpu_layers:Option<u32>, pub model_path:Option<PathBuf>,
+    pub context:u32, pub gpu_layers:Option<u32>, pub cpu_moe:Option<u32>, pub model_path:Option<PathBuf>,
 }
 #[derive(Serialize)]
 #[serde(rename_all="camelCase")]
 pub struct Reply { pub text: String, pub tokens_per_second: f64, pub finish:String }
 
 struct Running {
-    context:u32, gpu_layers:Option<u32>, model:PathBuf,
+    context:u32, gpu_layers:Option<u32>, cpu_moe:Option<u32>, model:PathBuf,
     job: Job, child: Child, port: u16, key: String, evidence: Arc<Mutex<Evidence>>,
     unhealthy_since: Option<Instant>, launched: Instant, ready_once: bool, asking: bool,
 }
@@ -72,7 +72,7 @@ fn session_key() -> Result<String,String> {
     Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
 }
 
-fn launch(exe: PathBuf, model: PathBuf, context:u32, gpu_layers:Option<u32>, log: &Arc<Log>) -> Result<Running,String> {
+fn launch(exe: PathBuf, model: PathBuf, context:u32, gpu_layers:Option<u32>, cpu_moe:Option<u32>, log: &Arc<Log>) -> Result<Running,String> {
     if !exe.is_absolute() || !exe.is_file() || !model.is_absolute() || !model.is_file() {
         return Err("引擎與模型都需要現有檔案的完整路徑。".into());
     }
@@ -90,8 +90,12 @@ fn launch(exe: PathBuf, model: PathBuf, context:u32, gpu_layers:Option<u32>, log
         command.env("PATH",PathBuf::from(root).join("System32"));
     }
     command.env("LLAMA_API_KEY",&key);
+    if let Some(n) = cpu_moe {
+        log.push(&format!("要求 MoE 專家分載：--n-gpu-layers all --n-cpu-moe {n}。"));
+        command.args(["--n-cpu-moe",&n.to_string()]);
+    }
     command.args(["--host","127.0.0.1","--port",&port.to_string(),"--no-ui","--device","CUDA0",
-        "--log-verbosity","4","--log-colors","off",
+        "--log-verbosity",if cpu_moe.is_some() { "5" } else { "4" },"--log-colors","off",
         "--offline","--no-mmproj","--fit","off","--n-gpu-layers",&gpu_layers.map_or_else(|| "all".into(), |n| n.to_string()),"--ctx-size",&context.to_string(),"--no-context-shift","--reasoning","auto","--reasoning-format","deepseek","--parallel","1",
         "--alias","nexaforge-local","-m"]).arg(&model)
         .creation_flags(0x08000000).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
@@ -105,7 +109,7 @@ fn launch(exe: PathBuf, model: PathBuf, context:u32, gpu_layers:Option<u32>, log
     log::drain(child.stdout.take().unwrap(),evidence.clone(),log.clone());
     log::drain(child.stderr.take().unwrap(),evidence.clone(),log.clone());
     log.push(&format!("啟動 llama-server，PID {}，本機連接埠 {port}。",child.id()));
-    Ok(Running { model,context,gpu_layers,job,child,port,key,evidence,unhealthy_since:None,launched:Instant::now(),ready_once:false,asking:false })
+    Ok(Running { model,context,gpu_layers,cpu_moe,job,child,port,key,evidence,unhealthy_since:None,launched:Instant::now(),ready_once:false,asking:false })
 }
 
 impl Runtime {
@@ -115,7 +119,12 @@ impl Runtime {
     pub fn record(&self,message:&str) { self.log.push(message); }
     pub fn logs(&self) -> Vec<String> { self.log.entries() }
 
-    pub fn start_config(&self,exe:PathBuf, model:PathBuf, name:String, ctx:u32, gpu_layers:Option<u32>) -> Result<(),String> {
+    pub fn start_config(&self,exe:PathBuf, model:PathBuf, name:String, ctx:u32, gpu_layers:Option<u32>, cpu_moe:Option<u32>) -> Result<(),String> {
+        if let Some(n) = cpu_moe {
+            if gpu_layers.is_some() || n == 0 || n > i32::MAX as u32 {
+                return Err("MoE 專家分載需指定正整數層數，且不可同時設定 GPU 層數。".into());
+            }
+        }
         if ctx == 0 || ctx > i32::MAX as u32 || gpu_layers.is_some_and(|n| n == 0 || n > i32::MAX as u32) {
             return Err("上下文長度與 GPU 層數必須為有效正整數。".into());
         }
@@ -126,7 +135,7 @@ impl Runtime {
             state.generation += 1;
             state.name = Some(name);
             state.error = None;
-            match launch(exe,model,ctx,gpu_layers,&self.log) {
+            match launch(exe,model,ctx,gpu_layers,cpu_moe,&self.log) {
                 Ok(p) => state.process = Some(p),
                 Err(e) => { self.fail(&mut state,&e); return Err(e); }
             }
@@ -181,12 +190,19 @@ impl Runtime {
                         .timeout(Duration::from_millis(700)).send().map_err(|_| String::new()))
                         .and_then(read_json).is_ok_and(|v| v["status"]=="ok");
                     let gpu = p.evidence.lock().unwrap();
-                    ready = healthy && gpu.cuda && if p.gpu_layers.is_some() { gpu.layers > 0 } else { gpu.full };
+                    ready = healthy && gpu.matches_placement(p.gpu_layers,p.cpu_moe);
                     if ready {
-                        if !p.ready_once { self.record(&format!("健康檢查通過，已確認 CUDA0 模型緩衝區與 {} 層卸載。", gpu.layers)); }
+                        if !p.ready_once {
+                            self.record(&format!("健康檢查通過，已確認 CUDA0 模型緩衝區與 {} 層卸載。", gpu.layers));
+                            if let Some(n) = p.cpu_moe {
+                                self.record(&format!("已確認前 {n} 層的 MoE 專家權重分載到 CPU。"));
+                            }
+                        }
                         p.ready_once = true; p.unhealthy_since = None; None
                     } else if healthy && p.unhealthy_since.get_or_insert_with(Instant::now).elapsed() > Duration::from_secs(4) {
-                        Some("引擎未能證實指定模式的 CUDA0 模型層卸載，已停止。".into())
+                        Some(if p.cpu_moe.is_some() {
+                            "無法確認 CUDA0 模型層與指定層數的 CPU 專家權重配置，已停止。"
+                        } else { "引擎未能證實指定模式的 CUDA0 模型層卸載，已停止。" }.into())
                     } else if p.ready_once && p.unhealthy_since.get_or_insert_with(Instant::now).elapsed() > Duration::from_secs(15) {
                         Some("本機引擎健康檢查持續失敗，已停止。".into())
                     } else if !p.ready_once && p.launched.elapsed() > Duration::from_secs(120) {
@@ -200,7 +216,7 @@ impl Runtime {
         Status {
             state: (if state.error.is_some() {"error"} else if ready {"ready"} else if p.is_some() {"starting"} else {"stopped"}).into(),
             name:state.name.clone(),pid:p.map(|p| p.child.id()),port:p.map(|p| p.port),error:state.error.clone(),
-            context:p.map_or(0, |p| p.context),gpu_layers:p.and_then(|p| p.gpu_layers),model_path:p.map(|p|p.model.clone()),
+            context:p.map_or(0, |p| p.context),gpu_layers:p.and_then(|p| p.gpu_layers),cpu_moe:p.and_then(|p| p.cpu_moe),model_path:p.map(|p|p.model.clone()),
             gpu:ready.then(|| "CUDA0".into()),
         }
     }

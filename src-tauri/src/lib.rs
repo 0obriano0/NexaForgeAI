@@ -1,4 +1,6 @@
 mod chat;
+mod backup;
+mod library_tools;
 mod conversations;
 mod engines;
 mod hardware;
@@ -89,11 +91,11 @@ async fn pick_gguf(state:State<'_,Shared>,window:tauri::WebviewWindow)->Result<O
     }).await
 }
 #[tauri::command]
-async fn engine_start(state:State<'_,Shared>,path:PathBuf,restart:bool,context:u32,layers:Option<u32>)->Result<(),String>{
+async fn engine_start(state:State<'_,Shared>,path:PathBuf,restart:bool,context:u32,layers:Option<u32>,cpu_moe:Option<u32>,automatic:Option<bool>)->Result<(),String>{
     operation(state,move|m|{
         let _lock=m.exclusive.try_lock().map_err(|_|"已有推理工作執行中。")?;
         m.cancelled.store(false,std::sync::atomic::Ordering::Release);
-        m.start(path,restart,context,layers)
+        m.start(path,restart,context,layers,cpu_moe,automatic.unwrap_or(false))
     }).await
 }
 #[tauri::command]
@@ -154,7 +156,11 @@ pub fn run() {
             }
             std::fs::create_dir_all(&folder)?;
             let manager=engines::Manager::new(folder.clone());
-            if let Err(e)=chat::init(&folder.join("chats.sqlite3")){manager.runtime.record(&e);}
+            let chats=folder.join("chats.sqlite3");
+            if let Err(e)=chat::init(&chats).and_then(|_|backup::daily(&chats)){
+                manager.runtime.record(&e);
+                *manager.backup_error.lock().unwrap()=Some(e);
+            }
             app.manage(manager);
             if !testing {
                 app.get_webview_window("main").ok_or("main window missing")?.show()?;
@@ -163,6 +169,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             hardware_snapshot, load_settings, save_settings, default_model_dir, choose_folder,
+            library_tools::chat_export,library_tools::backup_list,library_tools::backup_restore,
             conversations::chat_nodes,conversations::chat_preferences,conversations::chat_put,
             conversations::chat_messages,conversations::chat_remove,conversations::chat_search,
             conversations::chat_send,conversations::chat_cancel,

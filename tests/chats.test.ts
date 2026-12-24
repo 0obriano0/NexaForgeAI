@@ -25,3 +25,26 @@ describe('對話繼承與分載',()=>{
     expect(budget({...moe,layers:null},{...initial,hybrid:true}).layers).toBeNull()
   })
 })
+
+describe('MoE 專家分載',()=>{
+  const model={sizeBytes:18556686752,layers:48,moe:true}
+  it('預設只將專家移至 CPU，隨可用顯示記憶體改變，保留安全空間',()=>{
+    const a=budget(model,initial,10),b=budget(model,initial,8)
+    expect(a.automatic).toBe(true)
+    expect(a.layers).toBeNull()
+    expect(a.cpuMoe).toBeLessThan(b.cpuMoe!)
+    expect(a.vram+1.5).toBeLessThanOrEqual(10)
+    expect(b.required).toBeLessThanOrEqual(8)
+    expect(b.ram).toBeGreaterThan(a.ram)
+    expect(budget(model,initial,24).cpuMoe).toBeNull()
+    expect(budget(model,initial,2).required).toBeGreaterThan(2)
+  })
+  it('手動選擇專家比例、整層和一般模型互不混淆',()=>{
+    const settings={...initial,moeMode:'manual' as const,cpuPercent:81}
+    expect(budget(model,settings,10).cpuMoe).toBe(39)
+    expect(budget(model,{...settings,moeMode:'layers'},10).layers).toBe(14)
+    const dense={sizeBytes:5027783488,layers:36,moe:false}
+    expect(budget(dense,settings,10)).toEqual(budget(dense,initial,10))
+    expect(budget(dense,{...settings,hybrid:true},10).layers).toBe(10)
+  })
+})

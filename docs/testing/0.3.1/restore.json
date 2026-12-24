@@ -1,0 +1,13 @@
+{
+  "daily": "nexaforge-chats-01798109198493881600-20261224-daily.sqlite3",
+  "before": "66a25b8ebf40832ee481c1537fd4176b439d82064fd96d83a3af8751bc17b177",
+  "cancel": true,
+  "restored": "896009370ad8396cd2032251ded5351420f026084cd43efb68d653899d22d366",
+  "safety": "nexaforge-chats-01798109456353844200-20261224-before.sqlite3",
+  "afterUndo": "66a25b8ebf40832ee481c1537fd4176b439d82064fd96d83a3af8751bc17b177",
+  "files": [
+    "nexaforge-chats-01798109456657962700-20261224-before.sqlite3",
+    "nexaforge-chats-01798109456353844200-20261224-before.sqlite3",
+    "nexaforge-chats-01798109198493881600-20261224-daily.sqlite3"
+  ]
+}

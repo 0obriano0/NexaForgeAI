@@ -55,8 +55,9 @@ onMounted(()=>ai.prepare())
         <span>回覆上限 <b>{{ c.limit }}</b></span>
         <button type="button" class="reset-text" :disabled="c.busy" @click="c.preferences()">對話設定</button>
       </div>
+      <p v-if="ai.plan.expert" class="warning">{{ ai.plan.text }}。專家分載時只有部分專家移至系統記憶體，其餘保留在顯示卡。</p>
       <p v-if="ai.plan.layers" class="warning">混合載入，GPU {{ ai.plan.layers }} 層，其他層使用系統記憶體，速度會變慢。</p>
-      <p v-if="ai.exceeds && !ai.active" role="alert" class="warning">可用顯示記憶體不足，已阻止啟動。請到對話設定選擇混合載入或減少 GPU 層數。</p>
+      <p v-if="ai.exceeds && !ai.active" role="alert" class="warning">可用顯示記憶體不足，已阻止啟動。請到對話設定調整分載比例或縮短上下文。</p>
       <p v-if="ai.free==null" class="warning">無法取得可用顯示記憶體，暫時無法啟動。</p>
       <div class="engine-line">
         <span v-if="ai.checking">正在檢查模型與引擎…</span>
@@ -66,7 +67,7 @@ onMounted(()=>ai.prepare())
       </div>
       <div class="engine-line controls">
         <strong :class="{verified:ai.ready}">{{ ai.label }}</strong>
-        <span v-if="ai.active">{{ ai.status?.gpu }} · 127.0.0.1:{{ ai.status?.port }} · PID {{ ai.status?.pid }}</span>
+        <span v-if="ai.active">{{ ai.status?.gpu }} · 127.0.0.1:{{ ai.status?.port }} · PID {{ ai.status?.pid }}<template v-if="ai.status?.cpuMoe"> · CPU 分載 {{ ai.status.cpuMoe }} 層專家</template></span>
         <div class="grow"></div>
         <button v-if="!ai.active && !ai.launching" class="button primary" :disabled="!ai.allowStart" @click="ai.start()"><Play/>啟動</button>
         <template v-else>

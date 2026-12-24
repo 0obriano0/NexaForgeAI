@@ -14,7 +14,7 @@ const target=computed(()=>{
   const selected=route.path==='/chat'&&c.current?c.effectiveModel:settings.value.model
   return c.models.find(m=>m.path===selected)||c.models[0]
 })
-const plan=computed(()=>budget(target.value,settings.value))
+const plan=computed(()=>budget(target.value,settings.value,ai.available))
 watch(()=>c.modal,async value=>{
   if(!value){dialog.value?.close();return}
   if(value==='prefs')settings.value={...c.prefs}
@@ -40,9 +40,20 @@ function save(){
           <label>上下文長度（Token）<input type="number" min="512" max="65536" required v-model.number="settings.context"></label>
           <label>回覆長度上限（Token）<input type="number" min="1" :max="Math.min(32768,settings.context-1)" required v-model.number="settings.limit"></label>
         </div>
-        <label class="mix"><input type="checkbox" v-model="settings.hybrid">混合載入至顯示卡和系統記憶體</label>
-        <label v-if="settings.hybrid">GPU 層數比例 {{ settings.percent }}%<input type="range" min="1" max="95" step="1" v-model.number="settings.percent"></label>
-        <p v-if="settings.hybrid">{{ target?.name }} · {{ plan.layers?plan.text:"無法判斷模型層數，無法混合載入。" }}</p>
+        <template v-if="target?.moe">
+          <label>MoE 分載方式
+            <select aria-label="MoE 分載方式" v-model="settings.moeMode">
+              <option value="auto">專家分載 · 自動建議</option>
+              <option value="manual">專家分載 · 手動調整</option>
+              <option value="layers">整層分載</option>
+            </select>
+          </label>
+          <p v-if="plan.expert">只將部分專家放在系統記憶體，其餘運算留在顯示卡。{{ ai.available==null?'無法取得顯示記憶體':'按可用約 '+ai.available.toFixed(1)+' GiB，建議將 '+plan.recommended+' 層的專家交由 CPU。啟動時會重新檢查。' }}</p>
+          <label v-if="settings.moeMode==='manual'">交由 CPU 的專家層比例 {{ settings.cpuPercent }}%<input type="range" min="1" max="100" v-model.number="settings.cpuPercent"></label>
+        </template>
+        <label v-else class="mix"><input type="checkbox" v-model="settings.hybrid">混合載入至顯示卡和系統記憶體</label>
+        <label v-if="target?.moe?settings.moeMode==='layers':settings.hybrid">GPU 層數比例 {{ settings.percent }}%<input type="range" min="1" max="95" step="1" v-model.number="settings.percent"></label>
+        <p v-if="target?.moe||settings.hybrid">{{ target?.name }} · {{ plan.layers||plan.expert?plan.text:"無法判斷模型層數，無法混合載入。" }}</p>
         <label>預設系統提示<textarea rows="4" required v-model="settings.prompt"/></label>
         <button type="button" class="reset-text" @click="settings.prompt=builtIn">還原內建提示</button>
       </template>

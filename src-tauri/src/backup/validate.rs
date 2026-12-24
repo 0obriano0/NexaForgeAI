@@ -1,0 +1,91 @@
+use super::{sql, Result};
+use rusqlite::Connection;
+
+// Compare tokens, preserving quoted literals and identifiers. Both released
+// versions of chat::init produce this v2 schema after their migration commits.
+const OBJECTS: [(&str,&str);7] = [
+    ("active_generation","CREATE UNIQUE INDEX active_generation ON messages(node) WHERE finish='streaming'"),
+    ("message_history","CREATE INDEX message_history ON messages(node,id)"),
+    ("messages","CREATE TABLE messages (id INTEGER PRIMARY KEY AUTOINCREMENT,
+        node INTEGER NOT NULL REFERENCES nodes(id) ON DELETE CASCADE,
+        role TEXT NOT NULL CHECK(role IN ('user','assistant')), content TEXT NOT NULL,
+        finish TEXT NOT NULL CHECK(finish IN ('streaming','stop','length','cancelled','error')),
+        error TEXT, reasoning TEXT NOT NULL DEFAULT '')"),
+    ("nodes","CREATE TABLE nodes (id INTEGER PRIMARY KEY AUTOINCREMENT,parent INTEGER REFERENCES nodes(id),
+        kind TEXT NOT NULL CHECK(kind IN ('project','chat')),title TEXT NOT NULL,model TEXT,prompt TEXT,
+        thinking INTEGER NOT NULL DEFAULT 0 CHECK(thinking IN (0,1)))"),
+    ("nodes_parent","CREATE INDEX nodes_parent ON nodes(parent)"),
+    ("preferences","CREATE TABLE preferences(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL)"),
+    ("sqlite_sequence","CREATE TABLE sqlite_sequence(name,seq)"),
+];
+
+pub(super) fn check(conn: &Connection) -> Result<()> {
+    use std::sync::OnceLock;
+    static TOKENS: OnceLock<regex::Regex> = OnceLock::new();
+    let tokens = TOKENS.get_or_init(|| regex::Regex::new(r"'(?:[^']|'')*'|[a-zA-Z_0-9]+|[^\s]").unwrap());
+    let version: i64 = conn.pragma_query_value(None,"user_version",|r| r.get(0)).map_err(sql)?;
+    if version != 2 { return Err("聊天資料庫版本不相容，請先完成聊天資料庫升級。".into()); }
+    let has_preferences:bool = conn.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='preferences')",[],|r|r.get(0)).map_err(sql)?;
+    let mut stmt = conn.prepare("SELECT name,sql FROM sqlite_schema ORDER BY name").map_err(sql)?;
+    let mut rows = stmt.query([]).map_err(sql)?;
+    for (name,ddl) in OBJECTS {
+        if name=="preferences" && !has_preferences { continue; }
+        let row = rows.next().map_err(sql)?.ok_or("聊天資料庫缺少必要結構。")?;
+        let actual: String = row.get(1).map_err(sql)?;
+        if row.get::<_,String>(0).map_err(sql)? != name
+            || !tokens.find_iter(&actual).map(|m| m.as_str()).eq(tokens.find_iter(ddl).map(|m| m.as_str())) {
+            return Err("聊天資料庫的資料表、索引或限制不符。".into());
+        }
+    }
+    if rows.next().map_err(sql)?.is_some() { return Err("聊天資料庫含有不支援的結構。".into()); }
+    let integrity: String = conn.query_row("PRAGMA integrity_check",[],|r| r.get(0)).map_err(sql)?;
+    if integrity != "ok" { return Err("SQLite 完整性檢查失敗。".into()); }
+    if conn.prepare("PRAGMA foreign_key_check").map_err(sql)?.exists([]).map_err(sql)? {
+        return Err("聊天資料庫含失效的關聯。".into());
+    }
+    let bad: bool = conn.query_row("
+        WITH RECURSIVE tree(id) AS (
+          SELECT id FROM nodes WHERE parent IS NULL
+          UNION ALL SELECT n.id FROM nodes n JOIN tree ON n.parent=tree.id
+        ), history AS (
+          SELECT *, row_number() OVER w AS pos, count(*) OVER (PARTITION BY node) AS total
+          FROM messages WINDOW w AS (PARTITION BY node ORDER BY id)
+        )
+        SELECT (SELECT count(*) FROM tree) != (SELECT count(*) FROM nodes)
+          OR EXISTS(SELECT 1 FROM nodes WHERE id<=0 OR typeof(title)!='text' OR trim(title)=''
+              OR typeof(model) NOT IN ('text','null') OR typeof(prompt) NOT IN ('text','null'))
+          OR EXISTS(SELECT 1 FROM history h JOIN nodes n ON h.node=n.id
+              WHERE n.kind!='chat' OR h.id<=0 OR typeof(content)!='text' OR typeof(reasoning)!='text'
+              OR typeof(error) NOT IN ('null','text') OR total%2!=0
+              OR (role='user')!=(pos%2=1) OR (role='user' AND (finish!='stop' OR reasoning!=''))
+              OR (finish!='error' AND error IS NOT NULL) OR (finish='streaming' AND pos!=total))
+          OR EXISTS(SELECT 1 FROM sqlite_sequence WHERE name NOT IN ('nodes','messages')
+              OR typeof(seq)!='integer' OR seq<0)
+          OR EXISTS(SELECT 1 FROM sqlite_sequence GROUP BY name HAVING count(*)>1)
+          OR coalesce((SELECT seq FROM sqlite_sequence WHERE name='nodes'),0)<coalesce((SELECT max(id) FROM nodes),0)
+          OR coalesce((SELECT seq FROM sqlite_sequence WHERE name='messages'),0)<coalesce((SELECT max(id) FROM messages),0)
+        ",[],|r| r.get(0)).map_err(sql)?;
+    if bad { return Err("聊天資料庫內的節點階層或訊息狀態無效。".into()); }
+    if has_preferences {
+        let mut prefs=conn.prepare("SELECT data FROM preferences").map_err(sql)?;
+        let values=prefs.query_map([],|r| r.get::<_,String>(0)).map_err(sql)?;
+        for data in values {
+            serde_json::from_str::<crate::conversations::Preferences>(&data.map_err(sql)?)
+                .map_err(|_| "聊天資料庫的對話偏好格式無效。")?;
+        }
+    }
+    // SQLite accepts malformed byte sequences in TEXT. Rust consumers require UTF-8.
+    for query in ["SELECT title, model, prompt FROM nodes","SELECT content, reasoning, error FROM messages"] {
+        let mut stmt = conn.prepare(query).map_err(sql)?;
+        let mut rows = stmt.query([]).map_err(sql)?;
+        while let Some(row) = rows.next().map_err(sql)? {
+            for i in 0..3 {
+                let v = row.get_ref(i).map_err(sql)?;
+                if v != rusqlite::types::ValueRef::Null && v.as_str().is_err() {
+                    return Err("聊天資料庫含有無效文字。".into());
+                }
+            }
+        }
+    }
+    Ok(())
+}

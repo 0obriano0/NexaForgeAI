@@ -24,8 +24,10 @@ pub struct Library {
 }
 
 pub struct Manager {
+    pub auto_moe: std::sync::atomic::AtomicBool,
     pub cancelled: std::sync::atomic::AtomicBool,
     pub exclusive: Mutex<()>,
+    pub backup_error: Mutex<Option<String>>,
     pub runtime: Runtime,
     pub db: PathBuf,
     manual: Mutex<Vec<Model>>,
@@ -87,9 +89,16 @@ fn validate(dir:&Path) -> Result<u64,String> {
     Ok(total)
 }
 
+// Keep in sync with src/chats.ts. Only expert tensors leave the GPU.
+const RESERVE:f64=1.5;
+fn expert_budget(size:f64,ctx:u32,total:u32,cpu:u32)->(f64,f64){
+    let host=size*0.91*cpu as f64/total as f64;
+    ((size-host)*1.02+0.85+ctx as f64/8192.*0.60,host*1.08+1.+(size*0.2).min(3.25))
+}
+
 impl Manager {
     pub fn new(folder:PathBuf)->Shared {
-        Arc::new(Self{exclusive:Mutex::default(),cancelled:false.into(),runtime:Runtime::new(folder.join("logs")), db:folder.join("settings.sqlite3"),
+        Arc::new(Self{auto_moe:false.into(),backup_error:Mutex::default(),exclusive:Mutex::default(),cancelled:false.into(),runtime:Runtime::new(folder.join("logs")), db:folder.join("settings.sqlite3"),
             manual:Mutex::default(),gate:Mutex::default(),generation:AtomicUsize::new(0)})
     }
 
@@ -142,13 +151,17 @@ impl Manager {
         Ok(model)
     }
 
-    pub fn start(&self,path:PathBuf,restart:bool,ctx:u32,layers:Option<u32>)->Result<(),String>{
+    pub fn start(&self,path:PathBuf,restart:bool,ctx:u32,layers:Option<u32>,cpu_moe:Option<u32>,automatic:bool)->Result<(),String>{
         let generation=self.generation.load(Ordering::SeqCst);
         let model=self.library()?.models.into_iter().find(|m|m.path==path)
             .ok_or("模型已變更或不在清單中，請重新整理。")?;
         if !(512..=65536).contains(&ctx){return Err("上下文範圍是 512 至 65536。".into())}
         if layers.is_some_and(|n|n==0 || n>=model.layers.unwrap_or(0)){
             return Err("混合模式須指定少於模型總層數的正整數。".into())
+        }
+        if (automatic || cpu_moe.is_some()) && (!model.moe || layers.is_some() || model.layers.is_none()
+            || cpu_moe.is_some_and(|n| n==0 || n>model.layers.unwrap_or(0))) {
+            return Err("專家分載只適用於可辨識層數的 MoE 模型，不能同時使用整層分載。".into())
         }
         let dir=self.location();
         validate(&dir)?;
@@ -160,13 +173,25 @@ impl Manager {
         let snapshot=hardware::snapshot()?;
         let free=snapshot.vram_free.ok_or("無法取得可用顯示記憶體，已取消啟動。")?;
         let size=model.size_bytes as f64/1073741824.0;
-        let ratio=layers.map_or(1.,|n|n as f64/model.layers.unwrap() as f64);
-        let ram=size*(1.-ratio)*1.08+1.0;
-        let vram=size*ratio*1.05+1.25+ctx as f64/8192.*1.2;
+        let total=model.layers.unwrap_or(1);
+        let cpu_moe=if automatic {
+            // Re-evaluate after the previous engine releases VRAM.
+            (0..=total).find(|&n|expert_budget(size,ctx,total,n).0+RESERVE<=free)
+                .ok_or("可用顯示記憶體不足以保留安全空間，請縮短上下文或改用整層分載。")
+                .map(|n|(n>0).then_some(n))?
+        } else {cpu_moe};
+        let (vram,ram)=if automatic||cpu_moe.is_some(){
+            expert_budget(size,ctx,total,cpu_moe.unwrap_or(0))
+        }else{
+            let ratio=layers.map_or(1.,|n|n as f64/total as f64);
+            (size*ratio*1.05+1.25+ctx as f64/8192.*1.2,size*(1.-ratio)*1.08+1.0)
+        };
         if snapshot.ram_free.is_none_or(|free|free<ram){return Err(format!("系統記憶體不足或無法取得，預估需要 {ram:.2} GiB。"))}
-        catalog::verify_budget(&model,free,vram,Some(&self.cancelled))?;
+        catalog::verify_budget(&model,free,vram+if automatic||cpu_moe.is_some(){RESERVE}else{0.},Some(&self.cancelled))?;
         if generation!=self.generation.load(Ordering::SeqCst){return Err("已取消啟動。".into())}
-        self.runtime.start_config(dir.join("llama-server.exe"),model.path,model.name,ctx,layers)
+        self.runtime.start_config(dir.join("llama-server.exe"),model.path,model.name,ctx,layers,cpu_moe)?;
+        self.auto_moe.store(automatic,Ordering::Release);
+        Ok(())
     }
     pub fn stop(&self)->Result<(),String>{
         let _gate=self.gate.lock().unwrap();
@@ -178,6 +203,15 @@ impl Manager {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn experts_leave_a_safety_margin(){
+        let size=18556686752_f64/1073741824.;
+        let a=expert_budget(size,8192,48,39);
+        let b=expert_budget(size,8192,48,34);
+        assert!(a.0<b.0 && a.1>b.1);
+        assert!(b.0+RESERVE<9.3 && expert_budget(size,8192,48,33).0+RESERVE>9.3);
+    }
+
     #[test]
     fn pinned_server_and_cuda_libraries() {
         let files:BTreeMap<String,String>=serde_json::from_str(include_str!("b13368.json")).unwrap();

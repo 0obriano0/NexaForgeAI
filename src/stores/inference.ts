@@ -5,9 +5,9 @@ import {initial,budget} from '../chats'
 import { chooseFolder } from '../api'
 import { useStudioStore } from './studio'
 
-type Model = {layers?:number|null,thinking?:boolean,name:string, path:string, sizeBytes:number, estimatedGib:number, sha256:string|null}
+type Model = {moe?:boolean,layers?:number|null,thinking?:boolean,name:string, path:string, sizeBytes:number, estimatedGib:number, sha256:string|null}
 type Engine = {dir:string, verified:boolean, bytes:number, problem:string|null}
-type Status = {modelPath?:string|null,context?:number,gpuLayers?:number|null,state:'stopped'|'starting'|'ready'|'error', name:string|null, port:number|null, pid:number|null, gpu:string|null, error:string|null}
+type Status = {cpuMoe?:number|null,modelPath?:string|null,context?:number,gpuLayers?:number|null,state:'stopped'|'starting'|'ready'|'error', name:string|null, port:number|null, pid:number|null, gpu:string|null, error:string|null}
 type Library = {models:Model[], warnings:string[]}
 type Reply = {finish:string,text:string, tokensPerSecond:number}
 const labels = {stopped:'引擎未啟動',starting:'載入中',ready:'運作中',error:'引擎異常'}
@@ -21,8 +21,10 @@ export const useInference = defineStore('inference',()=>{
   const model=computed(()=>library.value.models.find(m=>m.path===selected.value))
   const free=computed(()=>studio.snapshot?.vramFree)
   const prefs=ref({...initial})
-  const plan=computed(()=>budget(model.value,prefs.value))
-  const exceeds=computed(()=>model.value!=null && free.value!=null && (plan.value.vram>free.value || (prefs.value.hybrid&&!plan.value.layers)))
+  const idleFree=ref<number|null>(null)
+  const available=computed(()=>active.value?idleFree.value??free.value:free.value)
+  const plan=computed(()=>budget(model.value,prefs.value,available.value))
+  const exceeds=computed(()=>model.value!=null && free.value!=null && (plan.value.required>free.value || (prefs.value.hybrid&&!model.value.moe&&!plan.value.layers)))
   const logs=shallowRef<string[]>([])
   const imported=ref('')
   const error=ref('')
@@ -45,6 +47,7 @@ export const useInference = defineStore('inference',()=>{
     try {
       const s=await invoke<Status>('engine_status')
       if(id===request){
+        if(!s.pid && free.value!=null)idleFree.value=free.value
         status.value=s
         if(s?.modelPath)selected.value=s.modelPath
       }
@@ -111,7 +114,7 @@ export const useInference = defineStore('inference',()=>{
     launching.value=true
     error.value=''
     reply.value=undefined
-    try{await invoke('engine_start',{path:selected.value,restart,context:prefs.value.context,layers:plan.value.layers})}
+    try{await invoke('engine_start',{path:selected.value,restart,context:prefs.value.context,layers:plan.value.layers,cpuMoe:plan.value.cpuMoe,automatic:plan.value.automatic})}
     catch(e){if(id===action)error.value=String(e)}
     finally{
       if(id===action)launching.value=false
@@ -139,6 +142,6 @@ export const useInference = defineStore('inference',()=>{
     }catch(e){if(id===action)error.value=String(e)}
     finally{asking.value=false;await refresh()}
   }
-  return {prefs,plan,scan,refresh,imported,status,engine,library,selected,model,free,exceeds,logs,error,checking,launching,stopping,asking,
+  return {prefs,plan,available,scan,refresh,imported,status,engine,library,selected,model,free,exceeds,logs,error,checking,launching,stopping,asking,
     pending,prompt,reply,ready,active,label,allowStart,monitor,dispose,prepare,pick,importEngine,confirmImport,start,stop,ask}
 })

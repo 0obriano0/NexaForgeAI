@@ -94,6 +94,10 @@ onBeforeUnmount(()=>{store.stop();ai.dispose()})
         <div v-if="ai.status?.error && !['/engines','/models','/chat'].includes(route.path)" class="alert" role="alert">
           {{ ai.status.error }} <RouterLink to="/engines">查看引擎日誌</RouterLink>
         </div>
+        <div v-if="chats.backupWarning" role="alert" class="alert">
+          對話備份異常，仍可使用程式。{{ chats.backupWarning }}
+          <button @click="chats.backupWarning=''">關閉</button>
+        </div>
         <RouterView :key="route.path"/>
       </div>
     </main>

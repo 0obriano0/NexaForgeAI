@@ -38,3 +38,14 @@
 .finder button:hover{background:#ffffff09}
 .finder small{color:var(--muted)}
 @media(max-height:640px){.chat-dialog form{gap:10px;padding:16px}.chat-dialog textarea{max-height:90px}}
+
+/* Keep navigation independent of tree length. */
+nav[aria-label="主選單"]{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+nav[aria-label="主選單"]>a,.settings-anchor,.brand{flex:none}
+.shell .library{flex:1;min-height:0;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin}
+@media(max-height:600px){
+  .shell .library{padding:6px 0;margin-top:7px}
+  .shell .tree-row{min-height:40px;padding-block:2px}
+  .branch+.branch{margin-top:8px}
+  .settings-anchor{padding-block:6px}
+}

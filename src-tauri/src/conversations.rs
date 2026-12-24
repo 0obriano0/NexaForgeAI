@@ -9,14 +9,25 @@ use tauri::{State,ipc::Channel};
 #[serde(rename_all="camelCase")]
 pub struct Turn {
     id:i64, question:Option<String>, path:PathBuf, system:String,
-    context:u32, limit:u32, layers:Option<u32>, thinking:bool,
+    context:u32, limit:u32, layers:Option<u32>, cpu_moe:Option<u32>, #[serde(default)] automatic:bool, thinking:bool,
 }
+
+#[derive(Default,Serialize,Deserialize,Clone)]
+#[serde(rename_all="lowercase")]
+enum Mode { #[default] Auto, Manual, Layers }
+fn default_cpu_percent()->u32 {80}
 
 #[derive(Serialize,Deserialize,Clone)]
+#[serde(rename_all="camelCase")]
 pub struct Preferences {
     model:String, prompt:String, context:u32, limit:u32, hybrid:bool, percent:u32,
+    #[serde(default)] moe_mode:Mode,
+    #[serde(default="default_cpu_percent")] cpu_percent:u32,
 }
 
+fn lock(m:&Shared)->Result<std::sync::MutexGuard<'_,()>,String>{
+    m.exclusive.try_lock().map_err(|_|"正在處理其他工作，請稍後再試。".into())
+}
 fn db(m:&Shared)->PathBuf {m.db.with_file_name("chats.sqlite3")}
 
 fn preferences(db:PathBuf,update:Option<Preferences>)->Result<Option<Preferences>,String>{
@@ -25,7 +36,7 @@ fn preferences(db:PathBuf,update:Option<Preferences>)->Result<Option<Preferences
     conn.execute_batch("CREATE TABLE IF NOT EXISTS preferences(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL)").map_err(err)?;
     if let Some(p)=update {
         if !(512..=65536).contains(&p.context)||p.limit==0||p.limit>=p.context||p.limit>32768 ||
-             !(1..=95).contains(&p.percent)||p.prompt.trim().is_empty()||p.prompt.len()>65536 {
+             !(1..=100).contains(&p.cpu_percent)||!(1..=95).contains(&p.percent)||p.prompt.trim().is_empty()||p.prompt.len()>65536 {
             return Err("請檢查系統提示與長度設定，回覆上限必須小於上下文。".into())
         }
         let data=serde_json::to_string(&p).map_err(|e|e.to_string())?;
@@ -39,7 +50,7 @@ fn preferences(db:PathBuf,update:Option<Preferences>)->Result<Option<Preferences
 
 #[tauri::command]
 pub async fn chat_preferences(state:State<'_,Shared>,update:Option<Preferences>)->Result<Option<Preferences>,String>{
-    crate::operation(state,move|m|preferences(db(m),update)).await
+    crate::operation(state,move|m|{let _guard=lock(m)?; preferences(db(m),update)}).await
 }
 #[tauri::command]
 pub async fn chat_nodes(state:State<'_,Shared>)->Result<Vec<Node>,String>{
@@ -47,12 +58,12 @@ pub async fn chat_nodes(state:State<'_,Shared>)->Result<Vec<Node>,String>{
 }
 #[tauri::command]
 pub async fn chat_put(state:State<'_,Shared>,node:Node)->Result<i64,String>{
-    crate::operation(state,move|m|chat::put(&db(m),node)).await
+    crate::operation(state,move|m|{let _guard=lock(m)?;chat::put(&db(m),node)}).await
 }
 #[tauri::command]
 pub async fn chat_remove(state:State<'_,Shared>,id:i64,confirmed:bool)->Result<(),String>{
     if !confirmed{return Err("請先確認刪除。".into())}
-    crate::operation(state,move|m|chat::remove(&db(m),id)).await
+    crate::operation(state,move|m|{let _guard=lock(m)?;chat::remove(&db(m),id)}).await
 }
 #[tauri::command]
 pub async fn chat_search(state:State<'_,Shared>,query:String)->Result<Vec<i64>,String>{
@@ -106,10 +117,10 @@ fn generate(m:&Shared,t:Turn,events:Channel<Value>)->Result<String,String>{
         let history=chat::messages(&file,t.id)?;
         let request=input(&t.system,&history,continuing);
         let s=m.runtime.status();
-        if s.state!="ready"||s.model_path.as_ref()!=Some(&t.path)||s.context!=t.context||s.gpu_layers!=t.layers{
+        if s.state!="ready"||s.model_path.as_ref()!=Some(&t.path)||s.context!=t.context||s.gpu_layers!=t.layers||m.auto_moe.load(Ordering::Acquire)!=t.automatic||(!t.automatic&&s.cpu_moe!=t.cpu_moe){
             let _=events.send(json!({"phase":if s.pid.is_some(){"正在切換模型或上下文…"}else{"正在驗證並載入模型…"}}));
             if cancelled(){return Ok("cancelled".into())}
-            m.start(t.path,s.pid.is_some(),t.context,t.layers)?;
+            m.start(t.path,s.pid.is_some(),t.context,t.layers,t.cpu_moe,t.automatic)?;
         }
         if cancelled(){return Ok("cancelled".into())}
         // Resume directly in the answer channel. A reasoning-only cutoff retries the

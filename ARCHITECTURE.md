@@ -43,6 +43,13 @@ src-tauri/src/hardware.rs 用 Windows GetSystemTimes 的取樣差計算忙碌比
 - runtime/stream.rs 解碼 SSE，分開處理 reasoning_content、reasoning 與 content。關閉上下文平移，超長時報錯。使用排他鎖讓模型啟動、測試與聊天互斥，模型、上下文或分載變更時於送出時重載。
 - catalog.rs 有界讀取 GGUF 的 block_count 及聊天範本 enable_thinking。混合載入以 GPU 層數切分，仍檢查 CUDA 緩衝區與非零 GPU 層數。記憶體預估按量化檔大小、層數比例與上下文計算，快取與各層實際大小依模型而異。
 
+## 0.3.1 分載與備份
+
+- 從 GGUF 架構與 expert_count 辨識 MoE。一般模型繼續使用原來的全 GPU 或整層分載。MoE 自動模式在切換引擎後以最新可用 VRAM 重新計算，保留 1.5 GiB，盡量少移動專家。優先用 --n-gpu-layers all 和 --n-cpu-moe N。N 為 0 時不加後者。驗證 CUDA0、完整層數及逐層 CPU 專家張量證據，包含 CUDA_Host。
+- src/chats.ts 與 engines/mod.rs 依權重大小、層數、專家比例與上下文估算記憶體。專家權重占比以 91% 估算，另預留系統記憶體緩衝。這是本機 30B 的近似值。實機數據見[比較](docs/testing/0.3.1/README.md)。
+- 以本機日期判斷每日備份。SQLite Backup API 將完整資料寫到暫存檔，驗證後才發佈。還原與變更聊天互斥。先驗證選定備份的獨立副本，再備份目前庫，經 SQLite 交易還原，重新讀取節點及偏好。啟動錯誤會留在畫面，備份失敗不阻止使用。
+- 匯出使用 Tauri 原生儲存視窗，只讀指定聊天，勾選後才寫入思考。備份與匯出均不包含模型檔案。
+
 ## 後續邊界
 
 Python FastAPI 僅供需要它的擴充服務，版本待相容性驗證。後續模型、任務沿用 SQLite 遷移管理。
