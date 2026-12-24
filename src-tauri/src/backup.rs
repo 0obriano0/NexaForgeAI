@@ -88,7 +88,31 @@ fn snapshot(loc:&Location,source:&Connection,day:&str,kind:&str) -> Result<Strin
 }
 
 fn prune(loc:&Location) -> Result<()> {
-    for name in loc.entries()?.into_iter().skip(7) {
+    let entries = loc.entries()?;
+    let mut expired = Vec::new();
+    for (suffix, limit) in [("-daily.sqlite3", 7), ("-before.sqlite3", 3)] {
+        let group: Vec<_> = entries.iter().filter(|name| name.ends_with(suffix)).collect();
+        let excess = group.len().saturating_sub(limit);
+        if excess == 0 { continue; }
+
+        // Entries are newest first. A damaged recent image must never evict
+        // an older usable one. An I/O failure aborts planning before deletion.
+        let mut kept = 0;
+        let mut candidates = Vec::new();
+        for name in group {
+            if kept < limit {
+                let path = loc.dir.join(name);
+                let _pin = paths::standalone(&path)?;
+                if validate::usable_for_rotation(&connect(&path, false)?)? {
+                    kept += 1;
+                    continue;
+                }
+            }
+            candidates.push(name);
+        }
+        expired.extend(candidates.into_iter().rev().take(excess));
+    }
+    for name in expired {
         let path=loc.dir.join(name);
         let guard=paths::standalone(&path)?;
         drop(guard);

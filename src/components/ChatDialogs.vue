@@ -48,7 +48,7 @@ function save(){
               <option value="layers">整層分載</option>
             </select>
           </label>
-          <p v-if="plan.expert">只將部分專家放在系統記憶體，其餘運算留在顯示卡。{{ ai.available==null?'無法取得顯示記憶體':'按可用約 '+ai.available.toFixed(1)+' GiB，建議將 '+plan.recommended+' 層的專家交由 CPU。啟動時會重新檢查。' }}</p>
+          <p v-if="plan.expert">將部分專家權重放在系統記憶體，GPU 仍參與推理。{{ ai.available==null?'無法取得顯示記憶體':'按可用約 '+ai.available.toFixed(1)+' GiB，建議將 '+plan.recommended+' 層的專家交由 CPU。啟動時會重新檢查。' }}</p>
           <label v-if="settings.moeMode==='manual'">交由 CPU 的專家層比例 {{ settings.cpuPercent }}%<input type="range" min="1" max="100" v-model.number="settings.cpuPercent"></label>
         </template>
         <label v-else class="mix"><input type="checkbox" v-model="settings.hybrid">混合載入至顯示卡和系統記憶體</label>

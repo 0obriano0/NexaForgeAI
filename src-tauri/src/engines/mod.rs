@@ -21,6 +21,8 @@ pub struct EngineInfo {
 pub struct Library {
     models: Vec<Model>,
     warnings: Vec<String>,
+    #[serde(skip)]
+    invalid: Vec<PathBuf>,
 }
 
 pub struct Manager {
@@ -91,11 +93,14 @@ fn validate(dir:&Path) -> Result<u64,String> {
 
 // Keep in sync with src/chats.ts. Only expert tensors leave the GPU.
 const RESERVE:f64=1.5;
-fn expert_budget(size:f64,ctx:u32,total:u32,cpu:u32)->(f64,f64){
-    let host=size*0.91*cpu as f64/total as f64;
+fn expert_budget(size:f64,experts:f64,ctx:u32,total:u32,cpu:u32)->(f64,f64){
+    let host=experts*cpu as f64/total as f64;
     ((size-host)*1.02+0.85+ctx as f64/8192.*0.60,host*1.08+1.+(size*0.2).min(3.25))
 }
 
+fn same(a:&Path,b:&Path)->bool{
+ a==b || a.to_string_lossy().replace('/',"\\").eq_ignore_ascii_case(&b.to_string_lossy().replace('/',"\\"))
+}
 impl Manager {
     pub fn new(folder:PathBuf)->Shared {
         Arc::new(Self{auto_moe:false.into(),backup_error:Mutex::default(),exclusive:Mutex::default(),cancelled:false.into(),runtime:Runtime::new(folder.join("logs")), db:folder.join("settings.sqlite3"),
@@ -127,24 +132,39 @@ impl Manager {
         let shared=settings::Settings::default().model_dir;
         let mut models=vec![];
         let mut warnings=vec![];
+        let mut invalid=vec![];
         let mut roots=vec![current.clone()];
         if !current.eq_ignore_ascii_case(&shared) {roots.push(shared)}
         for root in roots.into_iter().filter(|s|!s.is_empty()) {
-            match catalog::scan(Path::new(&root)) {
-                Ok(entries)=>models.extend(entries),
+            match catalog::scan(Path::new(&root),&mut warnings,&mut invalid) {
+                Ok(entries)=>for entry in entries {if !models.iter().any(|m:&Model|same(&m.path,&entry.path)){models.push(entry)}},
                 Err(e)=>{ self.runtime.record(&e); warnings.push(e) }
             }
         }
         for item in self.manual.lock().unwrap().iter() {
-            if !models.iter().any(|m|m.path==item.path) {models.push(item.clone())}
+            if !invalid.iter().any(|p|same(p,&item.path)) && !models.iter().any(|m|same(&m.path,&item.path)) {models.push(item.clone())}
         }
-        Ok(Library{models,warnings})
+        Ok(Library{models,warnings,invalid})
     }
 
     pub fn pick(&self,path:PathBuf)->Result<Model,String>{
-        let model=catalog::inspect(&path)?;
-        if let Some(listed)=self.library()?.models.into_iter().find(|m|m.path==path) {
-            return Ok(listed)
+        let mut model=catalog::inspect(&path)?;
+        let library=self.library()?;
+        if let Some(listed)=library.models.iter().find(|m|same(&m.path,&path)) {
+            if listed.parts.len()>1 {catalog::verify_budget(listed,0.,0.,None)?;}
+            return Ok(listed.clone())
+        }
+        if library.invalid.iter().any(|p|same(p,&path)){return Err(library.warnings.join("\n"))}
+        catalog::baseline(&mut model)?;
+        if model.parts.len()>1 {
+            // A copied first shard still identifies a registered model.
+            if let Some(known)=library.models.iter().find(|m|m.parts.len()>1 && m.parts[0].sha256==model.parts[0].sha256){
+                for (part,expected) in model.parts.iter().zip(&known.parts) {
+                    if part.size_bytes!=expected.size_bytes || part.sha256!=expected.sha256 {
+                        return Err(format!("{} 大小或 SHA-256 與已登記的模型組不符。",part.path.display()))
+                    }
+                }
+            }
         }
         let mut manual=self.manual.lock().unwrap();
         if !manual.iter().any(|m|m.path==model.path) {manual.push(model.clone())}
@@ -153,8 +173,9 @@ impl Manager {
 
     pub fn start(&self,path:PathBuf,restart:bool,ctx:u32,layers:Option<u32>,cpu_moe:Option<u32>,automatic:bool)->Result<(),String>{
         let generation=self.generation.load(Ordering::SeqCst);
-        let model=self.library()?.models.into_iter().find(|m|m.path==path)
-            .ok_or("模型已變更或不在清單中，請重新整理。")?;
+        let library=self.library()?;
+        let model=library.models.into_iter().find(|m|same(&m.path,&path))
+            .ok_or_else(||format!("模型已變更或不在清單中，請重新整理。{}",library.warnings.join("\n")))?;
         if !(512..=65536).contains(&ctx){return Err("上下文範圍是 512 至 65536。".into())}
         if layers.is_some_and(|n|n==0 || n>=model.layers.unwrap_or(0)){
             return Err("混合模式須指定少於模型總層數的正整數。".into())
@@ -172,22 +193,35 @@ impl Manager {
         }
         let snapshot=hardware::snapshot()?;
         let free=snapshot.vram_free.ok_or("無法取得可用顯示記憶體，已取消啟動。")?;
-        let size=model.size_bytes as f64/1073741824.0;
+        let size=(model.size_bytes-model.lazy_bytes) as f64/1073741824.0;
+        let experts=if model.expert_bytes>0{model.expert_bytes as f64/1073741824.}else{size*0.91};
         let total=model.layers.unwrap_or(1);
         let cpu_moe=if automatic {
             // Re-evaluate after the previous engine releases VRAM.
-            (0..=total).find(|&n|expert_budget(size,ctx,total,n).0+RESERVE<=free)
+            (0..=total).find(|&n|expert_budget(size,experts,ctx,total,n).0+RESERVE<=free)
                 .ok_or("可用顯示記憶體不足以保留安全空間，請縮短上下文或改用整層分載。")
                 .map(|n|(n>0).then_some(n))?
         } else {cpu_moe};
         let (vram,ram)=if automatic||cpu_moe.is_some(){
-            expert_budget(size,ctx,total,cpu_moe.unwrap_or(0))
+            expert_budget(size,experts,ctx,total,cpu_moe.unwrap_or(0))
         }else{
             let ratio=layers.map_or(1.,|n|n as f64/total as f64);
             (size*ratio*1.05+1.25+ctx as f64/8192.*1.2,size*(1.-ratio)*1.08+1.0)
         };
-        if snapshot.ram_free.is_none_or(|free|free<ram){return Err(format!("系統記憶體不足或無法取得，預估需要 {ram:.2} GiB。"))}
-        catalog::verify_budget(&model,free,vram+if automatic||cpu_moe.is_some(){RESERVE}else{0.},Some(&self.cancelled))?;
+        let safety=if model.lazy_bytes>0 {4.0}else{0.0};
+        let needed=vram+if automatic||cpu_moe.is_some()||model.lazy_bytes>0{RESERVE}else{0.};
+        let check_ram=|available:Option<f64>| {
+            if available.is_none_or(|free|free<ram+safety){return Err(format!("系統記憶體不足或無法取得，預估需要 {ram:.2} GiB，另預留 {safety:.1} GiB。"))}
+            Ok(())
+        };
+        check_ram(snapshot.ram_free)?;
+        let _pinned=catalog::verify_budget(&model,free,needed,Some(&self.cancelled))?;
+        if model.lazy_bytes>0 {
+            let now=hardware::snapshot()?;
+            check_ram(now.ram_free)?;
+            if now.vram_free.is_none_or(|free|free<needed){return Err("驗證期間可用顯示記憶體減少，已取消啟動。".into())}
+            self.runtime.record(&format!("PLE 按需讀取，預估 RAM {ram:.2} GiB，另保留 {safety:.1} GiB。"));
+        }
         if generation!=self.generation.load(Ordering::SeqCst){return Err("已取消啟動。".into())}
         self.runtime.start_config(dir.join("llama-server.exe"),model.path,model.name,ctx,layers,cpu_moe)?;
         self.auto_moe.store(automatic,Ordering::Release);
@@ -206,10 +240,10 @@ mod tests {
     #[test]
     fn experts_leave_a_safety_margin(){
         let size=18556686752_f64/1073741824.;
-        let a=expert_budget(size,8192,48,39);
-        let b=expert_budget(size,8192,48,34);
+        let a=expert_budget(size,size*0.91,8192,48,39);
+        let b=expert_budget(size,size*0.91,8192,48,34);
         assert!(a.0<b.0 && a.1>b.1);
-        assert!(b.0+RESERVE<9.3 && expert_budget(size,8192,48,33).0+RESERVE>9.3);
+        assert!(b.0+RESERVE<9.3 && expert_budget(size,size*0.91,8192,48,33).0+RESERVE>9.3);
     }
 
     #[test]

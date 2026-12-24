@@ -173,3 +173,55 @@ fn chat_preferences_are_optional_validated_and_restored() {
     assert!(restore(&db,&invalid).unwrap_err().contains("偏好"));
     assert_eq!(read(),old);
 }
+
+#[test]
+fn interleaved_daily_and_repeated_restores_have_independent_limits() {
+    let db = db();
+    let loc = Location::open(&db).unwrap();
+    let mut dailies = Vec::new();
+    let mut before = Vec::new();
+    for day in 1..=10 {
+        let original = snapshot(&loc, &connect(&db,false).unwrap(), &format!("202601{day:02}"), "daily").unwrap();
+        dailies.push(original.clone());
+        prune(&loc).unwrap();
+        if day % 2 == 0 {
+            before.push(restore(&db,&original).unwrap());
+        }
+    }
+    // Repeated restores never consume the seven daily slots.
+    let selected = dailies.last().unwrap();
+    for _ in 0..5 {
+        add(&db,"還原前新增的聊天");
+        before.push(restore(&db,selected).unwrap());
+        assert!(chat::nodes(&db).unwrap().is_empty());
+        let listed = list(&db).unwrap();
+        let daily_names: Vec<_> = listed.iter().filter(|n| n.ends_with("-daily.sqlite3")).collect();
+        let before_names: Vec<_> = listed.iter().filter(|n| n.ends_with("-before.sqlite3")).collect();
+        assert_eq!(daily_names,dailies.iter().rev().take(7).collect::<Vec<_>>());
+        assert_eq!(before_names,before.iter().rev().take(3).collect::<Vec<_>>());
+    }
+    restore(&db,before.last().unwrap()).unwrap();
+    assert_eq!(chat::nodes(&db).unwrap()[0].title,"還原前新增的聊天");
+}
+
+#[test]
+fn damaged_recent_images_do_not_displace_valid_older_images_in_either_group() {
+    let db = db();
+    let loc = Location::open(&db).unwrap();
+    add(&db,"保留聊天");
+    let mut expected = Vec::new();
+    for (kind,limit) in [("daily",7),("before",3)] {
+        for i in 1..=limit {
+            expected.push(snapshot(&loc,&connect(&db,false).unwrap(),&format!("202601{i:02}"),kind).unwrap());
+        }
+        let bad = snapshot(&loc,&connect(&db,false).unwrap(),"20260120",kind).unwrap();
+        connect(&loc.dir.join(&bad),true).unwrap().execute("UPDATE nodes SET parent=id",[]).unwrap();
+        let before = list(&db).unwrap();
+        assert!(restore(&db,&bad).is_err());
+        assert_eq!(list(&db).unwrap(),before);
+        assert_eq!(chat::nodes(&db).unwrap()[0].title,"保留聊天");
+        prune(&loc).unwrap();
+        expected.sort_unstable_by(|a,b| b.cmp(a));
+        assert_eq!(list(&db).unwrap(),expected);
+    }
+}

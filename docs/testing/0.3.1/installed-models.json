@@ -1,0 +1,32 @@
+{
+  "Qwen3-8B": {
+    "running": {
+      "state": "ready",
+      "name": "Qwen3-8B",
+      "pid": 62548,
+      "port": 8080,
+      "error": null,
+      "gpu": "CUDA0",
+      "context": 8192,
+      "gpuLayers": null,
+      "cpuMoe": null,
+      "modelPath": "E:\\AI-Models\\llm/Qwen3-8B/Qwen3-8B-Q4_K_M.gguf"
+    },
+    "reply": "106.83 Tokens/s\n晚安喔，祝你好夢！"
+  },
+  "Qwen3-30B-A3B-Instruct-2507": {
+    "running": {
+      "state": "ready",
+      "name": "Qwen3-30B-A3B-Instruct-2507",
+      "pid": 39976,
+      "port": 8080,
+      "error": null,
+      "gpu": "CUDA0",
+      "context": 8192,
+      "gpuLayers": null,
+      "cpuMoe": 35,
+      "modelPath": "E:\\AI-Models\\llm/Qwen3-30B-A3B-Instruct-2507/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf"
+    },
+    "reply": "37.07 Tokens/s\n晚安，祝你有個美好的一夜。"
+  }
+}

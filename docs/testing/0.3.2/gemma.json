@@ -1,0 +1,321 @@
+{
+  "id": 49,
+  "model": {
+    "name": "Gemma-4-12B-it-qat",
+    "path": "E:\\AI-Models\\llm/Gemma-4-12B-it-qat/gemma-4-12b-it-qat-q4_0.gguf",
+    "sizeBytes": 6975879296,
+    "layers": 48,
+    "thinking": true,
+    "moe": false,
+    "estimatedGib": 8.971312946081161,
+    "parts": [
+      {
+        "path": "E:\\AI-Models\\llm/Gemma-4-12B-it-qat/gemma-4-12b-it-qat-q4_0.gguf",
+        "sizeBytes": 6975879296,
+        "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+      }
+    ],
+    "lazyBytes": 0,
+    "expertBytes": 0
+  },
+  "settings": {
+    "context": 4096,
+    "limit": 512,
+    "temperature": 0.3,
+    "moeMode": "auto",
+    "hybrid": false,
+    "systemPromptHash": "101f3d9a8a9473ed6454a2c942be0947bdcee615ce8d565d6f5c612448688457",
+    "thinking": false
+  },
+  "switchPresent": true,
+  "before": {
+    "vramGiB": 6.76,
+    "ramGiB": 32.75
+  },
+  "turns": [
+    {
+      "q": "我們的讀書會叫「晨光」，週六到河濱公園觀察鳥類。請用一句話寫一則邀請。",
+      "answer": "這裡有幾種不同語氣的邀請，你可以根據讀書會的風格選擇最適合的一句：\n\n**1. 溫馨感性風（適合強調共度時光）：**\n「邀請您加入『晨光』讀書會，與我們一起在週六的河濱公園，於晨光中靜心觀察鳥類。」\n\n**2. 簡潔直觀風（適合發送在通訊軟體）：**\n「【晨光讀書會】週六河濱公園鳥類觀察活動，歡迎加入我們的晨間鳥類導覽與交流！」\n\n**3. 文藝詩意風（適合發佈在社群媒體）：**\n「與『晨光』同行，在週六的河濱公園裡，聽鳥鳴、看晨光，共度一場自然的讀書會。」\n\n**4. 輕鬆約約風（適合對熟人發送）：**\n「這週六想去河濱公園看鳥嗎？歡迎加入『晨光』讀書會一起出發！」",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 2984,
+      "changes": 34,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 82.562,
+      "end": {
+        "vramGiB": 15.1,
+        "ramGiB": 41.23
+      },
+      "peak": {
+        "vramGiB": 15.05,
+        "ramGiB": 41.69
+      },
+      "samples": 8
+    },
+    {
+      "q": "如果當天會下雨，請用一句話提醒大家帶哪兩樣物品。",
+      "answer": "根據您的需求，這裡提供幾種不同語氣的提醒：\n\n**1. 溫馨提醒（最通用）：**\n「若當天遇上雨天，請記得攜帶雨具與換裝衣物以確保活動順利進行。」\n\n**2. 簡潔直觀（適合通訊軟體）：**\n「【雨天提醒】若當天下雨，請記得攜帶雨具與備用衣物喔！」\n\n**3. 貼心叮嚀（強調舒適度）：**\n「為了讓大家在雨天也能舒適參與，請記得帶上雨具與換裝衣物。」\n\n**4. 輕鬆口語（適合熟人）：**\n「如果當天下雨，記得帶雨具跟換裝衣服，我們活動現場見！」",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 2484,
+      "changes": 29,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 82.205,
+      "end": {
+        "vramGiB": 15.12,
+        "ramGiB": 41.85
+      },
+      "peak": {
+        "vramGiB": 15.12,
+        "ramGiB": 41.91
+      },
+      "samples": 7
+    },
+    {
+      "q": "Give us one short sentence about watching birds quietly.",
+      "answer": "Here are a few options depending on the tone you want:\n\n**1. Poetic:**\n\"Observe the birds in silence, letting the morning whispers tell their story.\"\n\n**2. Simple & Direct:**\n\"Watch the birds in quiet stillness.\"\n\n**3. Evocative:**\n\"Be still, and let the birds come to you.\"\n\n**4. Short & Sweet:**\n\"Quiet observation, nature's true rhythm.\"",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1507,
+      "changes": 19,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 81.444,
+      "end": {
+        "vramGiB": 15.1,
+        "ramGiB": 42.41
+      },
+      "peak": {
+        "vramGiB": 15.13,
+        "ramGiB": 42.39
+      },
+      "samples": 5
+    },
+    {
+      "q": "野鳥を観察するときのマナーを一文で教えてください。",
+      "answer": "野鳥を観察する際の最も重要なマナーは、以下の通りです。\n\n**「鳥を驚かせたり、ストレスを与えたりしないよう、静かに距離を保って観察しましょう。」**",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 960,
+      "changes": 9,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 82.773,
+      "end": {
+        "vramGiB": 15.12,
+        "ramGiB": 42.93
+      },
+      "peak": {
+        "vramGiB": 15.12,
+        "ramGiB": 43
+      },
+      "samples": 3
+    },
+    {
+      "q": "請用英文回答，寫一句鼓勵大家準時集合的話。",
+      "answer": "Here are a few options depending on the tone you want:\n\n**1. Polite & Standard (Best for general use):**\n\"Please arrive on time so we can start our birdwatching journey together promptly.\"\n\n**2. Friendly & Casual (Best for a group of friends):**\n\"Please try to be on time so we don't miss out on the early morning bird activity!\"\n\n**3. Short & Direct (Best for a reminder message):**\n\"Please be punctual for our meeting at the riverside park.\"\n\n**4. Soft & Encouraging (Best for a community feel):**\n\"We’d love to see everyone there on time to enjoy the peaceful morning together!\"",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 2229,
+      "changes": 27,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 82.45,
+      "end": {
+        "vramGiB": 15.12,
+        "ramGiB": 43.76
+      },
+      "peak": {
+        "vramGiB": 15.12,
+        "ramGiB": 43.9
+      },
+      "samples": 7
+    },
+    {
+      "q": "請用一句話建議記錄鳥類外觀時該寫下哪些細節。",
+      "answer": "這裡有幾種不同語氣的建議，你可以根據對象選擇最合適的一句：\n\n**1. 專業詳盡風（適合想要深入學習的讀者）：**\n「記錄鳥類外觀時，請特別留意其體型、羽毛顏色、喙部的形狀以及獨特的識別特徵。」\n\n**2. 簡潔重點風（適合新手或快速記錄）：**\n「記錄時請重點記下鳥類的顏色、體型大小以及牠們特殊的動作或鳴聲。」\n\n**3. 溫馨引導風（適合讀書會的氛圍）：**\n「試著捕捉鳥類最鮮明的特徵，如羽毛的色澤、喙的樣式，並記錄下牠們在自然中的動態。」\n\n**4. 條列式提醒（最清晰）：**\n「建議記錄鳥類的體型、顏色、喙部特徵以及任何與其他品種不同的獨特細節。」",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 3067,
+      "changes": 41,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 79.664,
+      "end": {
+        "vramGiB": 13.47,
+        "ramGiB": 42.41
+      },
+      "peak": {
+        "vramGiB": 15.13,
+        "ramGiB": 44.56
+      },
+      "samples": 9
+    },
+    {
+      "q": "Write one polite sentence asking people to stay on the trail.",
+      "answer": "Here are a few options depending on the level of formality you need:\n\n**1. Polite & Standard (Best for general signs or announcements):**\n\"For your safety and to protect the local habitat, please stay on the designated trails at all times.\"\n\n**2. Soft & Friendly (Best for a community group like your book club):**\n\"We kindly ask everyone to stay on the path to help preserve the natural environment and keep the wildlife undisturbed.\"\n\n**3. Short & Direct (Best for a quick reminder):**\n\"Please remain on the trail to ensure a safe and respectful experience for everyone.\"\n\n**4. Nature-Focused (Best for birdwatching context):**\n\"To avoid disturbing the birds and their nesting areas, please kindly stay on the marked trails.\"",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 2500,
+      "changes": 32,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 80.308,
+      "end": {
+        "vramGiB": 13.59,
+        "ramGiB": 43.09
+      },
+      "peak": {
+        "vramGiB": 13.59,
+        "ramGiB": 43.24
+      },
+      "samples": 7
+    },
+    {
+      "q": "公園でごみを減らす方法を一文で教えてください。",
+      "answer": "公園でごみを減らすための最も基本的方法は、以下の通りです。\n\n**「ゴミは持ち帰ることを基本とし、マイボトルやエコバッグを活用してゴミの発生自体を最小限に抑えましょう。」**",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1075,
+      "changes": 11,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 78.336,
+      "end": {
+        "vramGiB": 13.6,
+        "ramGiB": 43.65
+      },
+      "peak": {
+        "vramGiB": 13.59,
+        "ramGiB": 43.67
+      },
+      "samples": 3
+    },
+    {
+      "q": "活動結束了，請用一句話感謝參加的人。",
+      "answer": "這裡有幾種不同語氣的感謝語，你可以根據活動的氛圍來選擇：\n\n**1. 溫馨感性風（最符合「晨光」讀書會的氛圍）：**\n「感謝大家參與今天的活動，謝謝你們與我們共同分享這段寧靜的晨光時光。」\n\n**2. 簡潔大方風（適合通訊軟體群組）：**\n「感謝大家的參與，很高興今天能與大家一起在河濱公園觀察鳥類！」\n\n**3. 充滿期待風（適合預告下次活動）：**\n「感謝大家的參與，希望今天的鳥類觀察能帶給大家美好的回憶，我們下次活動再見！」\n\n**4. 英文版本（如果你需要英文感謝）：**\n\"Thank you all for joining us today; it was a wonderful morning of birdwatching together.\"",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 2752,
+      "changes": 37,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 79.746,
+      "end": {
+        "vramGiB": 13.59,
+        "ramGiB": 44.27
+      },
+      "peak": {
+        "vramGiB": 13.6,
+        "ramGiB": 44.27
+      },
+      "samples": 8
+    },
+    {
+      "q": "我們的讀書會叫什麼名字？原定哪一天去哪裡做什麼？請只寫一句話。",
+      "answer": "我們的讀書會叫「晨光」，原定於週六前往河濱公園進行鳥類觀察活動。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 876,
+      "changes": 6,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 78.722,
+      "end": {
+        "vramGiB": 13.59,
+        "ramGiB": 44.93
+      },
+      "peak": {
+        "vramGiB": 13.59,
+        "ramGiB": 44.95
+      },
+      "samples": 3
+    }
+  ],
+  "available": {
+    "ramGiB": 30.750507354736328,
+    "vramGiB": 9.160099029541016
+  },
+  "loadMs": 8046,
+  "loaded": {
+    "vramGiB": 14.68,
+    "ramGiB": 41.53
+  },
+  "engine": {
+    "gpu": "CUDA0",
+    "cpuMoe": null,
+    "context": 4096
+  },
+  "logs": [
+    "[1798109603] 0.01.777.222 I load_tensors:   CPU_Mapped model buffer size =   265.50 MiB",
+    "[1798109603] 0.01.777.222 I load_tensors:   CPU_Mapped model buffer size =   108.00 MiB",
+    "[1798109603] 0.01.777.222 I load_tensors:   CPU_Mapped model buffer size =   216.00 MiB",
+    "[1798109603] 0.01.777.223 I load_tensors:   CPU_Mapped model buffer size =   108.00 MiB",
+    "[1798109603] 0.01.777.223 I load_tensors:   CPU_Mapped model buffer size =   216.00 MiB",
+    "[1798109603] 0.01.777.224 I load_tensors:   CPU_Mapped model buffer size =   108.00 MiB",
+    "[1798109603] 0.01.777.225 I load_tensors:        CUDA0 model buffer size =  5441.92 MiB",
+    "[1798109606] 健康檢查通過，已確認 CUDA0 模型緩衝區與 49 層卸載。",
+    "[1798109606] 已確認前 35 層的 MoE 專家權重分載到 CPU。",
+    "[1798111295] 0.00.362.751 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5080) (0000:02:00.0) - 14985 MiB free",
+    "[1798111296] 0.01.381.747 I load_tensors: offloaded 49/49 layers to GPU",
+    "[1798111296] 0.01.381.751 I load_tensors:   CPU_Mapped model buffer size =   787.50 MiB",
+    "[1798111296] 0.01.381.753 I load_tensors:        CUDA0 model buffer size =  6637.69 MiB",
+    "[1798111299] 健康檢查通過，已確認 CUDA0 模型緩衝區與 49 層卸載。"
+  ],
+  "historyHash": "9601d4b0c99bdbd2e52e74732f4dc041f955a1783783ce13c10be32ff1fc78f4",
+  "thinking": {
+    "enabled": true,
+    "id": 50,
+    "limit": 2048,
+    "turn": {
+      "q": "木盒裡有 18 枚棋子，先拿走三分之一，再放回 2 枚。現在還剩幾枚？請只寫一句結論。",
+      "answer": "現在還剩 14 枚。",
+      "finish": "stop",
+      "reasoningChars": 568,
+      "elapsedMs": 2922,
+      "changes": 3,
+      "phases": [
+        "正在準備對話…",
+        "思考中",
+        "正在生成回覆…"
+      ],
+      "rate": 83.561,
+      "end": {
+        "vramGiB": 13.72,
+        "ramGiB": 46.36
+      },
+      "peak": {
+        "vramGiB": 13.72,
+        "ramGiB": 46.18
+      },
+      "samples": 9
+    },
+    "historyHash": "a8cb8e3164c0343b8027e98dd3e05697ee442076ea7375ed110e8795bd0d2dee"
+  },
+  "stopped": {
+    "vramGiB": 6.59,
+    "ramGiB": 33.73
+  }
+}

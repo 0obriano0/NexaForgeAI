@@ -96,7 +96,7 @@ fn launch(exe: PathBuf, model: PathBuf, context:u32, gpu_layers:Option<u32>, cpu
     }
     command.args(["--host","127.0.0.1","--port",&port.to_string(),"--no-ui","--device","CUDA0",
         "--log-verbosity",if cpu_moe.is_some() { "5" } else { "4" },"--log-colors","off",
-        "--offline","--no-mmproj","--fit","off","--n-gpu-layers",&gpu_layers.map_or_else(|| "all".into(), |n| n.to_string()),"--ctx-size",&context.to_string(),"--no-context-shift","--reasoning","auto","--reasoning-format","deepseek","--parallel","1",
+        "--offline","--lazy-mode","auto","--no-mmproj","--fit","off","--n-gpu-layers",&gpu_layers.map_or_else(|| "all".into(), |n| n.to_string()),"--ctx-size",&context.to_string(),"--no-context-shift","--reasoning","auto","--reasoning-format","deepseek","--parallel","1",
         "--alias","nexaforge-local","-m"]).arg(&model)
         .creation_flags(0x08000000).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     drop(listener);

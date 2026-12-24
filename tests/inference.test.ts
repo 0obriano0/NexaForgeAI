@@ -16,7 +16,7 @@ describe('本機推理',()=>{
   it('無讀數、顯示記憶體不足或未驗證時不送啟動命令',async()=>{
     const ai=useInference()
     const studio=useStudioStore()
-    ai.library={models:[{name:'test',path:'test.gguf',sizeBytes:42,estimatedGib:3,sha256:null}],warnings:[]}
+    ai.library={models:[{name:'test',path:'test.gguf',sizeBytes:42,estimatedGib:3,lazyBytes:0,expertBytes:0,parts:[{path:"test.gguf",sizeBytes:42,sha256:null}]}],warnings:[]}
     ai.selected='test.gguf'
     ai.engine={dir:'test',verified:true,bytes:42,problem:null}
     expect(ai.allowStart).toBe(false)

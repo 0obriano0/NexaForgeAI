@@ -50,6 +50,12 @@ src-tauri/src/hardware.rs 用 Windows GetSystemTimes 的取樣差計算忙碌比
 - 以本機日期判斷每日備份。SQLite Backup API 將完整資料寫到暫存檔，驗證後才發佈。還原與變更聊天互斥。先驗證選定備份的獨立副本，再備份目前庫，經 SQLite 交易還原，重新讀取節點及偏好。啟動錯誤會留在畫面，備份失敗不阻止使用。
 - 匯出使用 Tauri 原生儲存視窗，只讀指定聊天，勾選後才寫入思考。備份與匯出均不包含模型檔案。
 
+## 0.3.2 分片與備份輪替
+
+- catalog/gguf.rs 有界讀取每片的中繼資料與張量目錄，支援不含權重的第一片。catalog.rs 依同目錄的標準分片檔名及 split 欄位核對編號、總片數、張量數、名稱與大小。models.json 維持 schemaVersion 1，同筆 files 依序列出 role 為 model 的分片。啟動逐片核對指紋，只把第一片路徑交給 llama.cpp。手選檔案的信任邊界見[安全說明](SECURITY.md)。
+- Qwen4exp 從張量位移計算專家占用。只在確認 IQ4_NL 的逐層查表張量尺寸後，才自常駐預估扣除該區，b13368 採 lazy-mode auto。快取可能隨使用增加。雜湊前後各檢查一次可用記憶體，另預留 4 GiB RAM、1.5 GiB VRAM。Qwen3 保留原估法。
+- 備份以檔名後綴分組。先驗證兩組可用快照，再輪替各組過量項目，避免損毀的新檔取代可用舊檔。
+
 ## 後續邊界
 
 Python FastAPI 僅供需要它的擴充服務，版本待相容性驗證。後續模型、任務沿用 SQLite 遷移管理。

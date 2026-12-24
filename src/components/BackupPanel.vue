@@ -31,7 +31,7 @@ async function restore(){
 <template>
   <section class="panel section backups">
     <h2><History/>對話備份</h2>
-    <p>每天第一次開啟時自動備份。每日與還原前的備份合計保留最近 7 份，包含思考內容。</p>
+    <p>每天第一次開啟時自動備份。每日備份保留最近 7 份，還原前備份另留 3 份，都包含思考內容。</p>
     <div class="row">
       <select v-model="selected" :disabled="!c.backups.length||c.restoring" aria-label="選擇對話備份">
         <option v-if="!c.backups.length" value="">尚無備份</option>
@@ -46,7 +46,7 @@ async function restore(){
         <h2>要還原這份備份嗎？</h2>
         <strong>{{ label(selected) }}</strong>
         <p>將取代所有專案、聊天、訊息、思考內容、模型指派、系統提示及對話偏好。未送出的草稿會清空。一般設定與模型檔案保持不變。</p>
-        <p>先備份目前已儲存的對話資料，成功後才還原。超過 7 份時會移除最舊的備份。</p>
+        <p>先備份目前已儲存的對話資料，成功後才還原。還原前備份超過 3 份時會移除同類最舊的一份。每日備份不受影響。</p>
         <div class="dialog-actions">
           <button class="button" type="button" :disabled="c.restoring" @click="dialog?.close()">取消</button>
           <button class="button destructive" :disabled="disabled">{{ c.restoring?'正在備份與還原…':'備份並還原' }}</button>

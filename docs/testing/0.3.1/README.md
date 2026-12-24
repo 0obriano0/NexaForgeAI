@@ -37,6 +37,12 @@
 
 - vue-tsc、Vitest 13/13、cargo check --locked、cargo test --locked --lib -- --include-ignored 41/41、桌面回歸及 Build.cmd 通過。
 - 未簽章 Windows x64 NSIS 安裝檔 `src-tauri\target\release\bundle\nsis\NexaForge AI_0.3.1_x64-setup.exe`，4,323,391 bytes，SHA-256 為 `2842BCEFE58E18D3DED408946EC66872FC40D76C568A7AE3A4DF5F77B557AE58`。
-- [直接啟動 release 執行檔](release.json)後，隔離資料庫共 45 個聊天，含新增的專家分載實測。原有 12 個聊天、80 則訊息仍完整，三段思考可讀，備份清單一致。關閉後沒有殘留主程式或引擎。0.3.1 安裝精靈與實際覆蓋安裝未測，僅獲准安裝到 0.3.0。
+- [直接啟動 release 執行檔](release.json)後，隔離資料庫共 45 個聊天，含新增的專家分載實測。原有 12 個聊天、80 則訊息仍完整，三段思考可讀，備份清單一致。關閉後沒有殘留主程式或引擎。下節記錄核准後的實際升級。
+
+## 已安裝版本升級
+
+2026-12-24 經使用者同意核對安裝檔雜湊後，將 E:\NexaForgeAI-Preview 靜音原地升級至 0.3.1。退出碼 0，主程式與 Windows 登記版本皆相符。正式資料庫原有 0 則訊息，設定、節點、訊息及偏好表升級前後一致，首次開啟新增 1 份每日備份，比對資料相符。[設定及備份](upgrade.json) · [首次開啟畫面](installed-backup.png)
+
+安裝版單句測試不寫入正式對話。8B 全 GPU 回覆「晚安喔，祝你好夢！」，30B 自動分載 35 層專家，回覆「晚安，祝你有個美好的一夜。」。保持引擎執行關閉程式，確認無殘留。再以相同安裝版連接隔離庫，原有 45 個聊天仍在，抽取上一版記錄的 12 個聊天共 80 則訊息完整雜湊相符，備份清單不變。關閉後兩個程序均退出。[引擎回覆](installed-models.json) · [隔離對話驗證](installed-chats.json)。互動安裝精靈未測。
 
 [提交交接](../../development/VERSION-0.3.1.md)

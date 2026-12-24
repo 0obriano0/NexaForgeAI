@@ -1,0 +1,339 @@
+{
+  "id": 61,
+  "model": {
+    "name": "Qwen4-35B-A3B",
+    "path": "E:\\AI-Models\\llm/Qwen4-35B-A3B/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "sizeBytes": 32897838496,
+    "layers": 40,
+    "thinking": true,
+    "moe": true,
+    "estimatedGib": 24.395836751163003,
+    "parts": [
+      {
+        "path": "E:\\AI-Models\\llm/Qwen4-35B-A3B\\Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "sizeBytes": 10948032,
+        "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+      },
+      {
+        "path": "E:\\AI-Models\\llm/Qwen4-35B-A3B\\Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+        "sizeBytes": 27989660224,
+        "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+      },
+      {
+        "path": "E:\\AI-Models\\llm/Qwen4-35B-A3B\\Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+        "sizeBytes": 4897230240,
+        "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+      }
+    ],
+    "lazyBytes": 11520258048,
+    "expertBytes": 18119393280
+  },
+  "settings": {
+    "context": 4096,
+    "limit": 512,
+    "temperature": 0.3,
+    "moeMode": "auto",
+    "hybrid": false,
+    "systemPromptHash": "8fffea67322505a1638819687994a932937590f64baaa2f5f1c3f6cfade85de5",
+    "thinking": false
+  },
+  "switchPresent": true,
+  "before": {
+    "vramGiB": 6.19,
+    "ramGiB": 31.16
+  },
+  "turns": [
+    {
+      "q": "我們的讀書會叫「晨光」，週六到河濱公園觀察鳥類。請用一句話寫一則邀請。",
+      "answer": "趁晨光正好，來河濱公園和我們一起用眼睛捕捉飛羽的詩。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 3932,
+      "changes": 7,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 41.359,
+      "end": {
+        "vramGiB": 13.22,
+        "ramGiB": 46.15
+      },
+      "peak": {
+        "vramGiB": 13.23,
+        "ramGiB": 46.42
+      },
+      "samples": 12
+    },
+    {
+      "q": "如果當天會下雨，請用一句話提醒大家帶哪兩樣物品。",
+      "answer": "明天若有雨，請記得帶傘和防水外套，才能安心享受觀鳥樂趣。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 825,
+      "changes": 8,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 46.621,
+      "end": {
+        "vramGiB": 13.24,
+        "ramGiB": 46.85
+      },
+      "peak": {
+        "vramGiB": 13.24,
+        "ramGiB": 46.71
+      },
+      "samples": 2
+    },
+    {
+      "q": "Give us one short sentence about watching birds quietly.",
+      "answer": "Sit still, breathe slow, and let the birds forget you're there.",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 702,
+      "changes": 7,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 45.101,
+      "end": {
+        "vramGiB": 13.24,
+        "ramGiB": 47.36
+      },
+      "peak": {
+        "vramGiB": 13.24,
+        "ramGiB": 47.29
+      },
+      "samples": 2
+    },
+    {
+      "q": "野鳥を観察するときのマナーを一文で教えてください。",
+      "answer": "野鳥を観察する際は、大きな音を立てず、急な動きを避け、自然に近づかないよう静かに行動しましょう。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 886,
+      "changes": 10,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 49.243,
+      "end": {
+        "vramGiB": 13.24,
+        "ramGiB": 47.76
+      },
+      "peak": {
+        "vramGiB": 13.24,
+        "ramGiB": 47.75
+      },
+      "samples": 3
+    },
+    {
+      "q": "請用英文回答，寫一句鼓勵大家準時集合的話。",
+      "answer": "The earliest light rewards those who arrive on time—let's meet promptly and make the most of the morning.",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 827,
+      "changes": 7,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 46.628,
+      "end": {
+        "vramGiB": 13.24,
+        "ramGiB": 48.15
+      },
+      "peak": {
+        "vramGiB": 13.24,
+        "ramGiB": 48.09
+      },
+      "samples": 2
+    },
+    {
+      "q": "請用一句話建議記錄鳥類外觀時該寫下哪些細節。",
+      "answer": "記錄鳥類外觀時，請留意羽色、體型大小、喙的形狀與長度、尾羽長短及特殊斑紋，這些細節能幫助日後準確辨識物種。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1260,
+      "changes": 15,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 49.35,
+      "end": {
+        "vramGiB": 13.23,
+        "ramGiB": 48.7
+      },
+      "peak": {
+        "vramGiB": 13.24,
+        "ramGiB": 48.67
+      },
+      "samples": 4
+    },
+    {
+      "q": "Write one polite sentence asking people to stay on the trail.",
+      "answer": "Please kindly stay on the trail to protect the habitat and ensure everyone's safety.",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 700,
+      "changes": 7,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 47.659,
+      "end": {
+        "vramGiB": 13.23,
+        "ramGiB": 48.98
+      },
+      "peak": {
+        "vramGiB": 13.23,
+        "ramGiB": 48.97
+      },
+      "samples": 2
+    },
+    {
+      "q": "公園でごみを減らす方法を一文で教えてください。",
+      "answer": "自分用の水筒やマグカップを持参し、使い捨てのペットボトルや紙コップを使わないことで、ごみを大きく減らすことができます。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 948,
+      "changes": 11,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 50.254,
+      "end": {
+        "vramGiB": 13.23,
+        "ramGiB": 49.44
+      },
+      "peak": {
+        "vramGiB": 13.23,
+        "ramGiB": 49.3
+      },
+      "samples": 3
+    },
+    {
+      "q": "活動結束了，請用一句話感謝參加的人。",
+      "answer": "感謝大家今天一起度過美好的晨光時光，期待下次再相約觀鳥！",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 755,
+      "changes": 8,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 40.854,
+      "end": {
+        "vramGiB": 13.23,
+        "ramGiB": 49.56
+      },
+      "peak": {
+        "vramGiB": 13.23,
+        "ramGiB": 49.61
+      },
+      "samples": 2
+    },
+    {
+      "q": "我們的讀書會叫什麼名字？原定哪一天去哪裡做什麼？請只寫一句話。",
+      "answer": "我們的讀書會名叫「晨光」，原定於每週六到河濱公園觀察鳥類。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 756,
+      "changes": 7,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 49.356,
+      "end": {
+        "vramGiB": 13.23,
+        "ramGiB": 49.86
+      },
+      "peak": {
+        "vramGiB": 13.23,
+        "ramGiB": 49.84
+      },
+      "samples": 2
+    }
+  ],
+  "available": {
+    "ramGiB": 32.37220001220703,
+    "vramGiB": 9.729942321777344
+  },
+  "loadMs": 16977,
+  "loaded": {
+    "vramGiB": 13.09,
+    "ramGiB": 39.04
+  },
+  "engine": {
+    "gpu": "CUDA0",
+    "cpuMoe": 31,
+    "context": 4096
+  },
+  "logs": [
+    "[1798111856] 0.00.476.622 D load_tensors: layer  33 assigned to device CUDA0, is_swa = 0",
+    "[1798111856] 0.00.476.622 D load_tensors: layer  34 assigned to device CUDA0, is_swa = 0",
+    "[1798111856] 0.00.476.622 D load_tensors: layer  35 assigned to device CUDA0, is_swa = 0",
+    "[1798111856] 0.00.476.622 D load_tensors: layer  36 assigned to device CUDA0, is_swa = 0",
+    "[1798111856] 0.00.476.623 D load_tensors: layer  37 assigned to device CUDA0, is_swa = 0",
+    "[1798111856] 0.00.476.623 D load_tensors: layer  38 assigned to device CUDA0, is_swa = 0",
+    "[1798111856] 0.00.476.623 D load_tensors: layer  39 assigned to device CUDA0, is_swa = 0",
+    "[1798111856] 0.00.476.623 D load_tensors: layer  40 assigned to device CUDA0, is_swa = 0",
+    "[1798111858] 0.02.068.474 I load_tensors: offloaded 41/41 layers to GPU",
+    "[1798111858] 0.02.068.477 I load_tensors:   CPU_Mapped model buffer size =   288.00 MiB",
+    "[1798111858] 0.02.068.477 I load_tensors:   CPU_Mapped model buffer size =  4896.00 MiB",
+    "[1798111858] 0.02.068.478 I load_tensors:   CPU_Mapped model buffer size =  3024.00 MiB",
+    "[1798111858] 0.02.068.478 I load_tensors:   CPU_Mapped model buffer size =   432.00 MiB",
+    "[1798111858] 0.02.068.479 I load_tensors:   CPU_Mapped model buffer size =  2160.00 MiB",
+    "[1798111858] 0.02.068.479 I load_tensors:   CPU_Mapped model buffer size =  1728.00 MiB",
+    "[1798111858] 0.02.068.480 I load_tensors:   CPU_Mapped model buffer size =   864.00 MiB",
+    "[1798111858] 0.02.068.480 I load_tensors:   CPU_Mapped model buffer size =   515.31 MiB",
+    "[1798111858] 0.02.068.481 I load_tensors:        CUDA0 model buffer size =  6469.46 MiB",
+    "[1798111858] 0.02.068.481 I load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "[1798111860] 0.04.523.971 W resolve_fused_ops: layer 1 is assigned to device CUDA0 but direct depthwise conv is assigned to device CPU (usually due to missing support)",
+    "[1798111861] 健康檢查通過，已確認 CUDA0 模型緩衝區與 41 層卸載。",
+    "[1798111861] 已確認前 31 層的 MoE 專家權重分載到 CPU。"
+  ],
+  "historyHash": "309b9004cb892778bd8041f8a405e60912ee06931bf3bd37a55c00dc28d29634",
+  "thinking": {
+    "enabled": true,
+    "id": 62,
+    "limit": 2048,
+    "turn": {
+      "q": "木盒裡有 18 枚棋子，先拿走三分之一，再放回 2 枚。現在還剩幾枚？請只寫一句結論。",
+      "answer": "木盒裡現在還剩下 14 枚棋子。",
+      "finish": "stop",
+      "reasoningChars": 80,
+      "elapsedMs": 2322,
+      "changes": 6,
+      "phases": [
+        "正在準備對話…",
+        "思考中",
+        "正在生成回覆…"
+      ],
+      "rate": 48.051,
+      "end": {
+        "vramGiB": 13.33,
+        "ramGiB": 50.97
+      },
+      "peak": {
+        "vramGiB": 13.33,
+        "ramGiB": 50.95
+      },
+      "samples": 7
+    },
+    "historyHash": "1f9e1d32c0a3c9d33f40be2e729b96e57a9f8c5095ac9a28b1b2ebfde58807c2"
+  },
+  "stopped": {
+    "vramGiB": 6.23,
+    "ramGiB": 31.08
+  }
+}

@@ -41,12 +41,17 @@ onMounted(()=>ai.prepare())
         <h2><Box/>本機模型</h2>
         <button class="button" :disabled="locked" @click="ai.pick"><FilePlus2/>匯入 GGUF</button>
       </div>
+      <p>分片 GGUF 請選第一片（00001）。各片須放在同一資料夾，啟動時逐片驗證。</p>
       <p v-for="w in ai.library.warnings" :key="w" class="warning">{{ w }}</p>
       <select v-if="ai.library.models.length" aria-label="選擇 GGUF 模型" :disabled="locked" v-model="ai.selected" @change="ai.reply=undefined; ai.imported=''">
-        <option v-for="m in ai.library.models" :key="m.path" :value="m.path">{{ m.name }} · {{ (m.sizeBytes/1e6).toFixed(1) }} MB · {{ m.path.split(/[\\/]/).pop() }}</option>
+        <option v-for="m in ai.library.models" :key="m.path" :value="m.path">{{ m.name }}<template v-if="m.parts.length>1"> · {{ m.parts.length }} 片合計</template> · {{ (m.sizeBytes/1e6).toFixed(1) }} MB · {{ m.path.split(/[\\/]/).pop() }}</option>
       </select>
-      <p v-else>{{ ai.checking?'正在檢查模型庫…':'找不到可用的單檔 GGUF。請匯入本機檔案或檢查儲存位置。' }}</p>
+      <p v-else>{{ ai.checking?'正在檢查模型庫…':'找不到可用的 GGUF。請匯入本機檔案或檢查儲存位置。' }}</p>
       <p v-if="ai.model" class="file-location">{{ ai.model.path.replaceAll('/','\\') }}</p>
+      <details v-if="ai.model && ai.model.parts.length>1">
+        <summary>查看 {{ ai.model.parts.length }} 片檔案與 SHA-256</summary>
+        <p style="overflow-wrap:anywhere" v-for="part in ai.model.parts" :key="part.path" class="file-location">{{ part.path.split(/[\\/]/).pop() }} · {{ part.sizeBytes.toLocaleString() }} 位元組<br>{{ part.sha256 }}</p>
+      </details>
       <div class="capacity">
         <span v-if="ai.model">預估需要 <b>{{ ai.plan.vram.toFixed(2) }} GiB</b></span>
         <span>可用 VRAM <b>{{ gb(ai.free) }}</b></span>
@@ -55,7 +60,7 @@ onMounted(()=>ai.prepare())
         <span>回覆上限 <b>{{ c.limit }}</b></span>
         <button type="button" class="reset-text" :disabled="c.busy" @click="c.preferences()">對話設定</button>
       </div>
-      <p v-if="ai.plan.expert" class="warning">{{ ai.plan.text }}。專家分載時只有部分專家移至系統記憶體，其餘保留在顯示卡。</p>
+      <p v-if="ai.plan.expert" class="warning">{{ ai.plan.text }}。專家分載時部分專家權重使用系統記憶體，GPU 仍參與推理。</p>
       <p v-if="ai.plan.layers" class="warning">混合載入，GPU {{ ai.plan.layers }} 層，其他層使用系統記憶體，速度會變慢。</p>
       <p v-if="ai.exceeds && !ai.active" role="alert" class="warning">可用顯示記憶體不足，已阻止啟動。請到對話設定調整分載比例或縮短上下文。</p>
       <p v-if="ai.free==null" class="warning">無法取得可用顯示記憶體，暫時無法啟動。</p>

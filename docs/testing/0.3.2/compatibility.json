@@ -1,0 +1,235 @@
+{
+  "snapshot": {
+    "nodes": "3cf0a582511edfa99e0d64cf38358c319a2db5b7245d139f611cbab4640a0ee3",
+    "prefs": "d4fa6969674b5932747543cfa67ebbcc1d22e2ae7eb16d582d3772b70784541e",
+    "rows": [
+      {
+        "id": 1,
+        "count": 24,
+        "hash": "8ef5a3f2867a1a93c312614fa4600377a1c1c8888eb68ba42f85a3e03963bc73"
+      },
+      {
+        "id": 2,
+        "count": 6,
+        "hash": "ca562380266e62c3f630a4c0fb74e0c1637e08d83a4c483a86ec39ebc5692be7"
+      },
+      {
+        "id": 3,
+        "count": 24,
+        "hash": "6722d257bb2ca4b404d504b84db47eb87cc847a4e9da99c1ba46f99eee53b3bc"
+      },
+      {
+        "id": 4,
+        "count": 2,
+        "hash": "68595cbd5966a3b40b946ee67dc6c263b19aeae4aaadf9b3400f21b5fd1ee862"
+      },
+      {
+        "id": 5,
+        "count": 2,
+        "hash": "3e97fd295dfad76175782648b6e198cc61c35b7e7d1eaf4568adc6c96211f094"
+      },
+      {
+        "id": 6,
+        "count": 8,
+        "hash": "ae6780b0a29c22295180ef7f9fddb7c6a707c91fddfea738a554525675f8fffe"
+      },
+      {
+        "id": 8,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 9,
+        "count": 4,
+        "hash": "e92b963b29e59d2ac880dd056d9c881215795fe8d03899e3d281c7072f0a11e9"
+      },
+      {
+        "id": 11,
+        "count": 4,
+        "hash": "279b7807ed4df7c44aae1b1f4ef7f6e51a1c3c2ac9c9291b13fb4c9887281693"
+      },
+      {
+        "id": 12,
+        "count": 2,
+        "hash": "f0cc91784ef70c806ab9c194d2a00f1d05a40ecc71781fcab2d6ba1a9d0aa90e"
+      },
+      {
+        "id": 13,
+        "count": 2,
+        "hash": "885825ccedd4dcc8f18c46857d4d0f83c2000f74256212d9cd432b2400752e85"
+      },
+      {
+        "id": 14,
+        "count": 2,
+        "hash": "df70fdda173d31ee8e94a4fb2289aa0e0af491f26979963a079f425b1779ff57"
+      },
+      {
+        "id": 16,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 17,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 18,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 19,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 20,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 21,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 22,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 23,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 24,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 25,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 26,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 27,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 28,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 29,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 30,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 31,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 32,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 33,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 34,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 35,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 36,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 37,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 38,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 39,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 40,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 41,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 42,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 43,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 44,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 45,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 46,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 47,
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "id": 48,
+        "count": 4,
+        "hash": "816f9056b4493ac2f9a02c3551ade1e6085f291dae5ef95cd1ab0726c4933a0f"
+      }
+    ]
+  },
+  "comparedTo": "0.3.1/installed-chats.json",
+  "matches": true
+}

@@ -31,4 +31,11 @@
 - [Qwen3-8B Q4_K_M](https://huggingface.co/Qwen/Qwen3-8B-GGUF/blob/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q4_K_M.gguf) · 原模型公告 2025-04-29，官方 GGUF 2025-05-03 · 5027783488 bytes · SHA-256 `d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785`
 - [Qwen3-30B-A3B-Instruct-2507 Q4_K_M](https://huggingface.co/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF/blob/eea7b2be5805a5f151f8847ede8e5f9a9284bf77/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf) · 原模型公告 2025-07-30，Unsloth GGUF 2025-07-29 · 18556686752 bytes · SHA-256 `6c997b8af17debdfb01d890214400ccbab00db6acc0ba8da5de1cc906c4774d0`
 
+### 0.3.2 驗收用模型
+
+兩款來源均標示 [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)，模型留於共用庫，未下載 mmproj。各檔大小和實測 SHA-256 見以下驗收資料的 model.parts。
+
+- `gemma-4-12b-it-qat-q4_0` · [Google Gemma 4 12B IT QAT Q4_0](https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/tree/29d097773436b69ff9feafd636ab4cf873786537) · [單檔](docs/testing/0.3.2/gemma.json)
+- `qwen4-35b-a3b-q4_k_m` · [ggml-org Qwen4 35B A3B Q4_K_M](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/3491e7cd686ae33d406931faf76db98fc6cb9c06) · [三片](docs/testing/0.3.2/q4.json)
+
 本專案自製 N 圖標，製作腳本見 [make-icon.ps1](scripts/make-icon.ps1)。目前 lucide-vue-next 0.577.0 的 npm 安裝訊息已標示棄用，後續維護時應驗證同專案的 @lucide/vue。此版尚未進行正式對外發布的完整授權稽核。

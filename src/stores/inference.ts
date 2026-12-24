@@ -5,7 +5,7 @@ import {initial,budget} from '../chats'
 import { chooseFolder } from '../api'
 import { useStudioStore } from './studio'
 
-type Model = {moe?:boolean,layers?:number|null,thinking?:boolean,name:string, path:string, sizeBytes:number, estimatedGib:number, sha256:string|null}
+type Model = {moe?:boolean,layers?:number|null,thinking?:boolean,name:string, path:string, sizeBytes:number, estimatedGib:number, lazyBytes:number, expertBytes:number, parts:{path:string,sizeBytes:number,sha256:string|null}[]}
 type Engine = {dir:string, verified:boolean, bytes:number, problem:string|null}
 type Status = {cpuMoe?:number|null,modelPath?:string|null,context?:number,gpuLayers?:number|null,state:'stopped'|'starting'|'ready'|'error', name:string|null, port:number|null, pid:number|null, gpu:string|null, error:string|null}
 type Library = {models:Model[], warnings:string[]}

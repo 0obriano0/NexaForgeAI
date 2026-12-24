@@ -19,28 +19,61 @@ const OBJECTS: [(&str,&str);7] = [
     ("sqlite_sequence","CREATE TABLE sqlite_sequence(name,seq)"),
 ];
 
+enum Failure {
+    Invalid(String),
+    Unavailable(String),
+}
+
+impl From<&str> for Failure {
+    fn from(message: &str) -> Self { Self::Invalid(message.into()) }
+}
+
+impl From<rusqlite::Error> for Failure {
+    fn from(err: rusqlite::Error) -> Self {
+        use rusqlite::ErrorCode::{DatabaseCorrupt, NotADatabase};
+        match err.sqlite_error_code() {
+            Some(DatabaseCorrupt | NotADatabase) => Self::Invalid(sql(err)),
+            _ => Self::Unavailable(sql(err)),
+        }
+    }
+}
+
+pub(super) fn usable_for_rotation(conn: &Connection) -> Result<bool> {
+    match inspect(conn) {
+        Ok(()) => Ok(true),
+        Err(Failure::Invalid(_)) => Ok(false),
+        Err(Failure::Unavailable(message)) => Err(message),
+    }
+}
+
 pub(super) fn check(conn: &Connection) -> Result<()> {
+    inspect(conn).map_err(|err| match err {
+        Failure::Invalid(message) | Failure::Unavailable(message) => message,
+    })
+}
+
+fn inspect(conn: &Connection) -> std::result::Result<(), Failure> {
     use std::sync::OnceLock;
     static TOKENS: OnceLock<regex::Regex> = OnceLock::new();
     let tokens = TOKENS.get_or_init(|| regex::Regex::new(r"'(?:[^']|'')*'|[a-zA-Z_0-9]+|[^\s]").unwrap());
-    let version: i64 = conn.pragma_query_value(None,"user_version",|r| r.get(0)).map_err(sql)?;
-    if version != 2 { return Err("聊天資料庫版本不相容，請先完成聊天資料庫升級。".into()); }
-    let has_preferences:bool = conn.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='preferences')",[],|r|r.get(0)).map_err(sql)?;
-    let mut stmt = conn.prepare("SELECT name,sql FROM sqlite_schema ORDER BY name").map_err(sql)?;
-    let mut rows = stmt.query([]).map_err(sql)?;
+    let version: i64 = conn.pragma_query_value(None,"user_version",|r| r.get(0))?;
+    if version != 2 { return Err(Failure::Unavailable("聊天資料庫版本不相容，請先完成聊天資料庫升級。".into())); }
+    let has_preferences:bool = conn.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='preferences')",[],|r|r.get(0))?;
+    let mut stmt = conn.prepare("SELECT name,sql FROM sqlite_schema ORDER BY name")?;
+    let mut rows = stmt.query([])?;
     for (name,ddl) in OBJECTS {
         if name=="preferences" && !has_preferences { continue; }
-        let row = rows.next().map_err(sql)?.ok_or("聊天資料庫缺少必要結構。")?;
-        let actual: String = row.get(1).map_err(sql)?;
-        if row.get::<_,String>(0).map_err(sql)? != name
+        let row = rows.next()?.ok_or("聊天資料庫缺少必要結構。")?;
+        let actual: String = row.get(1)?;
+        if row.get::<_,String>(0)? != name
             || !tokens.find_iter(&actual).map(|m| m.as_str()).eq(tokens.find_iter(ddl).map(|m| m.as_str())) {
             return Err("聊天資料庫的資料表、索引或限制不符。".into());
         }
     }
-    if rows.next().map_err(sql)?.is_some() { return Err("聊天資料庫含有不支援的結構。".into()); }
-    let integrity: String = conn.query_row("PRAGMA integrity_check",[],|r| r.get(0)).map_err(sql)?;
+    if rows.next()?.is_some() { return Err("聊天資料庫含有不支援的結構。".into()); }
+    let integrity: String = conn.query_row("PRAGMA integrity_check",[],|r| r.get(0))?;
     if integrity != "ok" { return Err("SQLite 完整性檢查失敗。".into()); }
-    if conn.prepare("PRAGMA foreign_key_check").map_err(sql)?.exists([]).map_err(sql)? {
+    if conn.prepare("PRAGMA foreign_key_check")?.exists([])? {
         return Err("聊天資料庫含失效的關聯。".into());
     }
     let bad: bool = conn.query_row("
@@ -64,23 +97,23 @@ pub(super) fn check(conn: &Connection) -> Result<()> {
           OR EXISTS(SELECT 1 FROM sqlite_sequence GROUP BY name HAVING count(*)>1)
           OR coalesce((SELECT seq FROM sqlite_sequence WHERE name='nodes'),0)<coalesce((SELECT max(id) FROM nodes),0)
           OR coalesce((SELECT seq FROM sqlite_sequence WHERE name='messages'),0)<coalesce((SELECT max(id) FROM messages),0)
-        ",[],|r| r.get(0)).map_err(sql)?;
+        ",[],|r| r.get(0))?;
     if bad { return Err("聊天資料庫內的節點階層或訊息狀態無效。".into()); }
     if has_preferences {
-        let mut prefs=conn.prepare("SELECT data FROM preferences").map_err(sql)?;
-        let values=prefs.query_map([],|r| r.get::<_,String>(0)).map_err(sql)?;
+        let mut prefs=conn.prepare("SELECT data FROM preferences")?;
+        let values=prefs.query_map([],|r| r.get::<_,String>(0))?;
         for data in values {
-            serde_json::from_str::<crate::conversations::Preferences>(&data.map_err(sql)?)
+            serde_json::from_str::<crate::conversations::Preferences>(&data?)
                 .map_err(|_| "聊天資料庫的對話偏好格式無效。")?;
         }
     }
     // SQLite accepts malformed byte sequences in TEXT. Rust consumers require UTF-8.
     for query in ["SELECT title, model, prompt FROM nodes","SELECT content, reasoning, error FROM messages"] {
-        let mut stmt = conn.prepare(query).map_err(sql)?;
-        let mut rows = stmt.query([]).map_err(sql)?;
-        while let Some(row) = rows.next().map_err(sql)? {
+        let mut stmt = conn.prepare(query)?;
+        let mut rows = stmt.query([])?;
+        while let Some(row) = rows.next()? {
             for i in 0..3 {
-                let v = row.get_ref(i).map_err(sql)?;
+                let v = row.get_ref(i)?;
                 if v != rusqlite::types::ValueRef::Null && v.as_str().is_err() {
                     return Err("聊天資料庫含有無效文字。".into());
                 }

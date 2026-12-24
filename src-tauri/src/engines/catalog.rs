@@ -15,7 +15,7 @@ pub struct Model {
     pub thinking: bool,
     pub moe: bool,
     pub estimated_gib: f64,
-    pub sha256: Option<String>,
+    pub parts:Vec<Part>, pub lazy_bytes:u64,pub expert_bytes:u64,
 }
 
 fn error(e: io::Error) -> String {
@@ -66,7 +66,7 @@ fn header(mut input: impl Read, size: u64) -> Result<(), String> {
     let tensors = u64::from_le_bytes(bytes[8..16].try_into().unwrap());
     let fields = u64::from_le_bytes(bytes[16..24].try_into().unwrap());
     // Even unnamed scalar tensors and metadata fields need descriptor bytes.
-    if &bytes[..4] != b"GGUF" || !matches!(version, 2 | 3) || tensors == 0 || fields == 0
+    if &bytes[..4] != b"GGUF" || !matches!(version, 2 | 3) || fields == 0
         || tensors.saturating_mul(24).saturating_add(fields.saturating_mul(13)) >= size.saturating_sub(24)
     {
         return Err("GGUF 檔頭無效或版本不支援。".into());
@@ -74,119 +74,113 @@ fn header(mut input: impl Read, size: u64) -> Result<(), String> {
     Ok(())
 }
 
-// Read only the bounded GGUF metadata prefix. Unknown layouts still allow full GPU loading.
-fn metadata(input:&mut (impl Read+Seek))->Option<(u32,bool,bool)> {
-    use std::io::{BufReader,SeekFrom};
-    fn uint<R:Read>(r:&mut R)->Option<u64>{
-        let mut b=[0;8];r.read_exact(&mut b).ok()?;Some(u64::from_le_bytes(b))
-    }
-    fn word<R:Read>(r:&mut R)->Option<u32>{
-        let mut b=[0;4];r.read_exact(&mut b).ok()?;Some(u32::from_le_bytes(b))
-    }
-    fn string<R:Read>(r:&mut R)->Option<String>{
-        let len=uint(r)?;
-        if len>65536{return None}
-        let mut data=vec![0;len as usize];r.read_exact(&mut data).ok()?;
-        String::from_utf8(data).ok()
-    }
-    input.seek(SeekFrom::Start(16)).ok()?;
-    let mut r=BufReader::new(input.take(16*1024*1024));
-    let n=uint(&mut r)?;
-    let mut arch=String::new();
-    fn skip<R: std::io::BufRead>(r: &mut R, ty:u32, count:u64)->Option<()> {
-        if count>524288 {return None}
-        let width=match ty {
-            0|1|7=>1,2|3=>2,4..=6=>4,10..=12=>8,
-            8=>{
-                for _ in 0..count {
-                    let len=uint(r)?;
-                    if len>16*1024*1024 {return None}
-                    let mut left=len as usize;
-                    while left>0 {
-                        let take=left.min(r.fill_buf().ok()?.len());
-                        if take==0 {return None}
-                        r.consume(take);
-                        left-=take;
-                    }
+mod gguf;
+#[cfg(test)]
+mod shard_tests;
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all="camelCase")]
+pub struct Part {pub path:PathBuf, pub size_bytes:u64, pub sha256:Option<String>}
+
+fn group(path:&Path)->Result<(String,Vec<PathBuf>),String>{
+    let name=path.file_stem().and_then(|n|n.to_str()).ok_or("模型檔名無效。")?;
+    let ext=path.extension().and_then(|n|n.to_str()).filter(|n|n.eq_ignore_ascii_case("gguf")).ok_or("請選擇 GGUF 檔案。")?;
+    if let Some((prefix,total))=name.rsplit_once("-of-"){
+        if let Some((base,index))=prefix.rsplit_once('-'){
+            if index.bytes().chain(total.bytes()).all(|b|b.is_ascii_digit()){
+                let count=total.parse::<usize>().unwrap_or(0);
+                if index.len()!=5||total.len()!=5||!(1..=1024).contains(&count)||base.is_empty(){
+                    return Err(format!("{name}.{ext} 的分片檔名或總數無效。"))
                 }
-                return Some(())
-            },
-            _=>return None,
-        };
-        let bytes=count*width;
-        (std::io::copy(&mut r.take(bytes),&mut std::io::sink()).ok()?==bytes).then_some(())
-    }
-    let mut blocks=None;
-    let mut experts=None;
-    let mut thinking=false;
-    for _ in 0..n.min(4096) {
-        let Some(key)=string(&mut r) else {break};
-        let ty=word(&mut r)?;
-        if key=="general.architecture" && ty==8 { arch=string(&mut r)?;continue }
-        if key==format!("{arch}.block_count") && ty==4 {
-            let layers=word(&mut r)?;
-            blocks=(1..=1024).contains(&layers).then_some(layers);
-        } else if key==format!("{arch}.expert_count") && ty==4 {
-            experts=Some(word(&mut r)?);
-        } else if key=="tokenizer.chat_template" && ty==8 {
-            thinking=string(&mut r).is_some_and(|s|s.contains("enable_thinking"));
-        } else {
-            let (item,count)=if ty==9 {(word(&mut r)?,uint(&mut r)?)}else{(ty,1)};
-            if skip(&mut r,item,count).is_none(){break}
+                if index!="00001"{return Err(format!("{name}.{ext} 不是第一片，請選擇 {base}-00001-of-{total}.{ext}。"))}
+                return Ok((base.into(),(1..=count).map(|i|path.with_file_name(format!("{base}-{i:05}-of-{total}.{ext}"))).collect()))
+            }
         }
     }
-    blocks.map(|layers|(layers,thinking,experts.map_or_else(||arch.contains("moe"),|count|count>1)))
+    Ok((name.into(),vec![path.into()]))
 }
 
-fn open_model(path: &Path) -> Result<(File, Model), String> {
-    let name = path.file_stem().and_then(|s| s.to_str()).ok_or("模型檔名無效。")?;
-    let shard = name.rsplit_once("-of-").is_some_and(|(prefix, total)| {
-        let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-        digits(total) && prefix.rsplit_once('-').is_some_and(|(_, index)| digits(index))
-    });
-    if !path.extension().is_some_and(|s| s.eq_ignore_ascii_case("gguf")) || shard {
-        return Err("請選擇單檔 GGUF 模型。".into());
+fn at(path:&Path,msg:impl std::fmt::Display)->String{
+    format!("{}：{msg}",path.file_name().unwrap_or_default().to_string_lossy())
+}
+fn open(path:&Path)->Result<File,String>{
+    local_path(path).map_err(|e|at(path,if e.kind()==io::ErrorKind::NotFound{"找不到檔案，請補齊模型。".into()}else{error(e)}))?;
+    if !fs::metadata(path).map_err(|e|at(path,e))?.is_file(){return Err(at(path,"請選擇一般檔案。"))}
+    File::open(path).map_err(|e|at(path,e))
+}
+pub fn inspect(path:&Path)->Result<Model,String>{
+    let (name,paths)=group(path)?;
+    let mut parts=vec![];
+    let mut tensors=std::collections::HashSet::new();
+    let mut first=None::<gguf::Info>;
+    let (mut size_bytes,mut lazy_bytes,mut expert_bytes)=(0u64,0u64,0u64);
+    for (i,p) in paths.iter().enumerate(){
+        let mut file=open(p)?;
+        let len=file.metadata().map_err(|e|at(p,e))?.len();
+        header(&mut file,len).map_err(|e|at(p,e))?;
+        file.rewind().map_err(|e|at(p,e))?;
+        let info=gguf::read(file,len,&mut tensors).ok_or_else(||at(p,"GGUF 資料不完整、張量重複或分片混用。"))?;
+        if paths.len()>1 || info.count.unwrap_or(1)>1 || info.index.unwrap_or(0)!=0{
+            if info.index!=Some(i as u32)||info.count!=Some(paths.len() as u32)||info.total.unwrap_or(0)==0{
+                return Err(at(p,"分片編號或總數不符，請確認完整檔名及來源。"))
+            }
+            if let Some(ref base)=first{
+                if info.total!=base.total||(!info.arch.is_empty()&&info.arch!=base.arch)||(!info.name.is_empty()&&info.name!=base.name){
+                    return Err(at(p,"與第一片的模型資訊不同，可能混入其他組的檔案。"))
+                }
+            }
+        }
+        if (i!=0||paths.len()==1)&&info.tensors==0{return Err(at(p,"沒有模型權重。"))}
+        size_bytes=size_bytes.checked_add(len).ok_or("檔案大小異常。")?;
+        lazy_bytes+=info.lazy;expert_bytes+=info.experts;
+        parts.push(Part{path:p.clone(),size_bytes:len,sha256:None});
+        if i==0{first=Some(info)}
     }
-    local_path(path).map_err(error)?;
-    if !fs::metadata(path).map_err(error)?.is_file() { return Err("請選擇一般檔案。".into()); }
-    let mut file = File::open(path).map_err(error)?;
-    let size_bytes = file.metadata().map_err(error)?.len();
-    header(&mut file, size_bytes)?;
-    // Full GPU offload, ctx=2048, one sequence. Allow overhead for KV cache,
-    // CUDA context and compute buffers. Architecture-specific usage varies.
-    let estimated_gib = size_bytes as f64 / 1073741824.0 * 1.15 + 1.5;
-    let meta=metadata(&mut file);
-    let layers=meta.map(|x|x.0);
-    let thinking=meta.is_some_and(|x|x.1);
-    Ok((file, Model { layers, thinking, moe:meta.is_some_and(|x|x.2), name: name.into(), path: path.into(), size_bytes, estimated_gib, sha256: None }))
+    let info=first.ok_or("沒有選擇模型。")?;
+    if info.total.is_some_and(|n|n as usize!=tensors.len()){
+        return Err(at(path,"整組張量總數與第一片不符，請核對各片版本。"))
+    }
+    if info.arch!="qwen4exp" || !info.moe {lazy_bytes=0;expert_bytes=0}
+    let estimated_gib=(size_bytes-lazy_bytes) as f64 /1073741824.*1.15+1.5;
+    Ok(Model{name,path:path.into(),size_bytes,parts,lazy_bytes,expert_bytes,layers:info.layers,thinking:info.thinking,moe:info.moe,estimated_gib})
 }
-
-pub fn inspect(path: &Path) -> Result<Model, String> {
-    open_model(path).map(|(_, model)| model)
-}
-
-#[derive(Deserialize)]
-struct Entry { name: String, category: String, format: String, files: Vec<Value> }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct ListedFile { path: String, size_bytes: Option<u64>, sha256: Option<String> }
 
-fn listed(root: &Path, value: Value) -> Option<Model> {
-    let entry: Entry = serde_json::from_value(value).ok()?;
-    if entry.category != "llm" || !entry.format.eq_ignore_ascii_case("gguf") { return None; }
-    let mut files = entry.files.into_iter().filter(|f| f["role"] == "model");
-    let file: ListedFile = serde_json::from_value(files.next()?).ok()?;
-    if files.next().is_some() || file.path.split('/').any(|p| p.is_empty() || matches!(p, "." | "..") || p.contains(['\\', ':'])) { return None; }
-    let mut model = inspect(&root.join(file.path)).ok()?;
-    if file.size_bytes.is_some_and(|n| n != 0 && n != model.size_bytes) { return None; }
-    model.sha256 = file.sha256.filter(|s| !s.is_empty());
-    if model.sha256.as_ref().is_some_and(|s| s.len() != 64 || !s.bytes().all(|b| b.is_ascii_hexdigit())) { return None; }
-    if !entry.name.trim().is_empty() { model.name = entry.name; }
-    Some(model)
+fn listed(root:&Path,v:&Value)->Result<Model,String>{
+    let files:Vec<ListedFile>=v["files"].as_array().ok_or("缺少 files。")?.iter().filter(|f|f["role"]=="model")
+    .map(|f|serde_json::from_value(f.clone()).map_err(|_|format!("{} 的檔案欄位格式錯誤。",f["path"]))).collect::<Result<_,_>>()?;
+    for f in &files{
+        if f.path.split('/').any(|s|s.is_empty()||matches!(s,"."|"..")||s.contains(['\\',':'])){return Err(format!("{} 的路徑無效。",f.path))}
+    }
+    let first=files.first().ok_or("沒有登記模型檔。")?;
+    let path=root.join(&first.path);
+    let (_,expected)=group(&path)?;
+    for (i,p) in expected.iter().enumerate(){
+        let f=files.get(i).ok_or_else(||at(p,"清單缺少這一片。"))?;
+        if root.join(&f.path)!=*p{return Err(at(p,format!("清單順序或組別錯誤，請核對 {}。",f.path)))}
+        if expected.len()>1&& (f.size_bytes.unwrap_or(0)==0||f.sha256.as_deref().unwrap_or("").is_empty()){
+            return Err(at(p,"分片清單須提供大小與 SHA-256。"))
+        }
+        if let Some(n)=f.size_bytes.filter(|n|*n!=0){
+            if open(p)?.metadata().map_err(|e|at(p,e))?.len()!=n{return Err(at(p,format!("檔案大小不符，應為 {n} 位元組。")))}
+        }
+    }
+    if let Some(extra)=files.get(expected.len()){return Err(format!("清單多出不屬於此組的 {}。",extra.path))}
+    let mut model=inspect(&path)?;
+    for (part,f) in model.parts.iter_mut().zip(files){
+        part.sha256=f.sha256.filter(|s|!s.is_empty());
+        if part.sha256.as_ref().is_some_and(|s|s.len()!=64||!s.bytes().all(|b|b.is_ascii_hexdigit())){
+            return Err(at(&part.path,"清單內的 SHA-256 格式錯誤。"))
+        }
+    }
+    if let Some(name)=v["name"].as_str().filter(|n|!n.trim().is_empty()){model.name=name.into()}
+    Ok(model)
 }
 
-pub fn scan(root: &Path) -> Result<Vec<Model>, String> {
+pub fn scan(root: &Path,warnings:&mut Vec<String>,invalid:&mut Vec<PathBuf>) -> Result<Vec<Model>, String> {
     let manifest = root.join("models.json");
     match local_path(&manifest) {
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -197,36 +191,77 @@ pub fn scan(root: &Path) -> Result<Vec<Model>, String> {
     struct Manifest { models: Vec<Value> }
     let manifest: Manifest = serde_json::from_reader(io::BufReader::new(File::open(manifest).map_err(error)?))
         .map_err(|e| format!("無法解析 models.json：{e}"))?;
-    Ok(manifest.models.into_iter().filter_map(|v| listed(root, v)).collect())
+    let mut models=vec![];
+    for v in manifest.models.into_iter().filter(|v|v["category"]=="llm" && v["format"].as_str().is_some_and(|s|s.eq_ignore_ascii_case("gguf"))){
+      match listed(root,&v){
+       Ok(model)=>models.push(model),
+       Err(e)=>{
+        if let Some(files)=v["files"].as_array(){
+            for p in files.iter().filter(|f|f["role"]=="model").filter_map(|f|f["path"].as_str()){
+                invalid.push(root.join(p));
+            }
+        }
+        warnings.push(format!("{} · {e}",v["name"].as_str().unwrap_or("GGUF")));
+       }
+      }
+    }
+    Ok(models)
 }
 
 #[cfg(test)]
 pub fn verify(model: &Model, free_gib: f64) -> Result<(), String> {
-    verify_budget(model,free_gib,model.estimated_gib,None)
+    verify_budget(model,free_gib,model.estimated_gib,None).map(drop)
 }
-pub fn verify_budget(model:&Model,free_gib:f64,needed:f64,cancel:Option<&std::sync::atomic::AtomicBool>)->Result<(),String>{
-    let (mut file, current) = open_model(&model.path)?;
-    if current.size_bytes != model.size_bytes { return Err("模型檔案大小已變更，請重新掃描。".into()); }
+pub fn verify_budget(model:&Model,free_gib:f64,needed:f64,cancel:Option<&std::sync::atomic::AtomicBool>)->Result<Vec<File>,String>{
     if !free_gib.is_finite() || free_gib < 0.0 { return Err("無法取得可用顯示記憶體。".into()); }
     if free_gib < needed {
         return Err(format!("可用顯示記憶體 {free_gib:.2} GiB，模型預估需要 {:.2} GiB。", needed));
     }
-    if let Some(expected) = &model.sha256 {
-        file.rewind().map_err(error)?;
-        let mut hash = Sha256::new();
-        let mut buffer = vec![0; 1024 * 1024];
-        loop {
-            if cancel.is_some_and(|flag|flag.load(std::sync::atomic::Ordering::Acquire)){return Err("已取消啟動。".into())}
-            let count = file.read(&mut buffer).map_err(error)?;
-            if count == 0 { break; }
-            hash.update(&buffer[..count]);
+    // Hold each handle until the server is ready, including while hashing later shards.
+    let mut guards=Vec::new();
+    for part in &model.parts {
+        let mut file=pin(part)?;
+        if let Some(expected)=&part.sha256 {
+            let actual=digest(&mut file,part,cancel)?;
+            if !actual.eq_ignore_ascii_case(expected) {
+                return Err(at(&part.path,"SHA-256 不符，檔案可能損壞或混入不同版本，已取消啟動。"))
+            }
         }
-        let actual: String = hash.finalize().iter().map(|byte| format!("{byte:02x}")).collect();
-        if !actual.eq_ignore_ascii_case(expected) {
-            return Err("模型 SHA-256 與清單不符。".into());
+        guards.push(file);
+    }
+    Ok(guards)
+}
+
+fn pin(part:&Part)->Result<File,String>{
+    use std::os::windows::fs::OpenOptionsExt;
+    local_path(&part.path).map_err(|e|at(&part.path,e))?;
+    let file=File::options().read(true).share_mode(1).open(&part.path).map_err(|e|at(&part.path,e))?;
+    if file.metadata().map_err(|e|at(&part.path,e))?.len()!=part.size_bytes{
+        return Err(at(&part.path,"檔案大小已變更，請重新掃描。"))
+    }
+    Ok(file)
+}
+
+pub fn baseline(model:&mut Model)->Result<(),String>{
+    if model.parts.len()>1{
+        for part in &mut model.parts {
+            part.sha256=Some(digest(&mut pin(part)?,part,None)?);
         }
     }
     Ok(())
+}
+
+fn digest(file:&mut File,part:&Part,cancel:Option<&std::sync::atomic::AtomicBool>)->Result<String,String>{
+    let mut hash = Sha256::new();
+    let mut buffer = vec![0; 1024 * 1024];
+    loop {
+        if cancel.is_some_and(|flag|flag.load(std::sync::atomic::Ordering::Acquire)){return Err("已取消啟動。".into())}
+        let count = file.read(&mut buffer).map_err(|e|at(&part.path,e))?;
+        if count == 0 { break; }
+        hash.update(&buffer[..count]);
+    }
+    let actual: String = hash.finalize().iter().map(|byte| format!("{byte:02x}")).collect();
+    Ok(actual)
 }
 
 #[cfg(test)]
@@ -257,7 +292,8 @@ mod tests {
             string(&mut b,"tokenizer.chat_template");
             b.extend_from_slice(&8u32.to_le_bytes());
             string(&mut b,template);
-            assert_eq!(metadata(&mut io::Cursor::new(b)),Some((48,enabled,true)));
+            let meta=gguf::read(b.as_slice(),4096,&mut Default::default()).unwrap();
+            assert_eq!((meta.layers,meta.thinking,meta.moe),(Some(48),enabled,true));
         }
     }
 
@@ -266,12 +302,13 @@ mod tests {
         let root = std::env::temp_dir().join(format!("nexaforge-catalog-{}-{}", std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
         fs::create_dir(&root).unwrap();
-        assert!(scan(&root).unwrap().is_empty());
+        assert!(scan(&root,&mut vec![],&mut vec![]).unwrap().is_empty());
         let mut bytes = [0; 128];
         bytes[..4].copy_from_slice(b"GGUF");
         bytes[4] = 3;
         bytes[8] = 1;
         bytes[16] = 1;
+        bytes[37]=1;bytes[45]=b'x';bytes[46]=1;bytes[50]=1;
         fs::write(root.join("chat.gguf"), bytes).unwrap();
         let entry = |path: &str| serde_json::json!({
             "name":"測試模型","category":"llm","format":"gguf",
@@ -279,7 +316,7 @@ mod tests {
         });
         let manifest = serde_json::json!({"models":[entry("chat.gguf"), entry("../outside.gguf"), false]});
         fs::write(root.join("models.json"), manifest.to_string()).unwrap();
-        let models = scan(&root).unwrap();
+        let models = scan(&root,&mut vec![],&mut vec![]).unwrap();
         assert_eq!(models.len(), 1);
         assert_eq!(models[0].name, "測試模型");
         assert!(verify(&models[0], 16.0).unwrap_err().contains("SHA-256"));

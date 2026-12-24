@@ -1,0 +1,190 @@
+{
+  "id": 52,
+  "model": {
+    "name": "Qwen3-30B-A3B-Instruct-2507",
+    "path": "E:\\AI-Models\\llm/Qwen3-30B-A3B-Instruct-2507/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf",
+    "sizeBytes": 18556686752,
+    "layers": 48,
+    "thinking": false,
+    "moe": true,
+    "estimatedGib": 21.374600474536418,
+    "parts": [
+      {
+        "path": "E:\\AI-Models\\llm/Qwen3-30B-A3B-Instruct-2507/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf",
+        "sizeBytes": 18556686752,
+        "sha256": "6c997b8af17debdfb01d890214400ccbab00db6acc0ba8da5de1cc906c4774d0"
+      }
+    ],
+    "lazyBytes": 0,
+    "expertBytes": 0
+  },
+  "settings": {
+    "context": 4096,
+    "limit": 512,
+    "temperature": 0.3,
+    "moeMode": "auto",
+    "hybrid": false,
+    "systemPromptHash": "101f3d9a8a9473ed6454a2c942be0947bdcee615ce8d565d6f5c612448688457",
+    "thinking": false
+  },
+  "switchPresent": false,
+  "before": {
+    "vramGiB": 6.21,
+    "ramGiB": 32.73
+  },
+  "turns": [
+    {
+      "q": "我們的讀書會叫「晨光」，週六到河濱公園觀察鳥類。請用一句話寫一則邀請。",
+      "answer": "週六晨光讀書會邀您一同來河濱公園觀察鳥類，迎著晨光，共度一段靜謐而美好的自然時光。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 3489,
+      "changes": 11,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 42.46,
+      "end": {
+        "vramGiB": 13.44,
+        "ramGiB": 46.85
+      },
+      "peak": {
+        "vramGiB": 13.44,
+        "ramGiB": 46.79
+      },
+      "samples": 10
+    },
+    {
+      "q": "如果當天會下雨，請用一句話提醒大家帶哪兩樣物品。",
+      "answer": "若當天下雨，請記得攜帶雨具與防滑鞋，確保我們在濕潤的河濱也能安心觀察鳥類。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1001,
+      "changes": 11,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 42.82,
+      "end": {
+        "vramGiB": 13.45,
+        "ramGiB": 47.14
+      },
+      "peak": {
+        "vramGiB": 13.45,
+        "ramGiB": 47.12
+      },
+      "samples": 3
+    },
+    {
+      "q": "Give us one short sentence about watching birds quietly.",
+      "answer": "Watch birds quietly to truly see their natural beauty.",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1066,
+      "changes": 7,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 23.28,
+      "end": {
+        "vramGiB": 13.45,
+        "ramGiB": 47.24
+      },
+      "peak": {
+        "vramGiB": 13.45,
+        "ramGiB": 47.27
+      },
+      "samples": 3
+    },
+    {
+      "q": "野鳥を観察するときのマナーを一文で教えてください。",
+      "answer": "野鳥を観察するときは静かに行動し、驚かせないよう気をつけてください。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1019,
+      "changes": 11,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 37.867,
+      "end": {
+        "vramGiB": 13.45,
+        "ramGiB": 47.32
+      },
+      "peak": {
+        "vramGiB": 13.45,
+        "ramGiB": 47.31
+      },
+      "samples": 3
+    },
+    {
+      "q": "請用英文回答，寫一句鼓勵大家準時集合的話。",
+      "answer": "Let’s all be on time—our morning birdwatching adventure starts right on schedule!",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 818,
+      "changes": 8,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 39.547,
+      "end": {
+        "vramGiB": 13.45,
+        "ramGiB": 47.75
+      },
+      "peak": {
+        "vramGiB": 13.45,
+        "ramGiB": 47.35
+      },
+      "samples": 2
+    }
+  ],
+  "available": {
+    "ramGiB": 31.217735290527344,
+    "vramGiB": 9.707603454589844
+  },
+  "loadMs": 11993,
+  "loaded": {
+    "vramGiB": 13.35,
+    "ramGiB": 40.28
+  },
+  "engine": {
+    "gpu": "CUDA0",
+    "cpuMoe": 32,
+    "context": 4096
+  },
+  "logs": [
+    "[1798111355] 0.01.711.756 I load_tensors:   CPU_Mapped model buffer size =   108.00 MiB",
+    "[1798111355] 0.01.711.756 I load_tensors:   CPU_Mapped model buffer size =   265.50 MiB",
+    "[1798111355] 0.01.711.756 I load_tensors:   CPU_Mapped model buffer size =   108.00 MiB",
+    "[1798111355] 0.01.711.757 I load_tensors:   CPU_Mapped model buffer size =   216.00 MiB",
+    "[1798111355] 0.01.711.757 I load_tensors:   CPU_Mapped model buffer size =   108.00 MiB",
+    "[1798111355] 0.01.711.757 I load_tensors:   CPU_Mapped model buffer size =   216.00 MiB",
+    "[1798111355] 0.01.711.758 I load_tensors:   CPU_Mapped model buffer size =   108.00 MiB",
+    "[1798111355] 0.01.711.758 I load_tensors:   CPU_Mapped model buffer size =   265.50 MiB",
+    "[1798111355] 0.01.711.758 I load_tensors:   CPU_Mapped model buffer size =   108.00 MiB",
+    "[1798111355] 0.01.711.759 I load_tensors:   CPU_Mapped model buffer size =   216.00 MiB",
+    "[1798111355] 0.01.711.759 I load_tensors:   CPU_Mapped model buffer size =   108.00 MiB",
+    "[1798111355] 0.01.711.759 I load_tensors:   CPU_Mapped model buffer size =   216.00 MiB",
+    "[1798111355] 0.01.711.760 I load_tensors:   CPU_Mapped model buffer size =   108.00 MiB",
+    "[1798111355] 0.01.711.760 I load_tensors:   CPU_Mapped model buffer size =   265.50 MiB",
+    "[1798111355] 0.01.711.760 I load_tensors:   CPU_Mapped model buffer size =   108.00 MiB",
+    "[1798111355] 0.01.711.761 I load_tensors:   CPU_Mapped model buffer size =   216.00 MiB",
+    "[1798111355] 0.01.711.761 I load_tensors:   CPU_Mapped model buffer size =   108.00 MiB",
+    "[1798111355] 0.01.711.761 I load_tensors:   CPU_Mapped model buffer size =   216.00 MiB",
+    "[1798111355] 0.01.711.761 I load_tensors:   CPU_Mapped model buffer size =   108.00 MiB",
+    "[1798111355] 0.01.711.762 I load_tensors:        CUDA0 model buffer size =  6463.42 MiB",
+    "[1798111358] 健康檢查通過，已確認 CUDA0 模型緩衝區與 49 層卸載。",
+    "[1798111358] 已確認前 32 層的 MoE 專家權重分載到 CPU。"
+  ],
+  "historyHash": "80039608b32a943f7dc0cff97ac1f265b97db29ea1038323f04ed9432ea2ab84",
+  "stopped": {
+    "vramGiB": 6.14,
+    "ramGiB": 32.18
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "missing": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf：找不到檔案，請補齊模型。",
+  "broken": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf：GGUF 檔頭無效或版本不支援。",
+  "model": "Qwen4-35B-A3B · 3 片合計 · 32897.8 MB · Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+  "overflow": [
+    0,
+    0,
+    0
+  ]
+}

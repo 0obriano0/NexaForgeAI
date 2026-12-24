@@ -48,3 +48,13 @@ describe('MoE 專家分載',()=>{
     expect(budget(dense,{...settings,hybrid:true},10).layers).toBe(10)
   })
 })
+
+it('分片容量加總後只扣除可按需讀取的查表資料，按實際專家大小估算',()=>{
+  const m={sizeBytes:32897838496,expertBytes:18119393280,lazyBytes:11520258048,layers:40,moe:true}
+  const p=budget(m,{...initial,context:4096},9.61)
+  expect(p.cpuMoe).toBe(32)
+  expect(p.ram).toBeCloseTo(18.83,1)
+  expect(p.required).toBeLessThan(9.61)
+  expect(p.text).toContain('4 GiB RAM')
+  expect(budget({...m,lazyBytes:0},initial,9.61).required).toBeGreaterThan(9.61)
+})

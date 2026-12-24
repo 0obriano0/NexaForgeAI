@@ -1,0 +1,236 @@
+{
+  "prompt": "For EACH turn, choose the language again using ONLY the latest user message. An explicit language request applies to that turn only unless the user says otherwise. Reply only in the chosen language. Never add other language versions. 繁體與簡體中文視為不同語言。若本輪問題是繁體中文，請只用台灣繁體中文回答，除非本輪另有指定。保留程式碼、專有名詞及引用原文。",
+  "id": 55,
+  "model": "Qwen4-35B-A3B",
+  "settings": {
+    "context": 4096,
+    "limit": 512,
+    "temperature": 0.3,
+    "moeMode": "auto",
+    "hybrid": false,
+    "systemPromptHash": "8fffea67322505a1638819687994a932937590f64baaa2f5f1c3f6cfade85de5",
+    "thinking": false
+  },
+  "turns": [
+    {
+      "q": "我們的讀書會叫「晨光」，週六到河濱公園觀察鳥類。請用一句話寫一則邀請。",
+      "answer": "趁晨光正好，來河濱公園和我們一起用眼睛捕捉飛羽的詩。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 22079,
+      "changes": 7,
+      "phases": [
+        "正在準備對話…",
+        "正在驗證並載入模型…",
+        "正在生成回覆…"
+      ],
+      "rate": 39.023,
+      "end": {
+        "vramGiB": 13.24,
+        "ramGiB": 46.78
+      },
+      "peak": {
+        "vramGiB": 13.22,
+        "ramGiB": 46.72
+      },
+      "samples": 65
+    },
+    {
+      "q": "如果當天會下雨，請用一句話提醒大家帶哪兩樣物品。",
+      "answer": "明天記得帶傘和防水外套，才能在雨中安心觀鳥。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 815,
+      "changes": 6,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 41.256,
+      "end": {
+        "vramGiB": 13.26,
+        "ramGiB": 47.49
+      },
+      "peak": {
+        "vramGiB": 13.26,
+        "ramGiB": 47.33
+      },
+      "samples": 2
+    },
+    {
+      "q": "Give us one short sentence about watching birds quietly.",
+      "answer": "Watch quietly, and the morning will whisper its feathered secrets to you.",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 719,
+      "changes": 6,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 41.805,
+      "end": {
+        "vramGiB": 13.25,
+        "ramGiB": 48
+      },
+      "peak": {
+        "vramGiB": 13.26,
+        "ramGiB": 47.95
+      },
+      "samples": 2
+    },
+    {
+      "q": "野鳥を観察するときのマナーを一文で教えてください。",
+      "answer": "野鳥観察の際は、大きな音を立てず、撮影のためだけに餌を撒いたり生息地に立ち入ったりしないよう控えめな姿勢で接しましょう。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1075,
+      "changes": 11,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 46.079,
+      "end": {
+        "vramGiB": 13.26,
+        "ramGiB": 48.45
+      },
+      "peak": {
+        "vramGiB": 13.25,
+        "ramGiB": 48.41
+      },
+      "samples": 3
+    },
+    {
+      "q": "請用英文回答，寫一句鼓勵大家準時集合的話。",
+      "answer": "Every bird arrives at dawn on time—let's follow their example and meet promptly!",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 815,
+      "changes": 8,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 41.065,
+      "end": {
+        "vramGiB": 13.26,
+        "ramGiB": 48.81
+      },
+      "peak": {
+        "vramGiB": 13.26,
+        "ramGiB": 48.76
+      },
+      "samples": 2
+    },
+    {
+      "q": "請用一句話建議記錄鳥類外觀時該寫下哪些細節。",
+      "answer": "記錄鳥類外觀時，請留意羽色、體型大小、喙的形狀與長度、尾羽長短及特殊斑紋，這些細節能幫助日後準確辨識物種。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 1274,
+      "changes": 14,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 46.286,
+      "end": {
+        "vramGiB": 13.26,
+        "ramGiB": 49.35
+      },
+      "peak": {
+        "vramGiB": 13.26,
+        "ramGiB": 49.33
+      },
+      "samples": 4
+    },
+    {
+      "q": "Write one polite sentence asking people to stay on the trail.",
+      "answer": "Please kindly stay on the marked trail to protect the habitat and ensure everyone's safety.",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 759,
+      "changes": 7,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 44.755,
+      "end": {
+        "vramGiB": 13.26,
+        "ramGiB": 49.64
+      },
+      "peak": {
+        "vramGiB": 13.26,
+        "ramGiB": 49.61
+      },
+      "samples": 2
+    },
+    {
+      "q": "公園でごみを減らす方法を一文で教えてください。",
+      "answer": "自分の水筒やマイバッグを持参して使い捨て物を減らせば、公園のごみも自然と少なくなります。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 882,
+      "changes": 10,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 47.414,
+      "end": {
+        "vramGiB": 13.26,
+        "ramGiB": 49.95
+      },
+      "peak": {
+        "vramGiB": 13.26,
+        "ramGiB": 49.95
+      },
+      "samples": 3
+    },
+    {
+      "q": "活動結束了，請用一句話感謝參加的人。",
+      "answer": "謝謝大家今天一同享受晨光中的鳥語，期待下次再聚！",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 632,
+      "changes": 6,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 47.369,
+      "end": {
+        "vramGiB": 13.25,
+        "ramGiB": 50.18
+      },
+      "peak": {
+        "vramGiB": 13.26,
+        "ramGiB": 50.17
+      },
+      "samples": 2
+    },
+    {
+      "q": "我們的讀書會叫什麼名字？原定哪一天去哪裡做什麼？請只寫一句話。",
+      "answer": "我們的讀書會叫「晨光」，原定每週六到河濱公園觀察鳥類。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 818,
+      "changes": 8,
+      "phases": [
+        "正在生成回覆…"
+      ],
+      "rate": 47.161,
+      "end": {
+        "vramGiB": 13.26,
+        "ramGiB": 50.52
+      },
+      "peak": {
+        "vramGiB": 13.26,
+        "ramGiB": 50.47
+      },
+      "samples": 2
+    }
+  ]
+}

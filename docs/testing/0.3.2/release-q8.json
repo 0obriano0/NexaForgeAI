@@ -1,0 +1,173 @@
+{
+  "id": 57,
+  "model": {
+    "name": "Qwen3-8B",
+    "path": "E:\\AI-Models\\llm/Qwen3-8B/Qwen3-8B-Q4_K_M.gguf",
+    "sizeBytes": 5027783488,
+    "layers": 36,
+    "thinking": true,
+    "moe": false,
+    "estimatedGib": 6.884861502051353,
+    "parts": [
+      {
+        "path": "E:\\AI-Models\\llm/Qwen3-8B/Qwen3-8B-Q4_K_M.gguf",
+        "sizeBytes": 5027783488,
+        "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+      }
+    ],
+    "lazyBytes": 0,
+    "expertBytes": 0
+  },
+  "settings": {
+    "context": 4096,
+    "limit": 512,
+    "temperature": 0.3,
+    "moeMode": "auto",
+    "hybrid": false,
+    "systemPromptHash": "8fffea67322505a1638819687994a932937590f64baaa2f5f1c3f6cfade85de5",
+    "thinking": false
+  },
+  "switchPresent": true,
+  "before": {
+    "vramGiB": 6.28,
+    "ramGiB": 31.36
+  },
+  "turns": [
+    {
+      "q": "我們的讀書會叫「晨光」，週六到河濱公園觀察鳥類。請用一句話寫一則邀請。",
+      "answer": "歡迎加入「晨光」讀書會，週六到河濱公園一起觀察鳥類，共度美好時光！",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 385,
+      "changes": 3,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 121.473,
+      "end": {
+        "vramGiB": 11.46,
+        "ramGiB": 36.27
+      },
+      "peak": {
+        "vramGiB": 11.45,
+        "ramGiB": 36.27
+      },
+      "samples": 1
+    },
+    {
+      "q": "如果當天會下雨，請用一句話提醒大家帶哪兩樣物品。",
+      "answer": "若當天下雨，請記得帶雨衣和防水背包，確保觀察活動順利進行。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 264,
+      "changes": 2,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 130.158,
+      "end": {
+        "vramGiB": 11.46,
+        "ramGiB": 36.27
+      },
+      "peak": {
+        "vramGiB": 11.46,
+        "ramGiB": 36.28
+      },
+      "samples": 1
+    },
+    {
+      "q": "Give us one short sentence about watching birds quietly.",
+      "answer": "觀察鳥類時，請保持安靜，以免驚擾它們。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 259,
+      "changes": 2,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 128.571,
+      "end": {
+        "vramGiB": 11.45,
+        "ramGiB": 36.28
+      },
+      "peak": {
+        "vramGiB": 11.46,
+        "ramGiB": 36.27
+      },
+      "samples": 1
+    },
+    {
+      "q": "野鳥を観察するときのマナーを一文で教えてください。",
+      "answer": "野鳥を観察するときは、静かにすることを忘れないでください。",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 267,
+      "changes": 2,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 126.242,
+      "end": {
+        "vramGiB": 11.46,
+        "ramGiB": 36.3
+      },
+      "peak": {
+        "vramGiB": 11.45,
+        "ramGiB": 36.27
+      },
+      "samples": 1
+    },
+    {
+      "q": "請用英文回答，寫一句鼓勵大家準時集合的話。",
+      "answer": "Please arrive on time so we can start our bird-watching adventure together!",
+      "finish": "stop",
+      "reasoningChars": 0,
+      "elapsedMs": 259,
+      "changes": 2,
+      "phases": [
+        "正在準備對話…",
+        "正在生成回覆…"
+      ],
+      "rate": 121.86,
+      "end": {
+        "vramGiB": 11.46,
+        "ramGiB": 36.28
+      },
+      "peak": {
+        "vramGiB": 11.46,
+        "ramGiB": 36.3
+      },
+      "samples": 1
+    }
+  ],
+  "available": {
+    "ramGiB": 32.160308837890625,
+    "vramGiB": 9.618339538574219
+  },
+  "loadMs": 5020,
+  "loaded": {
+    "vramGiB": 11.57,
+    "ramGiB": 36.24
+  },
+  "engine": {
+    "gpu": "CUDA0",
+    "cpuMoe": null,
+    "context": 4096
+  },
+  "logs": [
+    "[1798111782] 0.00.271.378 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5080) (0000:02:00.0) - 14985 MiB free",
+    "[1798111783] 0.00.678.885 I load_tensors: offloaded 37/37 layers to GPU",
+    "[1798111783] 0.00.678.888 I load_tensors:   CPU_Mapped model buffer size =   333.84 MiB",
+    "[1798111783] 0.00.678.889 I load_tensors:        CUDA0 model buffer size =  4455.34 MiB",
+    "[1798111785] 健康檢查通過，已確認 CUDA0 模型緩衝區與 37 層卸載。"
+  ],
+  "historyHash": "1e4bb0d273a3bfd229c0e7e7685e98c042a5a5563170df6a8319b9eb3fb8d36b",
+  "stopped": {
+    "vramGiB": 6.18,
+    "ramGiB": 31.4
+  }
+}
