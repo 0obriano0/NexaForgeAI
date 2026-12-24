@@ -39,3 +39,8 @@
 - `qwen4-35b-a3b-q4_k_m` · [ggml-org Qwen4 35B A3B Q4_K_M](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/3491e7cd686ae33d406931faf76db98fc6cb9c06) · [三片](docs/testing/0.3.2/q4.json)
 
 本專案自製 N 圖標，製作腳本見 [make-icon.ps1](scripts/make-icon.ps1)。目前 lucide-vue-next 0.577.0 的 npm 安裝訊息已標示棄用，後續維護時應驗證同專案的 @lucide/vue。此版尚未進行正式對外發布的完整授權稽核。
+
+## 0.4.0 商店
+
+- Windows HTTPS 使用 [native-tls](https://crates.io/crates/native-tls) 和 [hyper-tls](https://crates.io/crates/hyper-tls)（MIT 或 Apache-2.0）、[tokio-native-tls](https://crates.io/crates/tokio-native-tls) 和 [schannel](https://crates.io/crates/schannel)（MIT）。模型資料來自 [Hugging Face Hub](https://huggingface.co/docs/hub/en/api)。[內建快照](src-tauri/src/store/recommended.json)保留來源、版本及檔案指紋，介紹由專案撰寫。
+- [Qwen 官方 Qwen3 0.6B Q8_0](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf) 採 [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)。實測模型留在共用庫，不隨應用程式散布。

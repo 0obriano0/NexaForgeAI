@@ -1,0 +1,9 @@
+{
+  "release": "0.4.0",
+  "models": 6,
+  "installedRecommendations": 4,
+  "previousChatIntact": true,
+  "defaultUnchanged": true,
+  "reply": "清晨的天空如夢似幻，湛藍如洗，雲朵綿綿升起，為天際染上一層柔和的淡黃。",
+  "finish": "stop"
+}

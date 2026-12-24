@@ -1,3 +1,4 @@
+mod store;
 mod chat;
 mod backup;
 mod library_tools;
@@ -161,6 +162,7 @@ pub fn run() {
                 manager.runtime.record(&e);
                 *manager.backup_error.lock().unwrap()=Some(e);
             }
+            app.manage(store::Store::new(&folder, manager.clone()));
             app.manage(manager);
             if !testing {
                 app.get_webview_window("main").ok_or("main window missing")?.show()?;
@@ -168,6 +170,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            store::store_home,store::store_online,store::store_search,
+            store::store_download,store::store_status,store::store_action,
             hardware_snapshot, load_settings, save_settings, default_model_dir, choose_folder,
             library_tools::chat_export,library_tools::backup_list,library_tools::backup_restore,
             conversations::chat_nodes,conversations::chat_preferences,conversations::chat_put,

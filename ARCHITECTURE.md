@@ -59,3 +59,9 @@ src-tauri/src/hardware.rs 用 Windows GetSystemTimes 的取樣差計算忙碌比
 ## 後續邊界
 
 Python FastAPI 僅供需要它的擴充服務，版本待相容性驗證。後續模型、任務沿用 SQLite 遷移管理。
+
+## 0.4.0 模型商店
+
+[商店頁](src/pages/StorePage.vue)透過 [Pinia](src/stores/store.ts) 維護下載狀態，並以[本機估算](src/storeFit.ts)排列同一模型的壓縮版本。搜尋、確認與下載共用[資料合約](src/api/store.ts)。可用記憶體會隨負載變化，估算不取代推理引擎啟動檢查。
+
+[Rust 商店](src-tauri/src/store.rs)將[內建快照](src-tauri/src/store/recommended.json)及公開搜尋資料與本機清單依分片大小和 SHA-256 比對。[佇列](src-tauri/src/store/queue.rs)以單一工作執行緒依序處理，將確認的版本與任務保存在應用程式資料目錄的 `store.sqlite3`。重開從實際檔案長度復原，等使用者續傳。[檔案層](src-tauri/src/store/disk.rs)先驗證暫存檔，整組改名後再鎖檔核對，最後以原子替換更新清單。若清單尚未寫入就意外關閉，依目錄識別資料復原。連線與本機權限見[安全說明](SECURITY.md#模型商店)。

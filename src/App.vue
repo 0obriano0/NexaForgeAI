@@ -7,6 +7,7 @@ import ChatDialogs from './components/ChatDialogs.vue'
 import { useChats } from './stores/chats'
 import './tree.css'
 import { useInference } from './stores/inference'
+import { useModelStore } from './stores/store'
 import { useStudioStore } from './stores/studio'
 import { primary, groups, management, modes, creative } from './navigation'
 import { pct, gb, used } from './metrics'
@@ -14,6 +15,7 @@ import { version } from '../package.json'
 
 const store = useStudioStore()
 const ai = useInference()
+const modelStore = useModelStore()
 const chats=useChats()
 const route = useRoute()
 const main = ref<HTMLElement>()
@@ -32,8 +34,8 @@ watch(() => route.path, (path, old) => {
   if (isSettings(path) && !isSettings(old)) previous.value = old
   main.value?.scrollTo(0,0)
 })
-onMounted(()=>{store.start();ai.monitor();void chats.init()})
-onBeforeUnmount(()=>{store.stop();ai.dispose()})
+onMounted(()=>{store.start();ai.monitor();modelStore.monitor();void chats.init()})
+onBeforeUnmount(()=>{store.stop();ai.dispose();modelStore.dispose()})
 </script>
 
 <template>
@@ -83,7 +85,9 @@ onBeforeUnmount(()=>{store.stop();ai.dispose()})
         <span>VRAM <b>{{ gb(used(s?.vramTotal,s?.vramFree)) }}</b></span>
         <span>RAM <b>{{ gb(used(s?.ramTotal,s?.ramFree)) }}</b></span>
       </div>
-      <div class="downloads" title="背景下載"><Download/>無下載</div>
+      <RouterLink class="downloads store-download-status" to="/store" :title="modelStore.downloadLabel">
+        <Download aria-hidden="true"/><span>{{ modelStore.downloadLabel }}</span>
+      </RouterLink>
     </header>
     <main ref="main">
       <div class="content" :class="{'conversation-content':route.path==='/chat'}">

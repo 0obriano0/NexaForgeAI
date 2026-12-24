@@ -107,6 +107,17 @@ export const useChats=defineStore('chats',()=>{
     modal.value='node'
   }
   const newChat=(parent:number|null)=>create('chat',parent)
+  async function chatWithModel(path:string){
+    if(busy.value||editing.value||loading.value||restoring.value)throw Error('請先等目前的對話工作完成。')
+    await ai.scan()
+    const pathKey=(value:string)=>value.replaceAll('/','\\').toLowerCase()
+    const target=pathKey(path)
+    const found=models.value.find(m=>pathKey(m.path)===target)
+    if(!found)throw Error('重新掃描後找不到此模型，請確認模型檔案仍可存取。')
+    if(busy.value||editing.value||loading.value||restoring.value)throw Error('請先等目前的對話工作完成。')
+    await persist({id:0,kind:'chat',parent:null,title:found.name||'新對話',model:found.path,prompt:null,thinking:false})
+    if(error.value)throw Error(error.value)
+  }
   function preferences(){if(!busy.value){error.value='';modal.value='prefs'}}
   async function persist(node:TreeNode,show=true){
     if(busy.value||editing.value||restoring.value)return
@@ -179,5 +190,5 @@ export const useChats=defineStore('chats',()=>{
   }
   return {backups,backupWarning,restoring,restore,listBackups,nodes,messages,prefs,currentId,current,busy,loading,phase,error,draft,modal,form,editing,models,context,limit,
     modelFor,modelName,effectiveModel,inheritedModel,effectivePrompt,promptSource,supportsThinking,estimate,blocked,folded,
-    init,reload,open,edit,create,newChat,preferences,persist,remove,savePrefs,setModel,setThinking,cancel,send}
+    init,reload,open,edit,create,newChat,chatWithModel,preferences,persist,remove,savePrefs,setModel,setThinking,cancel,send}
 })

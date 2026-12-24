@@ -8,6 +8,7 @@ import InferencePage from './pages/InferencePage.vue'
 import Launchpad from './pages/Launchpad.vue'
 import Dashboard from './pages/Dashboard.vue'
 import SettingsPage from './pages/SettingsPage.vue'
+import StorePage from './pages/StorePage.vue'
 import ComingSoon from './pages/ComingSoon.vue'
 import { navigation } from './navigation'
 import './style.css'
@@ -17,6 +18,7 @@ const routes = navigation.map(({ path, title }) => ({
   path, name: title,
   component: path === '/chat' ? ChatPage : path === '/search' ? SearchPage : path === '/' || path === '/create' ? Launchpad :
     path === '/models' || path === '/engines' ? InferencePage :
+    path === '/store' ? StorePage :
     path === '/hardware' ? Dashboard :
     path === '/settings' || path === '/storage' ? SettingsPage : ComingSoon,
 }))

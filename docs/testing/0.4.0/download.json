@@ -1,0 +1,99 @@
+[
+  {
+    "at": "2026-12-24T13:11:06.338Z",
+    "state": "downloading",
+    "received": 3019016,
+    "speed": 1881500,
+    "error": null
+  },
+  {
+    "at": "2026-12-24T13:11:06.380Z",
+    "state": "paused",
+    "received": 3952904,
+    "speed": 0,
+    "error": null
+  },
+  {
+    "at": "2026-12-24T13:11:08.728Z",
+    "state": "downloading",
+    "received": 8470867,
+    "speed": 9355405,
+    "error": null
+  },
+  {
+    "at": "2026-12-24T13:11:08.758Z",
+    "state": "canceled",
+    "received": 9191763,
+    "speed": 0,
+    "error": null
+  },
+  {
+    "at": "2026-12-24T13:11:11.974Z",
+    "state": "downloading",
+    "received": 10308114,
+    "speed": 1671032,
+    "error": null
+  },
+  {
+    "at": "2026-12-24T13:11:12.236Z",
+    "event": "before-close",
+    "received": 10897938
+  },
+  {
+    "at": "2026-12-24T13:12:02.543Z",
+    "state": "paused",
+    "received": 11192850,
+    "speed": 0,
+    "error": null
+  },
+  {
+    "at": "2026-12-24T13:12:03.558Z",
+    "state": "downloading",
+    "received": 12688090,
+    "speed": 0,
+    "error": null
+  },
+  {
+    "at": "2026-12-24T13:12:03.647Z",
+    "state": "error",
+    "received": 14015194,
+    "speed": 0,
+    "error": "下載中斷，請確認網路後按「續傳」。"
+  },
+  {
+    "at": "2026-12-24T13:12:08.593Z",
+    "state": "downloading",
+    "received": 14031578,
+    "speed": 0,
+    "error": null
+  },
+  {
+    "at": "2026-12-24T13:12:20.100Z",
+    "state": "completed",
+    "received": 639446688,
+    "speed": 0,
+    "error": null
+  },
+  {
+    "at": "2026-12-24T13:12:28.919Z",
+    "state": "completed",
+    "received": 639446688,
+    "speed": 0,
+    "error": null
+  },
+  {
+    "at": "2026-12-24T13:12:42.603Z",
+    "state": "completed",
+    "received": 639446688,
+    "speed": 0,
+    "error": null
+  },
+  {
+    "at": "2026-12-24T13:12:45.744Z",
+    "event": "chat",
+    "defaultUnchanged": true,
+    "finish": "stop",
+    "reply": "台北是一座國際都市，以商業與文化聞名。",
+    "rate": 355.103
+  }
+]

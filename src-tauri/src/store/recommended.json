@@ -1,0 +1,112 @@
+[
+  {
+    "repo": "google/gemma-4-12B-it-qat-q4_0-gguf",
+    "revision": "29d097773436b69ff9feafd636ab4cf873786537",
+    "title": "Gemma 4 12B",
+    "quant": "Q4_0",
+    "parts": [
+      {
+        "name": "gemma-4-12b-it-qat-q4_0.gguf",
+        "bytes": 6975879296,
+        "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+      }
+    ],
+    "license": "apache-2.0",
+    "commercial": "yes",
+    "publisherKind": "official",
+    "updated": "2026-07-17T21:24:41Z",
+    "downloads": 1291779,
+    "architecture": "gemma4",
+    "support": "supported",
+    "blocked": null,
+    "description": "日常對話、潤稿與摘要。適合每天使用，兼顧閱讀能力與記憶體用量。",
+    "layers": 48,
+    "moe": false,
+    "lazyBytes": 0
+  },
+  {
+    "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+    "revision": "3491e7cd686ae33d406931faf76db98fc6cb9c06",
+    "title": "Qwen4 35B A3B",
+    "quant": "Q4_K_M",
+    "parts": [
+      {
+        "name": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "bytes": 10948032,
+        "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+        "bytes": 27989660224,
+        "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+        "bytes": 4897230240,
+        "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+      }
+    ],
+    "license": "apache-2.0",
+    "commercial": "yes",
+    "publisherKind": "conversion",
+    "updated": "2026-12-13T11:34:12Z",
+    "downloads": 2231808,
+    "architecture": "qwen4exp",
+    "support": "supported",
+    "blocked": null,
+    "description": "適合仔細核對長文件、比較多段資料。檔案較大，建議保留足夠的系統記憶體。",
+    "layers": 40,
+    "moe": true,
+    "lazyBytes": 11520258048
+  },
+  {
+    "repo": "Qwen/Qwen3-8B-GGUF",
+    "revision": "7c41481f57cb95916b40956ab2f0b139b296d974",
+    "title": "Qwen3 8B",
+    "quant": "Q4_K_M",
+    "parts": [
+      {
+        "name": "Qwen3-8B-Q4_K_M.gguf",
+        "bytes": 5027783488,
+        "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+      }
+    ],
+    "license": "apache-2.0",
+    "commercial": "yes",
+    "publisherKind": "official",
+    "updated": "2025-05-21T06:31:50Z",
+    "downloads": 1228420,
+    "architecture": "qwen3",
+    "support": "supported",
+    "blocked": null,
+    "description": "適合短篇問答、翻譯與腦力激盪。比大型模型省空間，回覆也較快。",
+    "layers": 36,
+    "moe": false,
+    "lazyBytes": 0
+  },
+  {
+    "repo": "Qwen/Qwen3-0.6B-GGUF",
+    "revision": "23749fefcc72300e3a2ad315e1317431b06b590a",
+    "title": "Qwen3 0.6B",
+    "quant": "Q8_0",
+    "parts": [
+      {
+        "name": "Qwen3-0.6B-Q8_0.gguf",
+        "bytes": 639446688,
+        "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
+      }
+    ],
+    "license": "apache-2.0",
+    "commercial": "yes",
+    "publisherKind": "official",
+    "updated": "2025-05-09T07:15:43Z",
+    "downloads": 347347,
+    "architecture": "qwen3",
+    "support": "supported",
+    "blocked": null,
+    "description": "第一次試用可從這款開始。適合簡短問答與測試流程，複雜問題請再查證。",
+    "layers": 28,
+    "moe": false,
+    "lazyBytes": 0
+  }
+]

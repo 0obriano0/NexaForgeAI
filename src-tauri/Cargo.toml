@@ -1,6 +1,6 @@
 [package]
 name = "nexaforge-ai"
-version = "0.3.2"
+version = "0.4.0"
 edition = "2021"
 
 [lib]
@@ -22,7 +22,7 @@ libloading = "0.8"
 sha2 = "0.11"
 regex = "1"
 windows-sys = { version = "0.61", features = ["Win32_System_JobObjects", "Win32_System_Threading", "Win32_Foundation", "Win32_Security", "Win32_System_IO"] }
-reqwest = { version = "0.13", default-features = false, features = ["blocking", "json"] }
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "json", "native-tls-no-alpn"] }
 
 [profile.dev]
 debug = 0

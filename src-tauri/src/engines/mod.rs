@@ -19,7 +19,7 @@ pub struct EngineInfo {
 
 #[derive(Serialize)]
 pub struct Library {
-    models: Vec<Model>,
+    pub(crate) models: Vec<Model>,
     warnings: Vec<String>,
     #[serde(skip)]
     invalid: Vec<PathBuf>,

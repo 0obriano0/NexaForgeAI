@@ -79,7 +79,7 @@ try {
   await page.locator('[role=alert]').waitFor()
   await button('還原變更').click()
   assert.deepEqual(await invoke('load_settings'),before)
-  for (const name of ['已安裝模型','模型商店','推理引擎','外掛中心']) await visit(name,name,['模型商店','外掛中心'].includes(name))
+  for (const name of ['已安裝模型','模型商店','推理引擎','外掛中心']) await visit(name,name,name==='外掛中心')
   await visit('硬體監控')
   assert.equal(await page.locator('.metric strong:not(.missing)').count(),4)
   const samples = []
