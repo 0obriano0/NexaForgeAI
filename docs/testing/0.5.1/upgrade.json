@@ -1,0 +1,21 @@
+{
+  "previous": "0.4.2",
+  "version": "0.5.1",
+  "schema": [
+    2,
+    3
+  ],
+  "legacyRowCounts": {
+    "nodes": 0,
+    "messages": 0,
+    "preferences": 0
+  },
+  "settingsMatch": true,
+  "previousChatRowsMatch": true,
+  "integrity": "ok",
+  "oldBackupCount": 2,
+  "totalBackupCount": 3,
+  "previousBackupHashesMatch": true,
+  "preMigrationBackupVerified": true,
+  "catalogMatches": true
+}

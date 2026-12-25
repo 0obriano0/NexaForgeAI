@@ -1,0 +1,20 @@
+{
+  "version": "0.5.1",
+  "pages": [
+    "AI Agent",
+    "私人知識庫",
+    "模型商店"
+  ],
+  "models": [
+    "Qwen2.5-0.5B-Instruct",
+    "Qwen3-8B",
+    "Qwen3-30B-A3B-Instruct-2507",
+    "Gemma-4-12B-it-qat",
+    "Qwen4-35B-A3B",
+    "Qwen3-0.6B-GGUF",
+    "Qwen3.5-9B-GGUF"
+  ],
+  "warnings": 0,
+  "recommendations": 4,
+  "uncaughtErrors": 0
+}
