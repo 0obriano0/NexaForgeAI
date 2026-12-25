@@ -9,16 +9,22 @@ use std::{
 };
 
 #[derive(Clone,Serialize,Deserialize)]
+#[serde(rename_all="camelCase")]
 pub struct Task {
     key:String,title:String,quant:String,state:String,
     received:u64,total:u64,speed:u64,error:Option<String>,installed:Option<PathBuf>,
+    #[serde(default)] retained_bytes:u64,
+    #[serde(default)] cleanup_error:Option<String>,
+    #[serde(default)] cleaning:bool,
+    // A delete confirmation applies only to this process, never replay it at startup.
+    #[serde(skip)] discard:bool,
 }
 
 #[derive(Clone,Serialize,Deserialize)]
 struct Job {offer:Offer,task:Task,#[serde(default)] root:PathBuf}
 
 #[derive(Default)]
-struct Data {jobs:Vec<Job>,busy:bool,failure:Option<String>}
+struct Data {active:Option<String>,jobs:Vec<Job>,busy:bool,failure:Option<String>}
 
 pub struct Queue {root:PathBuf,db:PathBuf,data:Mutex<Data>}
 
@@ -64,6 +70,24 @@ fn lengths(paths:&[PathBuf],o:&Offer)->Result<Vec<u64>,String>{
     }).collect()
 }
 
+fn settle_cancellation(root:&Path,j:&mut Job){
+    let t=&mut j.task;
+    let remove=std::mem::take(&mut t.discard);
+    t.cleaning=false;
+    t.cleanup_error=None;
+    if j.root!=root {
+        t.cleanup_error=Some("請切回原來的模型資料夾並重開程式，才能確認片段。".into());
+        return
+    }
+    if remove {
+        if let Err(e)=disk::cleanup(root,&j.offer){t.cleanup_error=Some(e);}
+    }
+    match disk::retained(root,&j.offer){
+        Ok(n)=>{t.retained_bytes=n;t.received=n.min(t.total);}
+        Err(e)=>{t.retained_bytes=0;t.cleanup_error.get_or_insert(e);}
+    }
+}
+
 impl Queue {
     pub fn open(folder:&Path,root:PathBuf)->Arc<Self>{
         let db=folder.join("store.sqlite3");
@@ -74,6 +98,10 @@ impl Queue {
         }
         for j in &mut d.jobs {
             if j.root.as_os_str().is_empty(){j.root=root.clone()}
+            if j.task.state=="canceled"{
+                settle_cancellation(&root,j);
+                continue;
+            }
             if j.root!=root {
                 if j.task.state=="completed"{j.task.installed=None;}
                 continue;
@@ -122,12 +150,12 @@ impl Queue {
         let mut d=self.data.lock().unwrap();
         if let Some(e)=&d.failure{return Err(e.clone())}
         let key=offer.key();
-        if d.jobs.iter().any(|j|j.task.key==key && !matches!(j.task.state.as_str(),"completed"|"canceled")){
+        if d.jobs.iter().any(|j|j.task.key==key && (j.task.cleaning || !matches!(j.task.state.as_str(),"completed"|"canceled"))){
             return Err("已在佇列，請從下載清單繼續。".into())
         }
         let received=self.admit(&d.jobs,&offer)?;
         let task=Task{key:key.clone(),title:offer.title.clone(),quant:offer.quant.clone(),state:"queued".into(),
-            received,total:offer.size(),speed:0,error:None,installed:None};
+            received,total:offer.size(),speed:0,error:None,installed:None,retained_bytes:0,cleanup_error:None,cleaning:false,discard:false};
         let mut jobs=d.jobs.clone();
         jobs.retain(|j|j.task.key!=key);
         jobs.push(Job{offer,task,root:self.root.clone()});
@@ -143,8 +171,10 @@ impl Queue {
         let mut jobs=d.jobs.clone();
         let j=jobs.iter_mut().find(|j|j.task.key==key).ok_or("找不到下載工作。")?;
         let t=&mut j.task;
+        if t.cleaning {return Err("正在關閉下載檔案，請稍候。".into())}
         let state=match (action,t.state.as_str()) {
-            ("cancel","queued"|"paused"|"downloading"|"error")=>"canceled",
+            ("cancel"|"discard","queued"|"paused"|"downloading"|"error")=>"canceled",
+            ("clear","canceled")=>"canceled",
             ("pause","queued"|"downloading")=>"paused",
             ("resume","paused"|"error")=>{
                 if j.root!=self.root{return Err("模型庫已變更，請切回原來的位置並重開程式，或取消後重新下載。".into())}
@@ -156,8 +186,19 @@ impl Queue {
         t.state=state.into();
         t.error=None;
         t.speed=0;
+        if state=="canceled"{
+            t.cleaning=true;
+            t.discard=action!="cancel";
+        }
+        // Commit cancellation before touching any file. A transfer holds a
+        // handle until it observes the state and exits, including on timeout.
         self.save(&jobs)?;
         d.jobs=jobs;
+        if state=="canceled" && d.active.as_deref()!=Some(key){
+            let j=d.jobs.iter_mut().find(|j|j.task.key==key).unwrap();
+            settle_cancellation(&self.root,j);
+            self.save(&d.jobs)?;
+        }
         self.wake(&mut d);
         Ok(())
     }
@@ -175,12 +216,20 @@ impl Queue {
                 let mut d=self.data.lock().unwrap();
                 let Some(j)=d.jobs.iter_mut().find(|j|j.task.state=="queued") else{d.busy=false;return};
                 j.task.state="downloading".into();
-                j.offer.clone()
+                let offer=j.offer.clone();
+                d.active=Some(offer.key());
+                offer
             };
             let key=offer.key();
             let result=self.transfer(&offer);
             let mut d=self.data.lock().unwrap();
+            d.active=None;
             if let Some(j)=d.jobs.iter_mut().find(|j|j.task.key==key){
+                if j.task.state=="canceled"{
+                    settle_cancellation(&self.root,j);
+                    if let Err(e)=self.save(&d.jobs){d.failure=Some(e);d.busy=false;return}
+                    continue
+                }
                 let t=&mut j.task;
                 // A pause, cancellation or immediate resume can race a blocked read.
                 if matches!(t.state.as_str(),"downloading"|"verifying"){
@@ -224,6 +273,11 @@ impl Queue {
             if f.seek(SeekFrom::End(0)).map_err(io)?!=lens[i]{return Err("暫存檔大小已變更。".into())}
             let mut response=hub::stream(o,p,lens[i])?;
             let mut left=p.bytes-lens[i];
+            // The local QA run deliberately lasts longer than a minute even on
+            // a fast link. The release binary has no rate limiter.
+            #[cfg(debug_assertions)]
+            let paced=(std::env::var("NEXA_AUTOMATION").as_deref()==Ok("1") &&
+                std::env::var("NEXA_STORE_DURATION_TEST").as_deref()==Ok("1")).then(Instant::now);
             while left>0 {
                 let n=response.read(&mut buf).map_err(|_|"下載中斷，請確認網路後按「續傳」。")?;
                 if n==0{return Err("下載中斷，已保留進度。請確認網路後按「續傳」。".into())}
@@ -237,6 +291,13 @@ impl Queue {
                 f.write_all(&buf[..n]).map_err(io)?;
                 done+=n as u64;
                 left-=n as u64;
+                #[cfg(debug_assertions)]
+                if let Some(epoch)=paced {
+                    let elapsed=Duration::from_secs_f64((p.bytes-lens[i]-left) as f64/(56.*1024.*1024.));
+                    if let Some(delay)=elapsed.checked_sub(epoch.elapsed()){
+                        if delay>=Duration::from_millis(10){std::thread::sleep(delay)}
+                    }
+                }
             }
             f.sync_all().map_err(io)?;
         }
@@ -295,6 +356,41 @@ mod tests {
             std::thread::sleep(Duration::from_millis(10));
         }
         q.status().unwrap()
+    }
+
+    #[test]
+    fn cleanup_requires_cancel_and_separate_intent(){
+        use super::super::disk::tests::{root,stage,offer};
+        let dir=root();
+        let o=offer();
+        let key=o.key();
+        stage(&dir,&o);
+        let q=Queue::open(&dir,dir.clone());
+        q.data.lock().unwrap().busy=true;
+        q.add(o.clone()).unwrap();
+        assert!(q.action(&key,"clear").is_err());
+        q.action(&key,"cancel").unwrap();
+        assert_eq!(q.status().unwrap()[0].retained_bytes,o.size());
+        let q=Queue::open(&dir,dir.clone());
+        q.data.lock().unwrap().busy=true;
+        assert_eq!(q.status().unwrap()[0].retained_bytes,o.size());
+        q.action(&key,"clear").unwrap();
+        let task=q.status().unwrap().remove(0);
+        assert_eq!(task.retained_bytes,0);
+        assert_eq!(task.cleanup_error,None);
+        stage(&dir,&o);
+        q.add(o.clone()).unwrap();
+        q.action(&key,"discard").unwrap();
+        let t=q.status().unwrap().remove(0);
+        assert_eq!(t.cleanup_error,None);
+        assert_eq!(t.retained_bytes,0);
+        stage(&dir,&o);
+        q.add(o.clone()).unwrap();
+        q.work();
+        assert_eq!(q.status().unwrap()[0].state,"completed");
+        assert!(q.action(&key,"clear").is_err());
+        assert!(q.action(&key,"discard").is_err());
+        assert!(disk::published(&dir,&o).unwrap().is_some());
     }
 
     #[test]

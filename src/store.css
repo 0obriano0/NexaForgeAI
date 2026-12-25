@@ -125,6 +125,8 @@
 .store-task progress::-webkit-progress-bar { background: #343448; }
 .store-task progress::-webkit-progress-value { background: #a78aea; }
 .store-task-actions:empty { display: none; }
+.store-task-cleanup { display: grid; gap: 3px; }
+.store-task-cleanup p { font-size: 12px; }
 .store-queue-note { font-size: 12px; }
 
 .store-results { margin-top: 19px; }
@@ -195,13 +197,16 @@
   overflow-wrap: anywhere;
 }
 .store-confirm::backdrop { background: #0a0911c0; }
-.store-confirm form { display: grid; gap: 12px; padding: 17px; }
+.store-confirm form, .store-cleanup-body { display: grid; gap: 12px; padding: 17px; }
 .store-confirm h2 { font-size: 19px; }
+.store-cleanup-model { color: #e2daef; font-weight: 600; }
 .store-confirm dl { display: grid; gap: 7px; font-size: 13px; }
 .store-confirm dl > div { display: grid; grid-template-columns: 55px minmax(0, 1fr); gap: 6px; }
 .store-confirm dt { color: #b0a8c2; }
 .store-confirm dd { min-width: 0; }
 .store-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.store-page .store-destructive { border-color: #a05862; background: #6a3442; color: #fff1f1; }
+.store-page .store-destructive:hover:not(:disabled) { border-color: #ba717d; background: #834552; }
 
 header .store-download-status { display: inline-flex; align-items: center; min-width: 0; gap: 5px; }
 header .store-download-status span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: clamp(95px, 24vw, 270px); }

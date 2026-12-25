@@ -1,4 +1,5 @@
 use super::{Offer,Part};
+mod ownership;
 use serde_json::{json,Value};
 use sha2::{Digest,Sha256};
 use std::{collections::HashSet,fs::{self,File,OpenOptions},io::{self,Read,Write},
@@ -143,32 +144,36 @@ fn lock_store(p:&Plan)->Result<(Dirs,File)> {
     inspect_handle(&lock,false)?;
     Ok((dirs,lock))
 }
-pub struct StageFile {file:File,_dirs:Dirs}
+pub struct StageFile {file:File,_dirs:Dirs,_manifest:Option<File>}
 impl std::ops::Deref for StageFile {type Target=File;fn deref(&self)->&File{&self.file}}
 impl std::ops::DerefMut for StageFile {fn deref_mut(&mut self)->&mut File{&mut self.file}}
 pub fn open_stage(root:&Path,o:&Offer,index:usize)->Result<StageFile> {
     let p=Plan::new(root,o)?;
-    let name=p.names.get(index).ok_or("分片序號超出範圍。")?;
-    let mut dirs=Dirs::new();
-    if dirs.walk(&p.stage,false)?!=p.stage {return Err("暫存資料夾不存在。".into());}
-    let file=OpenOptions::new().read(true).write(true).create(true).truncate(false)
-        .share_mode(READ).custom_flags(NO_FOLLOW).open(p.stage.join(name)).map_err(ioerr)?;
-    inspect_handle(&file,false)?;
-    Ok(StageFile{file,_dirs:dirs})
+    ownership::open(root,&p,index)
+}
+pub fn retained(root:&Path,o:&Offer)->Result<u64> {
+    ownership::fragments(root,o,false)
+}
+pub fn cleanup(root:&Path,o:&Offer)->Result<u64> {
+    ownership::fragments(root,o,true)
 }
 pub fn quarantine(root:&Path,o:&Offer,index:usize)->Result<()> {
     let p=Plan::new(root,o)?;
     let name=p.names.get(index).ok_or("分片序號超出範圍。")?;
     let (mut dirs,_lock)=lock_store(&p)?;
     if dirs.walk(&p.stage,false)?!=p.stage {return Err("暫存資料夾不存在。".into());}
+    let mut checked=ownership::Checked::new(root,&p)?;
     let file=File::options().access_mode(0x80|0x10000).share_mode(READ)
         .custom_flags(NO_FOLLOW).open(p.stage.join(name)).map_err(ioerr)?;
-    inspect_handle(&file,false)?;
+    checked.check(&p,&p.stage.join(name),&file)?;
     let task=p.stage.parent().ok_or("暫存路徑無效。")?;
     let stamp=SystemTime::now().duration_since(UNIX_EPOCH).map_err(|_|"系統時間無效。")?.as_nanos();
     for sequence in 0..1024 {
         let target=task.join(format!("part-{index}-{stamp}-{sequence}.bad"));
-        if !exists(&target)? {return rename_handle(&file,&target);}
+        if !exists(&target)? {
+            checked.plan_bad(&p,&target,&file)?;
+            return rename_handle(&file,&target);
+        }
     }
     Err("無法配置新的隔離檔名。".into())
 }
@@ -312,10 +317,13 @@ pub fn prepare(root:&Path,o:&Offer)->Result<Vec<PathBuf>> {
         check_receipt(&p,&dir,false)?;
         members(&p,&p.final_dir,true)?;
         dirs.walk(p.stage.parent().ok_or("暫存路徑無效。")?,true)?;
+        let checked=ownership::Checked::new(root,&p)?;
+        checked.group(&p,&p.final_dir)?;
         rename_handle(&dir,&p.stage)?;
     }
     dirs.walk(&p.stage,true)?;
     members(&p,&p.stage,false)?;
+    ownership::Checked::new(root,&p)?.group(&p,&p.stage)?;
     Ok(p.paths(&p.stage))
 }
 
@@ -358,6 +366,11 @@ pub fn publish(root:&Path,o:&Offer)->Result<PathBuf> {
     }
     if installed && !published {return Err("模型已登記但實體目錄遺失。".into());}
     let dir=directory_handle(if published {&p.final_dir} else {&p.stage})?;
+    let ownership=if !installed {
+        let checked=ownership::Checked::new(root,&p)?;
+        checked.group(&p,if published {&p.final_dir} else {&p.stage})?;
+        Some(checked)
+    } else {None};
     check_receipt(&p,&dir,!published)?;
     if !published {
         // Reject invalid bytes before they can enter llm/. Windows directory
@@ -370,10 +383,15 @@ pub fn publish(root:&Path,o:&Offer)->Result<PathBuf> {
     let _pins=match check_group(&p,o,&p.final_dir) {
         Ok(pins)=>pins,
         Err(e)=>{
-            if !installed {rename_handle(&dir,&p.stage)?;}
+            if let Some(checked)=&ownership {
+                checked.group(&p,&p.final_dir)?;
+                rename_handle(&dir,&p.stage)?;
+            }
             return Err(e);
         }
     };
+    if let Some(checked)=&ownership {checked.group(&p,&p.final_dir)?;}
+    drop(ownership);
     if !installed {
         data["models"].as_array_mut().ok_or("模型清單無效。")?.push(row);
         let replace=index_pin.is_some();
@@ -489,5 +507,132 @@ pub(super) mod tests {
         assert!(publish(&root,&o).is_err());
         assert_eq!(fs::read(other).unwrap(),b"preserve");
         assert!(!root.join("models.json").exists());
+    }
+}
+
+#[cfg(test)]
+mod ownership_tests {
+    use super::*;
+    use super::tests::{offer,root,stage};
+
+    #[test]
+    fn retained_and_cleanup_count_only_this_job_including_proven_quarantine() {
+        let root=root(); let o=offer();
+        assert_eq!(retained(&root,&o).unwrap(),0);
+        assert!(!root.exists());
+        let paths=prepare(&root,&o).unwrap();
+        open_stage(&root,&o,0).unwrap().write_all(b"bad").unwrap();
+        quarantine(&root,&o,0).unwrap();
+        open_stage(&root,&o,0).unwrap().write_all(b"resume").unwrap();
+        open_stage(&root,&o,1).unwrap().write_all(b"next").unwrap();
+        let mut other=o.clone(); other.revision="b".repeat(40);
+        let unrelated=prepare(&root,&other).unwrap();
+        open_stage(&root,&other,0).unwrap().write_all(b"other").unwrap();
+
+        assert_eq!(retained(&root,&o).unwrap(),13);
+        assert_eq!(fs::read(&paths[0]).unwrap(),b"resume");
+        assert_eq!(cleanup(&root,&o).unwrap(),13);
+        assert_eq!(retained(&root,&o).unwrap(),0);
+        assert_eq!(cleanup(&root,&o).unwrap(),0);
+        assert_eq!(fs::read(&unrelated[0]).unwrap(),b"other");
+        assert!(paths.iter().all(|p|!p.exists()));
+        open_stage(&root,&o,0).unwrap().write_all(b"new").unwrap();
+        assert_eq!(retained(&root,&o).unwrap(),3);
+    }
+
+    #[test]
+    fn legacy_foreign_replaced_and_fake_bad_files_are_not_adopted() {
+        let root=root(); let o=offer(); let paths=prepare(&root,&o).unwrap();
+        fs::write(&paths[0],b"legacy").unwrap();
+        assert!(prepare(&root,&o).is_err());
+        assert!(open_stage(&root,&o,0).is_err());
+        assert!(quarantine(&root,&o,0).is_err());
+        assert!(cleanup(&root,&o).unwrap_err().contains("所有權") || retained(&root,&o).unwrap_err().contains("證明"));
+        assert_eq!(fs::read(&paths[0]).unwrap(),b"legacy");
+
+        let second=super::tests::root();
+        let paths=prepare(&second,&o).unwrap();
+        open_stage(&second,&o,0).unwrap().write_all(b"own").unwrap();
+        let forged=paths[0].parent().unwrap().parent().unwrap().join("part-0-123-0.bad");
+        fs::write(&forged,b"foreign").unwrap();
+        assert!(cleanup(&second,&o).is_err());
+        assert_eq!(fs::read(&forged).unwrap(),b"foreign");
+        assert_eq!(fs::read(&paths[0]).unwrap(),b"own");
+
+        let third=super::tests::root();
+        let files=prepare(&third,&o).unwrap();
+        open_stage(&third,&o,0).unwrap().write_all(b"own").unwrap();
+        fs::rename(&files[0],third.join("moved-original")).unwrap();
+        fs::write(&files[0],b"replacement").unwrap();
+        assert!(retained(&third,&o).is_err());
+        assert!(cleanup(&third,&o).is_err());
+        assert!(open_stage(&third,&o,0).is_err());
+        assert!(quarantine(&third,&o,0).is_err());
+        assert_eq!(fs::read(&files[0]).unwrap(),b"replacement");
+    }
+
+    #[test]
+    fn checks_all_manifest_roles_hardlinks_and_busy_writers_before_deletion() {
+        let root=root(); let o=offer(); let paths=prepare(&root,&o).unwrap();
+        let mut writing=open_stage(&root,&o,0).unwrap();
+        writing.write_all(b"keep").unwrap();
+        assert!(cleanup(&root,&o).is_err());
+        drop(writing);
+        let name=paths[0].strip_prefix(&root).unwrap().to_string_lossy().to_uppercase();
+        fs::write(root.join("models.json"),json!({"schemaVersion":1,"models":[
+            {"id":"someone-else","files":[{"role":"mmproj","path":name}]}
+        ]}).to_string()).unwrap();
+        assert!(retained(&root,&o).is_err());
+        assert!(cleanup(&root,&o).is_err());
+        assert!(open_stage(&root,&o,0).is_err());
+        assert!(quarantine(&root,&o,0).is_err());
+        assert_eq!(fs::read(&paths[0]).unwrap(),b"keep");
+
+        let other=super::tests::root();
+        let files=prepare(&other,&o).unwrap();
+        open_stage(&other,&o,0).unwrap().write_all(b"owned").unwrap();
+        let external=other.join("other-project");
+        fs::hard_link(&files[0],&external).unwrap();
+        assert!(cleanup(&other,&o).is_err());
+        assert_eq!(fs::read(&external).unwrap(),b"owned");
+        assert!(files[0].is_file());
+    }
+
+    #[test]
+    fn altered_or_copied_ownership_journal_cannot_authorize_deletion() {
+        let root=root(); let o=offer(); stage(&root,&o);
+        let p=Plan::new(&root,&o).unwrap();
+        let journal=p.stage.parent().unwrap().join("owned-v1.dpapi");
+        let other=super::tests::root();
+        let paths=prepare(&other,&o).unwrap();
+        let other_journal=paths[0].parent().unwrap().parent().unwrap().join("owned-v1.dpapi");
+        fs::copy(&journal,&other_journal).unwrap();
+        fs::write(&paths[0],b"unrelated").unwrap();
+        assert!(cleanup(&other,&o).is_err());
+        fs::write(&journal,b"\"0000\"").unwrap();
+        assert!(cleanup(&root,&o).is_err());
+        assert!(p.paths(&p.stage).iter().all(|f|f.is_file()));
+        assert_eq!(fs::read(&paths[0]).unwrap(),b"unrelated");
+    }
+
+    #[test]
+    fn cleanup_respects_installed_groups_and_recovers_owned_unindexed_group() {
+        let root=root(); let o=offer(); stage(&root,&o);
+        let first=publish(&root,&o).unwrap();
+        assert_eq!(cleanup(&root,&o).unwrap(),0);
+        assert!(first.is_file());
+
+        let other=super::tests::root(); stage(&other,&o);
+        let p=Plan::new(&other,&o).unwrap();
+        fs::create_dir_all(p.final_dir.parent().unwrap()).unwrap();
+        {
+            let group=directory_handle(&p.stage).unwrap();
+            check_receipt(&p,&group,true).unwrap();
+            rename_handle(&group,&p.final_dir).unwrap();
+        }
+        assert_eq!(retained(&other,&o).unwrap(),o.size());
+        assert_eq!(cleanup(&other,&o).unwrap(),o.size());
+        assert_eq!(retained(&other,&o).unwrap(),0);
+        prepare(&other,&o).unwrap();
     }
 }

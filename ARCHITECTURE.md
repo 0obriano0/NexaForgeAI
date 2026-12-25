@@ -65,3 +65,11 @@ Python FastAPI 僅供需要它的擴充服務，版本待相容性驗證。後�
 [商店頁](src/pages/StorePage.vue)透過 [Pinia](src/stores/store.ts) 維護下載狀態，並以[本機估算](src/storeFit.ts)排列同一模型的壓縮版本。搜尋、確認與下載共用[資料合約](src/api/store.ts)。可用記憶體會隨負載變化，估算不取代推理引擎啟動檢查。
 
 [Rust 商店](src-tauri/src/store.rs)將[內建快照](src-tauri/src/store/recommended.json)及公開搜尋資料與本機清單依分片大小和 SHA-256 比對。[佇列](src-tauri/src/store/queue.rs)以單一工作執行緒依序處理，將確認的版本與任務保存在應用程式資料目錄的 `store.sqlite3`。重開從實際檔案長度復原，等使用者續傳。[檔案層](src-tauri/src/store/disk.rs)先驗證暫存檔，整組改名後再鎖檔核對，最後以原子替換更新清單。若清單尚未寫入就意外關閉，依目錄識別資料復原。連線與本機權限見[安全說明](SECURITY.md#模型商店)。
+
+## 0.4.1 商店評估與取消下載
+
+[推薦計算](src/storeFit.ts)使用整機容量及模型負載估算，顯示記憶體額外保留 1.5 GiB、系統記憶體保留 2 GiB，另計按需載入的餘量。即時占用更新說明，不參與排序。額外的硬碟下載檢查仍以當下實際可用量與排隊工作為準。
+
+[開發查詢工具](scripts/probe-b13368.ps1)先核對固定引擎檔案，再以 MSVC 查詢同版 llama.dll 匯出的 llama_arch_all 與 llama_arch_name。移除未知項目後產生[架構清單](src-tauri/src/engines/b13368-architectures.txt)。商店比對本機執行檔、伺服器實作與 llama.dll 的 SHA-256。無法核對時標未確認，另保留非對話用途的阻擋。架構支援無法保證每個檔案都能正常載入，啟動前仍需完整驗證。
+
+佇列先寫入取消狀態，使用者當次明確選擇的清除意圖僅存在記憶體。若下載中的檔案仍開著，等工作執行緒釋放後才清理。重啟時重新計算可清除的片段大小，未執行的清除意圖不會自動重播。[所有權檢查](src-tauri/src/store/disk/ownership.rs)

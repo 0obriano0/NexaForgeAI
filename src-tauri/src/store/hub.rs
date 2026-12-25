@@ -98,8 +98,12 @@ fn chat(v:&Value, repo:&str) -> bool {
     // Include text-capable multimodal weights only for our verified chat
     // snapshots. No projector or media generation artifacts are offered.
     if super::recommendations().is_ok_and(|rows|rows.iter().any(|k|k.repo==repo && k.revision==v["sha"])) {return true}
+    // Some chat models also accept a separate vision projector. Only the
+    // standalone language GGUF is eligible here, never the projector.
+    let chat_weights=matches!(v["gguf"]["architecture"].as_str(),
+        Some("qwen35"|"qwen35moe"|"gemma4"|"qwen4exp"));
     if ["-vl-","-vision-","-audio-","embedding","rerank","whisper","stable-diffusion","text-to-speech"].iter().any(|t| id.contains(t))
-        || v["pipeline_tag"].as_str().is_some_and(|p| !matches!(p,"text-generation"|"conversational"))
+        || v["pipeline_tag"].as_str().is_some_and(|p| !matches!(p,"text-generation"|"conversational") && !(chat_weights && p=="image-text-to-text"))
         || tags(v).any(|s| matches!(s,"feature-extraction"|"sentence-similarity"|"text-ranking"|"text-to-image"|"text-to-speech")) {
         return false;
     }
@@ -314,6 +318,9 @@ mod tests {
         v["tags"] = json!(["not-for-all-audiences"]);
         assert!(offers(&v,"Org/Chat").is_empty());
         v["tags"] = json!(["gguf"]);
+        v["pipeline_tag"]=json!("image-text-to-text");
+        v["gguf"]=json!({"architecture":"qwen35"});
+        assert_eq!(offers(&v,"Org/Chat").len(),1);
         v["pipeline_tag"] = json!("text-to-image");
         assert!(offers(&v,"Org/Chat").is_empty());
         v["pipeline_tag"] = json!("feature-extraction");

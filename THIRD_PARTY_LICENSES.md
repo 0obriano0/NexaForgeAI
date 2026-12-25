@@ -44,3 +44,7 @@
 
 - Windows HTTPS 使用 [native-tls](https://crates.io/crates/native-tls) 和 [hyper-tls](https://crates.io/crates/hyper-tls)（MIT 或 Apache-2.0）、[tokio-native-tls](https://crates.io/crates/tokio-native-tls) 和 [schannel](https://crates.io/crates/schannel)（MIT）。模型資料來自 [Hugging Face Hub](https://huggingface.co/docs/hub/en/api)。[內建快照](src-tauri/src/store/recommended.json)保留來源、版本及檔案指紋，介紹由專案撰寫。
 - [Qwen 官方 Qwen3 0.6B Q8_0](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf) 採 [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)。實測模型留在共用庫，不隨應用程式散布。
+
+## 0.4.1 下載驗收
+
+[Qwen 原廠模型](https://huggingface.co/Qwen/Qwen3.5-9B)和 [Unsloth Qwen3.5-9B Q4_K_M 轉檔](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf)均標示 Apache-2.0。實際下載的對話 GGUF 留在共用庫，未下載 mmproj，不隨應用程式散布。[模型 ID、固定版本、大小與指紋](docs/testing/0.4.1/model.json)

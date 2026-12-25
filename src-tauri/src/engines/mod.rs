@@ -112,6 +112,31 @@ impl Manager {
             .map(PathBuf::from).unwrap_or_else(|_|default_dir())
     }
 
+    // The architecture table was exported from this exact b13368 library.
+    // Do not load any DLL when browsing. Full engine validation still runs on start.
+    pub(crate) fn architecture_table(&self)->Option<&'static str>{
+        let dir=self.location();
+        local(&dir).ok()?;
+        let hashes:BTreeMap<String,String>=serde_json::from_str(include_str!("b13368.json")).ok()?;
+        if hashes.get("llama.dll")? != "626c7a7d36af55e49eafafa7027006d3acce3514330be559d9c49376d7251d8e" {return None}
+        for name in ["llama.dll","llama-server.exe","llama-server-impl.dll"] {
+            let path=dir.join(name);
+            let meta=fs::symlink_metadata(&path).ok()?;
+            if !meta.is_file() || meta.file_attributes() & 0x400 != 0 || meta.len()>64*1024*1024 {return None}
+            let mut f=fs::File::open(path).ok()?;
+            let mut buf=vec![0u8;1024*1024];
+            let mut hash=Sha256::new();
+            loop {
+                let n=f.read(&mut buf).ok()?;
+                if n==0 {break}
+                hash.update(&buf[..n]);
+            }
+            let actual:String=hash.finalize().iter().map(|v|format!("{v:02x}")).collect();
+            if &actual!=hashes.get(name)? {return None}
+        }
+        Some(include_str!("b13368-architectures.txt"))
+    }
+
     pub fn info(&self,selected:Option<PathBuf>)->Result<EngineInfo,String> {
         let dir=selected.clone().unwrap_or_else(||self.location());
         let result=validate(&dir);

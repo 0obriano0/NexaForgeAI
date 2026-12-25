@@ -1,0 +1,21 @@
+test store::disk::tests::rejects_unsafe_names_and_hardlinks_without_clobbering_files ... ok
+test store::hub::tests::download_targets_require_pinned_revision_approved_host_and_safe_paths ... ok
+test store::disk::ownership_tests::altered_or_copied_ownership_journal_cannot_authorize_deletion ... ok
+test store::hub::tests::groups_and_sorts_complete_shards_and_blocks_incomplete_sets ... ok
+test store::hub::tests::hides_adult_and_nonchat_and_marks_gated ... ok
+test store::hub::tests::resume_requires_exact_status_start_end_total_and_length ... ok
+test store::queue::tests::capacity_rejects_insufficient_space_and_reports_the_shortfall ... ok
+test store::queue::tests::offline_catalog_is_complete_and_pinned ... ok
+test store::tests::support_follows_engine_not_publisher ... ok
+test store::queue::tests::oversized_download_is_refused_before_start ... ok
+test store::disk::ownership_tests::checks_all_manifest_roles_hardlinks_and_busy_writers_before_deletion ... ok
+test store::disk::ownership_tests::legacy_foreign_replaced_and_fake_bad_files_are_not_adopted ... ok
+test store::disk::tests::publishes_both_shards_once_and_preserves_registry_extensions ... ok
+test store::disk::ownership_tests::retained_and_cleanup_count_only_this_job_including_proven_quarantine ... ok
+test store::disk::tests::resumes_unindexed_group_and_quarantines_only_bad_part ... ok
+test store::disk::ownership_tests::cleanup_respects_installed_groups_and_recovers_owned_unindexed_group ... ok
+test store::queue::tests::queue_persists_and_publishes_complete_shards_in_fifo_order ... ok
+test store::queue::tests::cleanup_requires_cancel_and_separate_intent ... ok
+639446688 bytes: Qwen3-0.6B-Q8_0.gguf SHA-256 核對失敗，已隔離。按「續傳」重新下載該檔。
+test store::queue::tests::real_file_corruption_is_quarantined ... ok
+test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s

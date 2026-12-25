@@ -4,7 +4,7 @@ import { ArrowDownToLine, ChevronDown, CircleHelp, Database, MessageSquare, Sear
 import type { Offer, Task } from '../api/store'
 import { fit, recommend } from '../storeFit'
 import { useChats } from '../stores/chats'
-import { storeErrorText, useModelStore } from '../stores/store'
+import { canCancelDownload, canClearDownload, storeErrorText, useModelStore } from '../stores/store'
 import { useStudioStore } from '../stores/studio'
 import '../store.css'
 
@@ -15,6 +15,9 @@ const query = ref('')
 const expanded = ref(new Set<string>())
 const queue = ref<HTMLDetailsElement>()
 const dialog = ref<HTMLDialogElement>()
+const cleanupDialog = ref<HTMLDialogElement>()
+const cleanupSelection = ref<{ key: string; mode: 'cancel' | 'clear' }>()
+const cleanupDialogError = ref('')
 const selected = ref<Offer>()
 const dialogError = ref('')
 const actionError = ref('')
@@ -30,6 +33,20 @@ const selectedIssue = computed(() => {
   if (installedPath(offer)) return '此版本已安裝。'
   if (queued(offer)) return '此版本已有下載任務。'
   return downloadIssue(offer)
+})
+const cleanupTask = computed(() => {
+  const selection = cleanupSelection.value
+  return selection && catalog.taskFor.get(selection.key)
+})
+const cleanupPending = computed(() => !!cleanupSelection.value && catalog.pending.has(cleanupSelection.value.key))
+const cleanupIssue = computed(() => {
+  const task = cleanupTask.value
+  if (catalog.statusError) return '無法確認目前的下載狀態。'
+  if (!task) return '找不到這筆下載。'
+  if (cleanupSelection.value?.mode === 'clear') {
+    return canClearDownload(task) ? '' : task.cleanupError || '目前沒有可清除的片段。'
+  }
+  return canCancelDownload(task) ? '' : '這筆下載的狀態已變更。'
 })
 
 const taskLabels: Record<string, string> = {
@@ -114,7 +131,7 @@ function installedPath(offer: Offer) {
 
 function queued(offer: Offer) {
   const task = catalog.taskFor.get(offer.key)
-  return !!task && ['queued', 'downloading', 'verifying', 'paused', 'error'].includes(task.state)
+  return !!task && (task.cleaning || ['queued', 'downloading', 'verifying', 'paused', 'error'].includes(task.state))
 }
 
 function downloadIssue(offer: Offer) {
@@ -174,12 +191,36 @@ function onDialogCancel(event: Event) {
   if (selectedPending.value) event.preventDefault()
 }
 
-async function taskAction(task: Task, action: 'pause' | 'resume' | 'cancel') {
+async function taskAction(task: Task, action: 'pause' | 'resume') {
   actionError.value = ''
   try {
     await catalog.changeTask(task.key, action)
   } catch (error) {
     actionError.value = storeErrorText(error, '無法變更下載狀態。')
+  }
+}
+
+async function openCleanup(task: Task, mode: 'cancel' | 'clear') {
+  if (cleanupDialog.value?.open || catalog.statusError || catalog.pending.has(task.key)) return
+  if (!(mode === 'clear' ? canClearDownload(task) : canCancelDownload(task))) return
+  cleanupSelection.value = { key: task.key, mode }
+  cleanupDialogError.value = ''
+  await nextTick()
+  cleanupDialog.value?.showModal()
+}
+
+async function confirmCleanup(action: 'cancel' | 'discard' | 'clear') {
+  const selection = cleanupSelection.value
+  if (!selection || cleanupPending.value || cleanupIssue.value) return
+  if ((selection.mode === 'clear') !== (action === 'clear')) return
+  cleanupDialogError.value = ''
+  actionError.value = ''
+  try {
+    await catalog.changeTask(selection.key, action)
+    cleanupDialog.value?.close()
+    queue.value?.querySelector('summary')?.focus({ preventScroll: true })
+  } catch (error) {
+    cleanupDialogError.value = storeErrorText(error, '無法處理未完成的下載。')
   }
 }
 
@@ -226,22 +267,31 @@ async function startChat(path: string | null | undefined) {
           <ul class="store-tasks">
             <li v-for="task in catalog.tasks" :key="task.key" class="store-task">
               <div class="store-task-heading"><strong>{{ task.title }}</strong><span>{{ task.quant }}</span><span class="store-task-state" :data-state="task.state">{{ taskLabel(task) }}</span></div>
-              <progress v-if="task.total > 0" :aria-label="`${task.title} 下載進度`" :max="task.total" :value="Math.min(task.received, task.total)"></progress>
-              <div class="store-task-info">
+              <progress v-if="task.state !== 'canceled' && task.total > 0" :aria-label="`${task.title} 下載進度`" :max="task.total" :value="Math.min(task.received, task.total)"></progress>
+              <div v-if="task.state !== 'canceled'" class="store-task-info">
                 <span>{{ bytes(task.received) }} / {{ task.total > 0 ? bytes(task.total) : '無法取得' }}</span>
                 <span v-if="progress(task) !== undefined">{{ progress(task) }}%</span>
                 <template v-if="task.state === 'downloading'"><span>{{ task.speed > 0 ? `${bytes(task.speed)}/秒` : '正在量測速度' }}</span><span v-if="eta(task)">{{ eta(task) }}</span></template>
               </div>
               <p v-if="task.error" class="store-warning">{{ task.error }}</p>
+              <div v-if="task.cleaning || task.state === 'canceled'" class="store-task-cleanup" role="status">
+                <p v-if="task.cleaning">正在等待下載檔案關閉或清除片段…</p>
+                <template v-else>
+                  <p v-if="task.cleanupError" class="store-warning">無法安全清除。{{ task.cleanupError }}</p>
+                  <p v-else-if="Number.isFinite(task.retainedBytes) && task.retainedBytes > 0" :title="`${countFormat.format(task.retainedBytes)} 位元組`">未完成檔案占用 {{ bytes(task.retainedBytes) }}</p>
+                  <p v-else>{{ task.retainedBytes === 0 ? '未保留未完成的檔案。' : '無法取得未完成檔案的大小。' }}</p>
+                </template>
+              </div>
               <div class="store-task-actions">
                 <button v-if="['queued', 'downloading'].includes(task.state)" class="button" type="button" :disabled="catalog.pending.has(task.key)" @click="taskAction(task, 'pause')">暫停</button>
                 <button v-if="['paused', 'error'].includes(task.state)" class="button" type="button" :disabled="catalog.pending.has(task.key)" @click="taskAction(task, 'resume')">續傳</button>
-                <button v-if="['queued', 'downloading', 'paused', 'error'].includes(task.state)" class="button" type="button" :disabled="catalog.pending.has(task.key)" @click="taskAction(task, 'cancel')">取消</button>
+                <button v-if="canCancelDownload(task)" class="button" type="button" :disabled="catalog.pending.has(task.key) || !!catalog.statusError" @click="openCleanup(task, 'cancel')">取消</button>
+                <button v-if="canClearDownload(task)" class="button" type="button" :disabled="catalog.pending.has(task.key) || !!catalog.statusError" @click="openCleanup(task, 'clear')">清除片段</button>
                 <button v-if="task.state === 'completed' && task.installed" class="button primary" type="button" :disabled="!!openingChat || chats.busy" @click="startChat(task.installed)"><MessageSquare aria-hidden="true" />開始聊天</button>
               </div>
             </li>
           </ul>
-          <p class="store-queue-note">取消會保留未完成的片段，模型庫不會登記。程式重開後，可手動續傳已暫停的下載。</p>
+          <p class="store-queue-note">程式重開後，可手動續傳已暫停的下載。</p>
         </template>
         <p v-else-if="!catalog.statusError">{{ catalog.tasks ? '目前沒有下載任務。' : '正在讀取下載任務…' }}</p>
       </div>
@@ -323,6 +373,26 @@ async function startChat(path: string | null | undefined) {
           <button type="submit" class="button primary" :disabled="selectedPending || !!selectedIssue">{{ selectedPending ? '正在加入佇列…' : '確認下載' }}</button>
         </div>
       </form>
+    </dialog>
+
+    <dialog ref="cleanupDialog" class="store-confirm" aria-labelledby="store-cleanup-title" @cancel="cleanupPending && $event.preventDefault()">
+      <div v-if="cleanupSelection" class="store-cleanup-body">
+        <h2 id="store-cleanup-title">{{ cleanupSelection.mode === 'clear' ? '清除未完成的檔案' : '取消下載' }}</h2>
+        <p v-if="cleanupTask" class="store-cleanup-model">{{ cleanupTask.title }} · {{ cleanupTask.quant }}</p>
+        <p v-if="cleanupSelection.mode === 'cancel'">保留進度後，下次下載同一版本時可接著下載。</p>
+        <p v-else-if="cleanupTask && canClearDownload(cleanupTask)">將清除 {{ bytes(cleanupTask.retainedBytes) }} 的未完成片段。</p>
+        <p>清理只處理模型商店確認可清除的未安裝片段。已安裝的模型會保留。</p>
+        <p v-if="cleanupDialogError || (!cleanupPending && cleanupIssue)" class="store-warning" role="alert">{{ cleanupDialogError || cleanupIssue }}</p>
+        <p v-if="cleanupPending" role="status">正在處理下載…</p>
+        <div class="store-confirm-actions">
+          <button type="button" class="button" autofocus :disabled="cleanupPending" @click="cleanupDialog?.close()">返回</button>
+          <template v-if="cleanupSelection.mode === 'cancel'">
+            <button type="button" class="button primary" :disabled="cleanupPending || !!cleanupIssue" @click="confirmCleanup('cancel')">保留進度</button>
+            <button type="button" class="button store-destructive" :disabled="cleanupPending || !!cleanupIssue" @click="confirmCleanup('discard')">刪除未完成的檔案</button>
+          </template>
+          <button v-else type="button" class="button store-destructive" :disabled="cleanupPending || !!cleanupIssue" @click="confirmCleanup('clear')">確認清除</button>
+        </div>
+      </div>
     </dialog>
   </div>
 </template>

@@ -79,7 +79,7 @@
     "architecture": "qwen3",
     "support": "supported",
     "blocked": null,
-    "description": "適合短篇問答、翻譯與腦力激盪。比大型模型省空間，回覆也較快。",
+    "description": "顯示記憶體較小時的替代選擇。",
     "layers": 36,
     "moe": false,
     "lazyBytes": 0

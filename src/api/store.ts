@@ -4,5 +4,9 @@ export type Offer = {
   architecture:string,support:string,blocked:string|null,description:string,layers:number|null,moe:boolean,lazyBytes:number,
   key:string,sizeBytes:number,installed:string|null,destination:string
 }
-export type Task = {key:string,title:string,quant:string,state:string,received:number,total:number,speed:number,error:string|null,installed:string|null}
+export type Task = {
+  key:string,title:string,quant:string,state:string,received:number,total:number,speed:number,error:string|null,installed:string|null,
+  retainedBytes:number,cleanupError:string|null,cleaning:boolean
+}
+export type TaskAction = 'pause' | 'resume' | 'cancel' | 'discard' | 'clear'
 export type Results={offers:Offer[],warning:string|null}

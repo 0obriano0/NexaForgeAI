@@ -1,0 +1,9 @@
+{
+  "id": "nexaforge-b464ac01e462c27440722fadf98c6f379797f2029b8599d642ab54515a88acbd",
+  "name": "Qwen3.5-9B-GGUF",
+  "source": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/tree/3885219b6810b007914f3a7950a8d1b469d598a5",
+  "license": "apache-2.0",
+  "size": 5680522464,
+  "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+  "relativePath": "llm/Qwen3.5-9B-GGUF/Q4_K_M-b464ac01e462c274/Qwen3.5-9B-Q4_K_M.gguf"
+}

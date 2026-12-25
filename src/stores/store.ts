@@ -1,15 +1,23 @@
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { invoke, isTauri } from '@tauri-apps/api/core'
-import type { Results, Task } from '../api/store'
+import type { Results, Task, TaskAction } from '../api/store'
 import { useInference } from './inference'
 
-type Action = 'pause' | 'resume' | 'cancel'
 type Connection = 'checking' | 'online' | 'offline'
 
 export function storeErrorText(error: unknown, fallback: string): string {
   const message = error instanceof Error ? error.message : error
   return typeof message === 'string' && message.trim() ? message : fallback
+}
+
+export function canCancelDownload(task: Task) {
+  return !task.installed && !task.cleaning && ['queued', 'downloading', 'paused', 'error'].includes(task.state)
+}
+
+export function canClearDownload(task: Task) {
+  return task.state === 'canceled' && !task.installed && !task.cleaning && !task.cleanupError
+    && Number.isFinite(task.retainedBytes) && task.retainedBytes > 0
 }
 
 export const useModelStore = defineStore('model-store', () => {
@@ -46,6 +54,8 @@ export const useModelStore = defineStore('model-store', () => {
       const count = counts.get(state)
       return count ? [`${label} ${count}`] : []
     })
+    const cleaning = tasks.value.filter(task => task.cleaning).length
+    if (cleaning) labels.push(`清理中 ${cleaning}`)
     return labels.join(' · ') || '無下載'
   })
 
@@ -170,8 +180,15 @@ export const useModelStore = defineStore('model-store', () => {
     poll = undefined
   }
 
-  async function changeTask(key: string, action?: Action) {
+  async function changeTask(key: string, action?: TaskAction) {
     if (pending.value.has(key)) return
+    if (action === 'cancel' || action === 'discard' || action === 'clear') {
+      const task = taskFor.value.get(key)
+      if (statusError.value) throw new Error('無法確認目前的下載狀態。')
+      if (!task || !(action === 'clear' ? canClearDownload(task) : canCancelDownload(task))) {
+        throw new Error(task?.cleanupError || '下載狀態已變更，請再確認。')
+      }
+    }
     pending.value.add(key)
     try {
       if (action) await invoke<void>('store_action', { key, action })

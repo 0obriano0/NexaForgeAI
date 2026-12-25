@@ -91,6 +91,7 @@ impl Store {
         let warning=installed.as_ref().err().cloned().or_else(||disk::available(&self.root).err());
         let models=installed.unwrap_or_default();
         let known=recommendations()?;
+        let table=self.manager.architecture_table();
         let mut rows=vec![];
         for mut o in offers {
             if let Some(k)=known.iter().find(|k|k.repo==o.repo && k.parts==o.parts && !o.parts.is_empty()){
@@ -98,10 +99,10 @@ impl Store {
                 o.moe=k.moe;
                 o.lazy_bytes=k.lazy_bytes;
                 o.architecture.clone_from(&k.architecture);
-                o.support.clone_from(&k.support);
                 o.publisher_kind.clone_from(&k.publisher_kind);
                 o.description.clone_from(&k.description);
             }
+            classify(&mut o,table);
             if changed {o.blocked.get_or_insert("模型資料夾已變更，請重開程式後再下載。".into());}
             let key=o.key();
             let size_bytes=o.size();
@@ -163,4 +164,42 @@ pub async fn store_download(state:State<'_,Shop>,key:String)->Result<(),String>{
 pub async fn store_action(state:State<'_,Shop>,key:String,action:String)->Result<(),String>{
     let q=state.queue.clone();
     background(move||q.action(&key,&action)).await
+}
+
+fn classify(o:&mut Offer,table:Option<&str>){
+    if o.support=="unsupported"{return}
+    let name=o.architecture.trim();
+    o.support=if table.is_some_and(|rows|rows.lines().any(|row|row.eq_ignore_ascii_case(name))) {
+        "supported"
+    }else{"unknown"}.into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn support_follows_engine_not_publisher(){
+        let table=include_str!("engines/b13368-architectures.txt");
+        let mut o=recommendations().unwrap().remove(2);
+        assert_eq!(o.description,"顯示記憶體較小時的替代選擇。");
+        for repo in ["Qwen/Qwen3-8B-GGUF","unsloth/Qwen3-8B-GGUF","other/quant"]{
+            o.repo=repo.into();
+            for arch in ["qwen3","qwen35","qwen4exp","gemma4"]{
+                o.architecture=arch.into();
+                classify(&mut o,Some(table));
+                assert_eq!(o.support,"supported");
+                classify(&mut o,None);
+                assert_eq!(o.support,"unknown");
+            }
+        }
+        for arch in ["unknown","(unknown)","qwen3-extra",""]{
+            o.architecture=arch.into();
+            classify(&mut o,Some(table));
+            assert_eq!(o.support,"unknown");
+        }
+        o.support="unsupported".into();
+        o.architecture="clip".into();
+        classify(&mut o,Some(table));
+        assert_eq!(o.support,"unsupported");
+    }
 }

@@ -4,7 +4,6 @@ import { budget, initial, reserve } from './chats'
 
 type Label = '順暢' | '可以跑但較慢' | '不建議' | '未確認'
 type Fit = { label: Label; reason: string; shortfall: number }
-type Capacity = { total?: number | null; free?: number | null }
 
 const GiB = 1024 ** 3
 const ramReserve = 2
@@ -17,14 +16,8 @@ function known(value: number | null | undefined): value is number {
   return value != null && Number.isFinite(value) && value >= 0
 }
 
-function capacity(name: string, needed: number, { total, free }: Capacity): Fit | undefined {
-  if (known(total) && total < needed) {
-    return result('不建議', `預估${name}總容量不足，已計入安全餘量。`, needed - total)
-  }
-  if (!known(free)) return result('未確認', `無法取得目前可用的${name}。`)
-  if (free < needed) {
-    return result('不建議', `預估${name}目前可用容量不足，請先釋放空間再試。`, needed - free)
-  }
+function insufficient(name: string, needed: number, total: number): Fit {
+  return result('不建議', `預估${name}總容量不足，已計入安全餘量。`, needed - total)
 }
 
 function drive(path: string): string | undefined {
@@ -49,54 +42,54 @@ function plans(offer: Offer) {
   return { estimate, maxOffload: layers === 1 ? 0 : offer.moe ? layers : 95 }
 }
 
-function memoryFit(offer: Offer, hw: Snapshot): Fit {
+function memoryFit(offer: Offer, hw: Snapshot, showUsage: boolean): Fit {
   const { estimate, maxOffload } = plans(offer)
-  const gpu = { total: hw.vramTotal, free: hw.vramFree }
-  const system = { total: hw.ramTotal, free: hw.ramFree }
-  function firstPlan(limit: number) {
-    let first = 0
-    let last = maxOffload
-    while (first < last) {
-      const mid = first + Math.floor((last - first) / 2)
-      if (estimate(mid).vram <= limit) last = mid
-      else first = mid + 1
+  const { vramTotal, ramTotal, vramFree, ramFree } = hw
+  const minimumRam = estimate(0).ram
+  const minimumGpu = estimate(maxOffload).vram
+  if (known(ramTotal) && ramTotal < minimumRam) {
+    return insufficient('系統記憶體', minimumRam, ramTotal)
+  }
+  if (known(vramTotal) && vramTotal < minimumGpu) {
+    if (offer.layers == null) {
+      return result('未確認', '預估顯示記憶體總量不足以全 GPU 載入，無法取得模型層數來評估分載。')
     }
-    return first
+    return insufficient('顯示記憶體', minimumGpu, vramTotal)
+  }
+  if (!known(vramTotal) || !known(ramTotal)) {
+    return result('未確認', '無法取得顯示記憶體或系統記憶體的總容量。')
   }
 
-  // More offloading frees GPU memory but consumes more system memory.
-  const minimumRam = capacity('系統記憶體', estimate(0).ram, system)
-  const minimumGpu = capacity('顯示記憶體', estimate(maxOffload).vram, gpu)
-  if (known(gpu.total) && gpu.total >= estimate(maxOffload).vram) {
-    const totalRam = capacity('系統記憶體', estimate(firstPlan(gpu.total)).ram, {
-      total: system.total,
-      free: system.total,
-    })
-    if (totalRam?.label === '不建議') return totalRam
+  // Find the least offloading that fits the GPU and therefore uses the least RAM.
+  let first = 0
+  let last = maxOffload
+  while (first < last) {
+    const mid = first + Math.floor((last - first) / 2)
+    if (estimate(mid).vram <= vramTotal) last = mid
+    else first = mid + 1
   }
-  if (minimumRam?.label === '不建議') return minimumRam
-  if (minimumGpu?.label === '不建議' && offer.layers == null) {
-    if (known(gpu.total) && estimate(0).vram <= gpu.total) {
-      return result('不建議', '預估顯示記憶體總量足夠，目前有部分被占用。請先關閉其他使用 GPU 的程式。', minimumGpu.shortfall / GiB)
-    }
-    return result('未確認', '預估全 GPU 載入的顯示記憶體不足，缺少模型層數可供評估分載。')
+  const load = estimate(first)
+  if (load.ram > ramTotal) return insufficient('系統記憶體', load.ram, ramTotal)
+
+  const label = first === 0 ? '順暢' : '可以跑但較慢'
+  const occupied = [
+    known(vramFree) && vramFree < load.vram ? '顯示記憶體' : '',
+    known(ramFree) && ramFree < load.ram ? '系統記憶體' : '',
+  ].filter(Boolean).join('和')
+  if (showUsage && occupied) {
+    const mode = first === 0 ? '順暢執行' : '分載執行，回覆可能較慢'
+    return result(label, `目前可用的${occupied}不足，預估關閉其他程式後可${mode}。`)
   }
-  if (minimumGpu) return minimumGpu
-  if (!known(gpu.free)) return result('未確認', '無法取得目前可用的顯示記憶體。')
-  const offloaded = firstPlan(Math.min(gpu.free, known(gpu.total) ? gpu.total : Infinity))
-  const ram = capacity('系統記憶體', estimate(offloaded).ram, { free: system.free })
-  if (ram) return ram
-  if (offloaded > 0 && known(gpu.total) && estimate(0).vram <= gpu.total) {
-    return result('可以跑但較慢', '預估顯示記憶體總量足夠，目前有部分被占用。關閉其他使用 GPU 的程式可減少分載。')
-  }
-  return offloaded === 0
-    ? result('順暢', '預估可完全由 GPU 執行，系統記憶體也有安全餘量。')
-    : result('可以跑但較慢', offer.moe
+  const estimateReason = first === 0
+    ? '預估可完全由 GPU 執行，系統記憶體也有安全餘量。'
+    : offer.moe
       ? '預估需由 CPU 分擔部分 MoE 專家運算，回覆速度可能較慢。'
-      : '預估需由 CPU 分擔部分模型運算，回覆速度可能較慢。')
+      : '預估需由 CPU 分擔部分模型運算，回覆速度可能較慢。'
+  const liveUnknown = showUsage && (!known(vramFree) || !known(ramFree))
+  return result(label, estimateReason + (liveUnknown ? '無法確認目前可用的記憶體容量。' : ''))
 }
 
-export function fit(offer: Offer, hw: Snapshot | null | undefined): Fit {
+function assess(offer: Offer, hw: Snapshot | null | undefined, showUsage: boolean): Fit {
   if (offer.blocked) return result('不建議', offer.blocked)
   if (offer.support === 'unsupported') return result('不建議', '目前的對話引擎不支援這個模型。')
   if (hw?.cuda === false) return result('不建議', '這台電腦沒有可用的 CUDA GPU。')
@@ -106,16 +99,40 @@ export function fit(offer: Offer, hw: Snapshot | null | undefined): Fit {
   const destination = drive(offer.destination)
   const disk = destination && hw.disks.find(item => drive(item.drive) === destination)
   const size = offer.sizeBytes / GiB
-  const storage = offer.installed ? undefined : capacity('儲存磁碟', size + Math.max(1, size * 0.05), disk || {})
-  if (storage?.label === '不建議') return storage
-  if (hw.cuda !== true) return result('未確認', '無法確認 CUDA GPU 是否可用。')
-  const memory = memoryFit(offer, hw)
+  const diskNeeded = size + Math.max(1, size * 0.05)
+  const diskTotal = disk ? disk.total : undefined
+  if (!offer.installed && known(diskTotal) && diskTotal < diskNeeded) {
+    return insufficient('儲存磁碟', diskNeeded, diskTotal)
+  }
+  const memory = hw.cuda === true
+    ? memoryFit(offer, hw, showUsage)
+    : result('未確認', '無法確認 CUDA GPU 是否可用。')
   if (memory.label === '不建議') return memory
-  if (offer.support !== 'supported') return result(memory.label, `引擎支援未確認。${memory.reason}`, memory.shortfall / GiB)
-  return storage ?? memory
+  const rating = !offer.installed && !known(diskTotal)
+    ? result('未確認', `${memory.reason}無法取得儲存磁碟的總容量。`)
+    : memory
+  if (offer.support !== 'supported') rating.reason = `引擎支援未確認。${rating.reason}`
+  if (!offer.installed && showUsage && disk) {
+    if (!known(disk.free)) rating.reason += '無法取得儲存磁碟目前可用的空間。'
+    else if (disk.free < diskNeeded) {
+      rating.reason += '儲存磁碟目前可用空間不足，請先釋放空間。'
+      rating.shortfall = Math.ceil((diskNeeded - disk.free) * GiB)
+    }
+  }
+  return rating
+}
+
+export function fit(offer: Offer, hw: Snapshot | null | undefined): Fit {
+  const rating = assess(offer, hw, true)
+  const score = quality(offer.quant)
+  if (score > 0 && score < 4 && rating.label !== '不建議') {
+    rating.reason += '此版本壓縮程度較高，回答品質可能下降。'
+  }
+  return rating
 }
 
 const labels: Record<Label, number> = { 順暢: 3, '可以跑但較慢': 2, 未確認: 1, 不建議: 0 }
+const preferredQuality = 4.25 // Q4_K_M
 
 function quality(quant: string): number {
   const name = quant.trim().toUpperCase()
@@ -129,26 +146,33 @@ function quality(quant: string): number {
 }
 
 export function recommend(offers: Offer[], hw: Snapshot | null | undefined): Offer {
-  const ranked = offers.map(offer => ({ offer, fit: fit(offer, hw), quality: quality(offer.quant) }))
+  const ranked = offers.map(offer => {
+    const rating = assess(offer, hw, false)
+    const score = quality(offer.quant)
+    return { offer, rating, score, preferred: labels[rating.label] >= 2 && score >= 4 }
+  })
   ranked.sort((a, b) => {
-    const tier = labels[b.fit.label] - labels[a.fit.label]
+    const bothLower = !a.preferred && !b.preferred && labels[a.rating.label] >= 2 && labels[b.rating.label] >= 2
+    const tier = Number(b.preferred) - Number(a.preferred)
+      || (bothLower ? b.score - a.score : 0)
+      || labels[b.rating.label] - labels[a.rating.label]
     if (tier) return tier
-    if (a.fit.label === '不建議') {
+    if (a.rating.label === '不建議') {
       const unavailable = (offer: Offer) => Number(!!offer.blocked || offer.support === 'unsupported')
       return unavailable(a.offer) - unavailable(b.offer)
-        || a.fit.shortfall - b.fit.shortfall
+        || a.rating.shortfall - b.rating.shortfall
         || a.offer.sizeBytes - b.offer.sizeBytes
     }
-    if (a.fit.label === '未確認') {
-      const distance = (score: number) => Math.abs(score - 4.25)
+    if (a.rating.label === '未確認') {
+      const distance = (score: number) => Math.abs(score - preferredQuality)
       return Number(b.offer.support === 'supported') - Number(a.offer.support === 'supported')
-        || distance(a.quality) - distance(b.quality)
+        || distance(a.score) - distance(b.score)
         || a.offer.sizeBytes - b.offer.sizeBytes
     }
-    if (a.offer.support !== 'supported' && b.offer.support !== 'supported') {
-      return Math.abs(a.quality - 4.25) - Math.abs(b.quality - 4.25)
-    }
-    return Number(b.offer.support === 'supported') - Number(a.offer.support === 'supported') || b.quality - a.quality || Number(!!b.offer.installed) - Number(!!a.offer.installed) || a.offer.sizeBytes - b.offer.sizeBytes
+    return Number(b.offer.support === 'supported') - Number(a.offer.support === 'supported')
+      || b.score - a.score
+      || Number(!!b.offer.installed) - Number(!!a.offer.installed)
+      || a.offer.sizeBytes - b.offer.sizeBytes
   })
   return ranked[0].offer
 }

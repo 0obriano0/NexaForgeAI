@@ -21,7 +21,7 @@ const available: Snapshot = { ...hardware, disks: [{ drive: 'E:\\', total: 32, f
 
 describe('模型商店相容性', () => {
   it('使用目的磁碟而非其他磁碟，保留安全餘量，缺額以 bytes 回傳', () => {
-    expect(fit(model, hardware)).toMatchObject({ label: '不建議', reason: expect.stringContaining('目前可用'), shortfall: GiB })
+    expect(fit(model, hardware)).toMatchObject({ label: '順暢', reason: expect.stringContaining('儲存磁碟目前可用空間不足'), shortfall: GiB })
     const tiny = { ...hardware, disks: [{ drive: 'E:\\', total: 7, free: 4 }] }
     expect(fit(model, tiny)).toMatchObject({ label: '不建議', reason: expect.stringContaining('總容量'), shortfall: 2 * GiB })
     expect(fit({ ...model, destination: 'D:\\Models' }, available).label).toBe('未確認')
@@ -41,23 +41,27 @@ describe('模型商店相容性', () => {
     expect(fit(unknownSupport, available).reason).toContain('引擎支援未確認')
     expect(fit(unknownSupport, hardware).reason).toContain('儲存磁碟目前可用')
     expect(fit(model, null).label).toBe('未確認')
-    expect(fit(model, { ...available, vramFree: null }).label).toBe('未確認')
-    expect(fit({ ...model, layers: null }, { ...available, vramFree: 8 }).reason).toContain('被占用')
+    expect(fit(model, { ...available, vramTotal: null }).label).toBe('未確認')
+    expect(fit(model, { ...available, vramFree: null })).toMatchObject({
+      label: '順暢', reason: expect.stringContaining('無法確認目前可用'),
+    })
+    expect(fit({ ...model, layers: null }, { ...available, vramTotal: 8, vramFree: 8 }).label).toBe('未確認')
   })
 
   it('區分混合載入、顯示記憶體暫時不足與系統記憶體總量不足', () => {
     const mixed = { ...available, vramFree: 8 }
-    expect(fit(model, mixed).reason).toContain('關閉其他')
-    expect(fit(model, mixed)).toMatchObject({ label: '可以跑但較慢', shortfall: 0 })
-    expect(fit(model, { ...mixed, vramFree: 3 })).toMatchObject({
-      label: '不建議', reason: expect.stringContaining('顯示記憶體目前可用'),
-      shortfall: expect.any(Number),
+    expect(fit(model, { ...mixed, ramFree: 1 })).toMatchObject({
+      label: '順暢', reason: expect.stringContaining('關閉其他程式後可順暢執行'), shortfall: 0,
     })
-    expect(fit(model, { ...mixed, vramTotal: 8, ramFree: 4, ramTotal: 4 })).toMatchObject({
+    expect(fit(model, { ...mixed, vramTotal: 3, vramFree: 3 })).toMatchObject({
+      label: '不建議', reason: expect.stringContaining('顯示記憶體總容量'),
+    })
+    const split = { ...mixed, vramTotal: 8 }
+    expect(fit(model, { ...split, ramFree: 4, ramTotal: 4 })).toMatchObject({
       label: '不建議', reason: expect.stringContaining('系統記憶體總容量'),
     })
-    expect(fit(model, { ...mixed, ramFree: 4 })).toMatchObject({
-      label: '不建議', reason: expect.stringContaining('系統記憶體目前可用'),
+    expect(fit(model, { ...split, ramFree: 4 })).toMatchObject({
+      label: '可以跑但較慢', reason: expect.stringContaining('目前可用的系統記憶體不足'),
     })
   })
 
@@ -65,8 +69,10 @@ describe('模型商店相容性', () => {
     const moe = { ...model, moe: true, sizeBytes: 24 * GiB, lazyBytes: 4 * GiB }
     const mixed = { ...available, vramTotal: 12, vramFree: 12, disks: [{ drive: 'E:\\', total: 64, free: 48 }] }
     expect(fit(moe, mixed)).toMatchObject({ label: '可以跑但較慢', reason: expect.stringContaining('MoE') })
-    expect(fit(moe, { ...mixed, ramFree: 12 }).label).toBe('不建議')
-    expect(fit(moe, { ...mixed, vramFree: 4 }).reason).toContain('顯示記憶體')
+    expect(fit(moe, { ...mixed, ramFree: 12 })).toMatchObject({
+      label: '可以跑但較慢', reason: expect.stringContaining('目前可用的系統記憶體不足'),
+    })
+    expect(fit(moe, { ...mixed, vramFree: 4 }).reason).toContain('目前可用的顯示記憶體不足')
   })
 })
 
@@ -79,7 +85,36 @@ describe('推薦同模型的量化版本', () => {
     const offers = [q8, q2, model, q5]
     expect(recommend(offers, available)).toBe(q5)
     expect(offers).toEqual([q8, q2, model, q5])
-    expect(recommend(offers, { ...available, vramFree: 10 })).toBe(q2)
+    expect(recommend(offers, { ...available, vramFree: 10 })).toBe(q5)
+  })
+
+  it.each([9.7, 8, 7, null])('VRAM 可用量 %s GiB 時，Q4 推薦維持一致', vramFree => {
+    const q4 = { ...model, sizeBytes: 5.4 * GiB }
+    const q3 = { ...model, quant: 'Q3_K_S', sizeBytes: 3.8 * GiB }
+    const q2k = { ...model, quant: 'Q2_K', sizeBytes: 2.8 * GiB }
+    for (const ramFree of [24, 2, null]) {
+      for (const free of [24, 5, 0]) {
+        const hw = { ...available, vramTotal: 12, vramFree, ramFree, disks: [{ drive: 'E:', total: 32, free }] }
+        expect(recommend([q2k, q3, q4], hw)).toBe(q4)
+      }
+    }
+  })
+
+  it('Q4 可分載時仍優先，總容量不足時才降量化並提醒品質', () => {
+    const q3 = { ...model, quant: 'Q3_K_S', sizeBytes: 3 * GiB }
+    const smallGpu = { ...available, vramTotal: 8, vramFree: 8 }
+    expect(recommend([q3, model], smallGpu)).toBe(model)
+    const smallRam = { ...smallGpu, ramTotal: 4, ramFree: 4 }
+    expect(recommend([model, q3], smallRam)).toBe(q3)
+    const smallDisk = { ...available, disks: [{ drive: 'E:', total: 5, free: 5 }] }
+    expect(recommend([model, q3], smallDisk)).toBe(q3)
+    const splitQ3 = { ...q3, sizeBytes: 5.4 * GiB }
+    const constrained = { ...smallGpu, disks: [{ drive: 'E:', total: 7, free: 7 }] }
+    expect(fit(splitQ3, constrained).label).toBe('可以跑但較慢')
+    expect(recommend([q2, model, splitQ3], constrained)).toBe(splitQ3)
+    expect(fit({ ...q3, quant: 'Q4_0' }, available).reason).not.toContain('回答品質可能下降')
+    expect(fit(q3, smallRam).reason).toContain('回答品質可能下降')
+    expect(fit(model, smallGpu).reason).not.toContain('回答品質可能下降')
   })
 
   it('資訊不足時推薦平衡的量化並排除已知不支援的版本', () => {

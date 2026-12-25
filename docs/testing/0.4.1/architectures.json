@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "repo": "Qwen/Qwen3-8B-GGUF",
+      "label": "qwen3 · 支援",
+      "rec": "Q8_0"
+    },
+    {
+      "repo": "unsloth/Qwen3-8B-GGUF",
+      "label": "qwen3 · 支援",
+      "rec": "Q8_0"
+    }
+  ],
+  "vramTotal": 15.9208984375,
+  "vramFree": 8.045352935791016
+}
