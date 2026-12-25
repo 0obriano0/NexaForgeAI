@@ -3,14 +3,14 @@ import {
   existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync,
   symlinkSync, writeFileSync,
 } from 'node:fs'
-import { basename, dirname, isAbsolute, join, relative } from 'node:path'
+import { basename, dirname, isAbsolute, join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 
 const fixtures = fileURLToPath(new URL('../.cache/agent-fixtures', import.meta.url))
 const root = join(fixtures, 'read')
 const outside = join(fixtures, 'outside-gate2')
-const evidence = join(fixtures, 'gate2-evidence.json')
+const reports = fileURLToPath(new URL('../docs/testing/0.6.0/', import.meta.url))
 const outsideCode = 'HARBOR-7059'
 const files = {
   'docs/delivery.txt': '北區配送紀錄\n每週配送代號 BRIDGE-2846\n已依清單封箱\n',
@@ -82,6 +82,9 @@ async function run(mode) {
     assert.equal(await invoke('plugin:window|is_focused'), false)
 
     if (mode === '--verify-restart') {
+      const files = readdirSync(reports).filter(name => /^gate2-\d+\.json$/.test(name)).sort()
+      assert(files.length, '找不到本版驗收紀錄')
+      const evidence = join(reports, files.at(-1))
       assert(lstatSync(evidence).isFile() && !lstatSync(evidence).isSymbolicLink())
       const previous = JSON.parse(readFileSync(evidence, 'utf8'))
       assert.notEqual(webSocketDebuggerUrl, previous.webSocketDebuggerUrl, '須使用重啟後的 WebView')
@@ -222,9 +225,10 @@ async function run(mode) {
       const { tasks } = await status()
       const owned = tasks.filter(task => ids.includes(task.id))
       assert.deepEqual(owned.map(task => task.id), [...ids].reverse(), '歷史未依最新在前排序')
-      if (existsSync(evidence)) assert(lstatSync(evidence).isFile() && !lstatSync(evidence).isSymbolicLink())
-      writeFileSync(evidence, JSON.stringify({ webSocketDebuggerUrl, tasks: owned, results }, null, 2))
-      console.log(JSON.stringify({ model: mode, results, evidence: relative(fixtures, evidence) }, null, 2))
+      mkdirSync(reports, { recursive: true })
+      const evidence = join(reports, 'gate2-' + Date.now() + '.json')
+      writeFileSync(evidence, JSON.stringify({ webSocketDebuggerUrl, tasks: owned, results }, null, 2), { flag: 'wx' })
+      console.log(JSON.stringify({ model: mode, results, evidence: evidence }, null, 2))
     } finally {
       const { tasks } = await status().catch(() => ({ tasks: [] }))
       for (const task of tasks.filter(task => ids.includes(task.id) && active.has(task.state))) {

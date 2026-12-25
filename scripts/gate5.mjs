@@ -202,6 +202,7 @@ async function run(modelName) {
       checkNoHit(await send(base.id, '星軌側錄識別碼'), [singleFileCanary, originalCode, betaCode, decoy])
     }
 
+    let report
     const sample = join(alphaRoot, 'file.md')
     try {
       verifyFiles(alphaRoot, alpha, false)
@@ -221,7 +222,7 @@ async function run(modelName) {
       const samples = await history()
       assert.deepEqual(samples.find(message => message.id === first.id)?.sources, first.sources)
       assert.deepEqual(samples.find(message => message.id === changed.id)?.sources, changed.sources)
-      console.log(JSON.stringify({
+      report = JSON.stringify({
         model: modelName,
         chatId,
         alphaId: a.id,
@@ -233,7 +234,7 @@ async function run(modelName) {
         skippedLinkWarnings: folderReport.warnings,
         passed: true,
         manual: ['原生挑檔與挑資料夾', '聊天頁選庫與點來源', '完整程式重啟', '桌面與商店回歸'],
-      }, null, 2))
+      }, null, 2)
     } finally {
       if (readFileSync(sample, 'utf8') === updatedAlpha['file.md']) {
         writeFileSync(sample, alpha['file.md'])
@@ -241,6 +242,10 @@ async function run(modelName) {
       }
     }
     verifyFixtures()
+    const dir = new URL('../docs/testing/0.6.0/', import.meta.url)
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(new URL('gate5-' + Date.now() + '.json', dir), report + '\n', { flag: 'wx' })
+    console.log(report)
   } finally {
     await browser.close()
   }

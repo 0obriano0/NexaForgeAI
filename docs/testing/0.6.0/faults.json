@@ -1,0 +1,50 @@
+[
+  {
+    "mode": "cancel",
+    "id": "00001798216248446000",
+    "observed": [
+      56380
+    ],
+    "status": "cancelled",
+    "stage": "已取消",
+    "error": "",
+    "completeFilesIntact": true,
+    "childGone": true
+  },
+  {
+    "mode": "crash",
+    "id": "00001798216264541000",
+    "observed": [
+      67288
+    ],
+    "status": "failed",
+    "stage": "未完成",
+    "error": "創作引擎缺少必要元件。請檢查本機創作環境。",
+    "completeFilesIntact": true,
+    "childGone": true
+  },
+  {
+    "mode": "close",
+    "id": "00001798216279433000",
+    "observed": [
+      58320
+    ],
+    "status": "interrupted",
+    "stage": "已中斷",
+    "error": "上次關閉時尚未完成，可重新製作。",
+    "completeFilesIntact": true,
+    "childGone": true
+  },
+  {
+    "mode": "crash",
+    "id": "00001798216371005000",
+    "observed": [
+      70528
+    ],
+    "status": "failed",
+    "stage": "未完成",
+    "error": "本機創作引擎已中斷，這次作品未完成。請按「重做」再試。",
+    "completeFilesIntact": true,
+    "childGone": true
+  }
+]

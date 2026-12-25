@@ -4,18 +4,21 @@ import { useRoute } from 'vue-router'
 import { ArrowLeft, ChevronDown, Settings, PanelLeftClose, PanelLeftOpen, Box, CircuitBoard, Download, Bell, ListChecks, ShieldCheck } from 'lucide-vue-next'
 import ChatTree from './components/ChatTree.vue'
 import ChatDialogs from './components/ChatDialogs.vue'
+import CreativeStudio from './pages/CreativeStudio.vue'
+import { useCreative } from './stores/creative'
 import { useChats } from './stores/chats'
 import './tree.css'
 import { useInference } from './stores/inference'
 import { useModelStore } from './stores/store'
 import { useStudioStore } from './stores/studio'
-import { primary, groups, management, modes, creative } from './navigation'
+import { primary, groups, management, modes, creative, creativeWorkspacePaths } from './navigation'
 import { pct, gb, used } from './metrics'
 import { version } from '../package.json'
 
 const store = useStudioStore()
 const ai = useInference()
 const modelStore = useModelStore()
+const creation = useCreative()
 const chats=useChats()
 const route = useRoute()
 const main = ref<HTMLElement>()
@@ -23,6 +26,7 @@ const s = computed(() => store.snapshot)
 const collapsed = computed(() => !!store.settings?.collapsed)
 const isSettings = (path:string) => management.some(x => x.path === path)
 const managing = computed(() => isSettings(route.path))
+const inCreative = computed(() => creativeWorkspacePaths.includes(route.path))
 const previous = ref('/')
 function active(path:string) {
   return route.path === path || (path === '/' ? modes : path === '/create' ? creative : []).some(x => x.path === route.path)
@@ -33,9 +37,10 @@ async function toggle() {
 watch(() => route.path, (path, old) => {
   if (isSettings(path) && !isSettings(old)) previous.value = old
   main.value?.scrollTo(0,0)
+  if (creativeWorkspacePaths.includes(path)) creation.monitor()
 })
-onMounted(()=>{store.start();ai.monitor();modelStore.monitor();void chats.init()})
-onBeforeUnmount(()=>{store.stop();ai.dispose();modelStore.dispose()})
+onMounted(()=>{store.start();ai.monitor();modelStore.monitor();void chats.init();if(inCreative.value)creation.monitor()})
+onBeforeUnmount(()=>{store.stop();ai.dispose();modelStore.dispose();creation.dispose()})
 </script>
 
 <template>
@@ -102,12 +107,13 @@ onBeforeUnmount(()=>{store.stop();ai.dispose();modelStore.dispose()})
           對話備份異常，仍可使用程式。{{ chats.backupWarning }}
           <button @click="chats.backupWarning=''">關閉</button>
         </div>
-        <RouterView :key="route.path"/>
+        <CreativeStudio v-if="inCreative" :entry="route.path" />
+        <RouterView v-else :key="route.path"/>
       </div>
     </main>
     <footer>
       <span><ShieldCheck/>本機服務{{ store.settings || s ? '運作中' : store.hardwareError ? '無法取得' : '連線中' }}</span>
-      <RouterLink to="/tasks"><ListChecks/>執行中 {{ chats.busy || ai.asking || ai.launching ? 1 : 0 }}</RouterLink>
+      <RouterLink to="/tasks"><ListChecks/>執行中 {{ (chats.busy || ai.asking || ai.launching ? 1 : 0) + creation.queue.filter(job => job.status === 'running').length }}</RouterLink>
       <span class="ml-auto"><Bell/>{{ store.settingsError || store.hardwareError || ai.status?.error ? '請查看系統提示' : '無新通知' }}</span>
       <span>v{{ version }}</span>
     </footer>

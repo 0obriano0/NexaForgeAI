@@ -1,3 +1,6 @@
+mod studio;
+mod studio_install;
+mod studio_process;
 mod knowledge;
 mod runner;
 mod agent;
@@ -104,6 +107,7 @@ async fn pick_gguf(state:State<'_,Shared>,window:tauri::WebviewWindow)->Result<O
 async fn engine_start(state:State<'_,Shared>,path:PathBuf,restart:bool,context:u32,layers:Option<u32>,cpu_moe:Option<u32>,automatic:Option<bool>)->Result<(),String>{
     operation(state,move|m|{
         let _lock=m.exclusive.try_lock().map_err(|_|"已有推理工作執行中。")?;
+        let _gpu=m.gpu.try_lock().map_err(|_|"創作工作室正在使用顯示卡，請待完成後再試。")?;
         m.cancelled.store(false,std::sync::atomic::Ordering::Release);
         m.start(path,restart,context,layers,cpu_moe,automatic.unwrap_or(false))
     }).await
@@ -120,6 +124,7 @@ async fn engine_status(state:State<'_,Shared>)->Result<runtime::Status,String>{
 async fn engine_ask(state:State<'_,Shared>,prompt:String,system:String,limit:u32)->Result<runtime::Reply,String>{
     operation(state,move|m|{
         let _lock=m.exclusive.try_lock().map_err(|_|"已有推理工作執行中。")?;
+        let _gpu=m.gpu.try_lock().map_err(|_|"創作工作室正在使用顯示卡，請待完成後再試。")?;
         m.runtime.test(prompt,system,limit)
     }).await
 }
@@ -171,6 +176,7 @@ pub fn run() {
                 manager.runtime.record(&e);
                 *manager.backup_error.lock().unwrap()=Some(e);
             }
+            app.manage(studio::Studio::new(testing));
             app.manage(store::Store::new(&folder, manager.clone()));
             app.manage(attachments::Drops::default());
             app.manage(agent::Agent::new(folder.clone()));
@@ -181,6 +187,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            studio::studio_status,studio::studio_busy,studio::studio_cancel,studio::studio_setup,
+            studio::studio_submit,studio::studio_media,studio::studio_delete,studio::studio_import,studio::studio_export,studio::studio_rewrite,
             store::store_home,store::store_online,store::store_search,
             store::store_download,store::store_status,store::store_action,
             hardware_snapshot, load_settings, save_settings, default_model_dir, choose_folder,
@@ -208,6 +216,7 @@ pub fn run() {
                 }
             }
             if matches!(event,tauri::WindowEvent::Destroyed) && window.label()=="main" {
+                if let Some(s)=window.try_state::<std::sync::Arc<studio::Studio>>() { s.shutdown(); }
                 if let Some(manager)=window.try_state::<Shared>() { let _=manager.stop(); }
             }
         })

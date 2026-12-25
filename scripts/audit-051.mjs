@@ -9,7 +9,7 @@ try {
   assert.equal(await call('plugin:window|is_visible'),false)
   assert.match(await call('plugin:app|identifier'),/\.smoke$/)
   const {tasks}=await call('agent_status')
-  const dir='docs/testing/0.5.1/'
+  const dir='docs/testing/0.6.0/'
   const reports=fs.readdirSync(dir).filter(n=>/^medium-.*\.json$/.test(n)).sort()
   const records=[]
   for(const report of reports) {
@@ -39,5 +39,5 @@ try {
     }
   }
   console.log('verified',records.length,'task records')
-  fs.writeFileSync(dir+'coverage.json',JSON.stringify(records,null,2)+'\n')
+  fs.writeFileSync(dir+'coverage-'+Date.now()+'.json',JSON.stringify(records,null,2)+'\n',{flag:'wx'})
 }finally{await browser.close()}

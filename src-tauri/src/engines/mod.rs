@@ -6,7 +6,8 @@ use runtime::Runtime;
 use serde::Serialize;
 use sha2::{Digest,Sha256};
 use std::{collections::BTreeMap, fs, io::Read, os::windows::fs::MetadataExt, path::{Path,PathBuf},
-    sync::{Arc,Mutex,atomic::{AtomicUsize,Ordering}}};
+    sync::{Arc,Mutex,MutexGuard,TryLockError,atomic::{AtomicBool,AtomicUsize,Ordering}},
+    thread,time::Duration};
 
 #[derive(Serialize)]
 #[serde(rename_all="camelCase")]
@@ -28,7 +29,9 @@ pub struct Library {
 pub struct Manager {
     pub auto_moe: std::sync::atomic::AtomicBool,
     pub cancelled: std::sync::atomic::AtomicBool,
+    pub chat_cancelled: AtomicBool,
     pub exclusive: Mutex<()>,
+    pub gpu: Mutex<()>,
     pub backup_error: Mutex<Option<String>>,
     pub runtime: Runtime,
     pub db: PathBuf,
@@ -103,7 +106,8 @@ fn same(a:&Path,b:&Path)->bool{
 }
 impl Manager {
     pub fn new(folder:PathBuf)->Shared {
-        Arc::new(Self{auto_moe:false.into(),backup_error:Mutex::default(),exclusive:Mutex::default(),cancelled:false.into(),runtime:Runtime::new(folder.join("logs")), db:folder.join("settings.sqlite3"),
+        Arc::new(Self{auto_moe:false.into(),backup_error:Mutex::default(),exclusive:Mutex::default(),
+            gpu:Mutex::default(),cancelled:false.into(),chat_cancelled:false.into(),runtime:Runtime::new(folder.join("logs")), db:folder.join("settings.sqlite3"),
             manual:Mutex::default(),gate:Mutex::default(),generation:AtomicUsize::new(0)})
     }
 
@@ -197,6 +201,28 @@ impl Manager {
     }
 
     pub fn start(&self,path:PathBuf,restart:bool,ctx:u32,layers:Option<u32>,cpu_moe:Option<u32>,automatic:bool)->Result<(),String>{
+        self.start_with_cancel(path,restart,ctx,layers,cpu_moe,automatic,&self.cancelled)
+    }
+
+    // Callers that also need exclusive take it before waiting for the GPU.
+    // The studio takes only gpu, so its stop() cannot depend on exclusive.
+    pub(crate) fn wait_gpu(&self,cancel:&AtomicBool,on_wait:impl FnOnce())->Result<Option<MutexGuard<'_,()>>,String>{
+        let mut on_wait=Some(on_wait);
+        while !cancel.load(Ordering::Acquire) {
+            match self.gpu.try_lock() {
+                Ok(guard)=>return Ok((!cancel.load(Ordering::Acquire)).then_some(guard)),
+                Err(TryLockError::Poisoned(_))=>return Err("GPU 工作鎖定異常，請重新啟動程式。".into()),
+                Err(TryLockError::WouldBlock)=>{
+                    if let Some(notify)=on_wait.take(){notify();}
+                    thread::sleep(Duration::from_millis(25));
+                }
+            }
+        }
+        Ok(None)
+    }
+
+    pub(crate) fn start_with_cancel(&self,path:PathBuf,restart:bool,ctx:u32,layers:Option<u32>,cpu_moe:Option<u32>,automatic:bool,cancel:&AtomicBool)->Result<(),String>{
+        if cancel.load(Ordering::Acquire){return Err("已取消啟動。".into())}
         let generation=self.generation.load(Ordering::SeqCst);
         let library=self.library()?;
         let model=library.models.into_iter().find(|m|same(&m.path,&path))
@@ -240,14 +266,14 @@ impl Manager {
             Ok(())
         };
         check_ram(snapshot.ram_free)?;
-        let _pinned=catalog::verify_budget(&model,free,needed,Some(&self.cancelled))?;
+        let _pinned=catalog::verify_budget(&model,free,needed,Some(cancel))?;
         if model.lazy_bytes>0 {
             let now=hardware::snapshot()?;
             check_ram(now.ram_free)?;
             if now.vram_free.is_none_or(|free|free<needed){return Err("驗證期間可用顯示記憶體減少，已取消啟動。".into())}
             self.runtime.record(&format!("PLE 按需讀取，預估 RAM {ram:.2} GiB，另保留 {safety:.1} GiB。"));
         }
-        if generation!=self.generation.load(Ordering::SeqCst){return Err("已取消啟動。".into())}
+        if cancel.load(Ordering::Acquire)||generation!=self.generation.load(Ordering::SeqCst){return Err("已取消啟動。".into())}
         self.runtime.start_config(dir.join("llama-server.exe"),model.path,model.name,ctx,layers,cpu_moe)?;
         self.auto_moe.store(automatic,Ordering::Release);
         Ok(())
@@ -262,6 +288,25 @@ impl Manager {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn gpu_wait_notifies_once_then_acquires_after_release() {
+        let manager=Manager::new(std::env::temp_dir().join("nexa-gpu-wait-test"));
+        let studio=manager.gpu.lock().unwrap();
+        let (notify,waiting)=std::sync::mpsc::channel();
+        thread::scope(|scope| {
+            let worker=scope.spawn(|| {
+                let cancel=AtomicBool::new(false);
+                assert!(manager.wait_gpu(&cancel,||notify.send(()).unwrap()).unwrap().is_some());
+            });
+            let result=waiting.recv_timeout(Duration::from_secs(3));
+            drop(studio);
+            result.unwrap();
+            worker.join().unwrap();
+        });
+        assert!(waiting.try_recv().is_err());
+        assert!(manager.gpu.try_lock().is_ok());
+    }
+
     #[test]
     fn experts_leave_a_safety_margin(){
         let size=18556686752_f64/1073741824.;

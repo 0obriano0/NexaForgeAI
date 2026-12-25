@@ -1,7 +1,7 @@
 // Read-only checks against a hidden development WebView. No download confirmation.
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, mkdtempSync } from 'node:fs'
 
 const browser = await chromium.connectOverCDP('http://127.0.0.1:19227')
 try {
@@ -12,8 +12,9 @@ try {
   assert.equal(await call('plugin:window|is_focused'),false)
   const cdp = await page.context().newCDPSession(page)
   const key = name => page.getByRole('button',{name,exact:true})
-  const root = '.cache/store-regression/'
-  mkdirSync(root,{recursive:true})
+  mkdirSync('docs/testing/0.6.0', {recursive:true})
+  const root = mkdtempSync('docs/testing/0.6.0/store-') + '/'
+  console.log('驗收證據：', root)
   const errors = []
   page.on('pageerror',e=>errors.push(e.message))
   const size = (width,height) => cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false})

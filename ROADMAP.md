@@ -6,6 +6,6 @@
 - [0.5.0 離線檔案里程碑](docs/testing/0.5.0/gates.md)優先交付聊天附件、Phase 5 的資料夾任務與 Phase 9 的私人知識庫。完整程式工作室與長期記憶留待後續。
 - 5 AI Agent 與程式工作室 → 6 圖片 → 7 影片 → 8 語音。先建立授權機制，再整合獨立工具。
 - 9 私人知識庫與長期記憶 → 10 工作流程與外掛 → 11 效能、完整測試與 Windows 發布。
-- 後續登記 3D 工作室與模型評測，排程待定。[後續驗收範圍](docs/planning/PRODUCT-SPEC.md#c-3d-工作室後續排程)
+- 0.6.0 整合圖片、影片及單圖轉 3D。Blender 腳本、進階減面、語音與模型評測另排。[後續驗收範圍](docs/planning/PRODUCT-SPEC.md#c-3d-工作室後續排程)
 
 各期通過[驗收條件](docs/planning/PRODUCT-SPEC.md)後再確認下一期。[實際進度](PROJECT_STATUS.md)另列。

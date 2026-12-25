@@ -1,14 +1,15 @@
 // Connect only to the hidden Tauri test window on the local machine.
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { writeFileSync, mkdirSync, mkdtempSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 const browser = await chromium.connectOverCDP('http://127.0.0.1:19227')
 try {
   const page = browser.contexts()[0].pages().find(p => new URL(p.url()).origin === 'http://127.0.0.1:1420')
   assert(page)
-  const root = '.cache/sidebar-regression/'
-  mkdirSync(root,{recursive:true})
+  mkdirSync('docs/testing/0.6.0', {recursive:true})
+  const root = mkdtempSync('docs/testing/0.6.0/desktop-') + '/'
+  console.log('驗收證據：', root)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.setDefaultTimeout(5000)
@@ -55,7 +56,14 @@ try {
   }
   await visit('搜尋')
   await page.getByLabel('搜尋對話').waitFor()
-  for(const name of ['圖片生成','影片生成','語音工作室','工作流程']) {
+  await visit('創作工作室')
+  for (const mode of ['image','edit','video','join','mesh','turntable']) {
+    const control=page.getByTestId('studio-mode-'+mode)
+    await control.click()
+    assert.equal(await control.getAttribute('aria-pressed'),'true')
+    pages.push(await control.innerText())
+  }
+  for(const name of ['語音工作室','工作流程']) {
     await visit('創作工作室')
     await visit(name,name,true)
   }

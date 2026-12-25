@@ -14,6 +14,7 @@ export const modes = [
   { title:'AI Agent', path:'/agent', icon:Bot, note:'搜尋工作資料夾，以本機模型回答並附來源', color:'#70b6ff' },
   { title:'程式工作室', path:'/code', icon:SquareTerminal, note:'閱讀、撰寫與檢查程式碼', color:'#60d9c0' },
 ]
+export const creativeWorkspacePaths = ['/create', '/images', '/videos']
 export const creative = [
   { title:'圖片生成', path:'/images', icon:Image, note:'從文字或參考圖開始', color:'#aa99ff' },
   { title:'影片生成', path:'/videos', icon:Film, note:'將想法轉成動態畫面', color:'#70b6ff' },

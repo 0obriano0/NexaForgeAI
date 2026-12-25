@@ -1,0 +1,178 @@
+{
+  "00001798214591885000.mp4": {
+    "frames": 80,
+    "duration": 5.0,
+    "codec": "h264",
+    "width": 512,
+    "height": 288,
+    "audioTracks": 0,
+    "minAvgRGB": 103.822,
+    "avgStepDiff": [
+      15.9091
+    ],
+    "monotonic": true,
+    "hash": "178158377737773ce12417ce676b9d3ae77ad8c5f18e1d0d2274722d758ad348"
+  },
+  "00001798214860555000.mp4": {
+    "frames": 80,
+    "duration": 5.0,
+    "codec": "h264",
+    "width": 512,
+    "height": 288,
+    "audioTracks": 0,
+    "minAvgRGB": 62.929,
+    "avgStepDiff": [
+      22.6925
+    ],
+    "monotonic": true,
+    "hash": "ea3e9ebb9ef1bd57e70dad331b5daf4bb6b5a452544337499d8d00d69afc3acd"
+  },
+  "00001798215145514000.mp4": {
+    "frames": 80,
+    "duration": 5.0,
+    "codec": "h264",
+    "width": 512,
+    "height": 288,
+    "audioTracks": 0,
+    "minAvgRGB": 39.931,
+    "avgStepDiff": [
+      1.0905
+    ],
+    "monotonic": true,
+    "hash": "bd1721637600cff919379708bddc32a5bf3216c73c4a71c3708fa6b24cfc77be"
+  },
+  "00001798215501178000.mp4": {
+    "frames": 80,
+    "duration": 5.0,
+    "codec": "h264",
+    "width": 1024,
+    "height": 576,
+    "audioTracks": 0,
+    "minAvgRGB": 120.475,
+    "avgStepDiff": [
+      3.4866
+    ],
+    "monotonic": true,
+    "hash": "03abd6fbc89e76f6f084f513d9985e29d5cf934c0c012650d7e83a8c65f22673"
+  },
+  "00001798215501350000.mp4": {
+    "frames": 80,
+    "duration": 5.0,
+    "codec": "h264",
+    "width": 1024,
+    "height": 576,
+    "audioTracks": 0,
+    "minAvgRGB": 38.884,
+    "avgStepDiff": [
+      2.637
+    ],
+    "monotonic": true,
+    "hash": "8ea8fea704633ef5ab0912d3079a9a2238ab52173563dd356f56ce017a007344"
+  },
+  "00001798215501492000.mp4": {
+    "frames": 80,
+    "duration": 5.0,
+    "codec": "h264",
+    "width": 1024,
+    "height": 576,
+    "audioTracks": 0,
+    "minAvgRGB": 34.842,
+    "avgStepDiff": [
+      1.4352
+    ],
+    "monotonic": true,
+    "hash": "d72575fec580aaed63af8facef78397c104349e666499ba8a61d7a7fcdb974c3"
+  },
+  "00001798215501616000.mp4": {
+    "frames": 80,
+    "duration": 5.0,
+    "codec": "h264",
+    "width": 1024,
+    "height": 576,
+    "audioTracks": 0,
+    "minAvgRGB": 78.703,
+    "avgStepDiff": [
+      3.2369
+    ],
+    "monotonic": true,
+    "hash": "a68598ef6c9a16594cf87253e03760fadfa1fa30838211804ebb6cccc77a8c3e"
+  },
+  "00001798215980464000.mp4": {
+    "frames": 320,
+    "duration": 0.0625,
+    "codec": "h264",
+    "width": 1024,
+    "height": 576,
+    "audioTracks": 0,
+    "minAvgRGB": 34.884,
+    "avgStepDiff": [
+      3.1998,
+      2.6226,
+      1.387,
+      2.6961
+    ],
+    "monotonic": false,
+    "hash": "1c0163df630c4e8c77955e9c751cf33439bfcb1e51e0d051f1e8b5176d62c31e",
+    "sourceOrder": [
+      "00001798215501178000",
+      "00001798215501350000",
+      "00001798215501492000",
+      "00001798215501616000"
+    ],
+    "maxFrameMeanAbsErrors": [
+      0.679,
+      0.641,
+      0.456,
+      0.603
+    ]
+  },
+  "00001798216048205000.mp4": {
+    "frames": 320,
+    "duration": 20.0,
+    "codec": "h264",
+    "width": 1024,
+    "height": 576,
+    "audioTracks": 0,
+    "minAvgRGB": 34.864,
+    "avgStepDiff": [
+      3.4588,
+      2.6554,
+      1.4576,
+      3.207
+    ],
+    "monotonic": true,
+    "hash": "4838073b7b17d508eec7aacac4fa3195f35464cf0d0fffa706fe0177421a1e27",
+    "sourceOrder": [
+      "00001798215501178000",
+      "00001798215501350000",
+      "00001798215501492000",
+      "00001798215501616000"
+    ],
+    "maxFrameMeanAbsErrors": [
+      0.46,
+      0.411,
+      0.32,
+      0.322
+    ]
+  },
+  "00001798216085617000.mp4": {
+    "frames": 80,
+    "duration": 5.0,
+    "codec": "h264",
+    "width": 1024,
+    "height": 576,
+    "audioTracks": 0,
+    "minAvgRGB": 129.25,
+    "avgStepDiff": [
+      1.4972
+    ],
+    "monotonic": true,
+    "hash": "6daa1426899c8d2e4f699169cbd9335fd273d33e757ef11ac2dc509d435a4954"
+  },
+  "00001798214890660000.glb": {
+    "faces": 61841,
+    "texture": "image/png",
+    "textureSize": 1361542,
+    "hash": "0586f4a13c64c668af4f827d5c5f05a38eb9dae14e63cfb3d2eb5f712af73b15"
+  }
+}

@@ -186,26 +186,119 @@ fn pages(docs:&[(String,String)])->Vec<Vec<Piece<'_>>>{
     result
 }
 
-// Compare actual physical lines before asking the model to interpret two
-// aligned tables. A displaced row is not treated as a relational key.
-fn comparison(docs:&[(String,String)])->Option<String>{
-    if docs.len()!=2 || !docs.iter().all(|(n,_)|n.to_lowercase().ends_with(".csv")){return None}
-    let mut pairs=Vec::new();
-    let (a,b)=(&docs[0].1,&docs[1].1);
-    if a.lines().count()!=b.lines().count() {return None}
-    for (i,(left,right)) in a.lines().zip(b.lines()).enumerate(){
-        if left!=right{
-            fn row(s:&str)->Option<(&str,&str)>{s.split_once(',').filter(|(_,v)|!s.contains('"')&&!v.contains(','))}
-            let pair=match(row(left),row(right)){
-                (Some((k,x)),Some((j,y))) if k==j => json!({"change":format!("{k} | {x} → {y}"),"line":i+1}),
-                _=>json!({"line":i+1,"first":left,"second":right})
-            };
-            pairs.push(pair);
-            if pairs.len()>64{return None}
+// Parse CSV records, including quoted commas, escaped quotes and multiline
+// fields. Keep the physical start line for citations.
+fn csv_records(text:&str)->Result<Vec<(usize,Vec<String>)>> {
+    #[derive(PartialEq,Eq)]
+    enum State {Start, Plain, Quoted, Closed}
+    let mut state=State::Start;
+    let mut chars=text.trim_start_matches('\u{feff}').chars().peekable();
+    let (mut physical,mut start)=(1,1);
+    let mut records=Vec::new();
+    let mut row=Vec::new();
+    let mut field=String::new();
+    while let Some(c)=chars.next() {
+        if state==State::Quoted {
+            if c=='"' {
+                if chars.next_if_eq(&'"').is_some() {field.push('"');} else {state=State::Closed;}
+            } else {
+                if c=='\n' || (c=='\r' && chars.peek()!=Some(&'\n')) {physical+=1;}
+                field.push(c);
+            }
+            continue;
+        }
+        match c {
+            ','=>{row.push(std::mem::take(&mut field));state=State::Start;}
+            '\r'|'\n'=>{
+                if c=='\r' {chars.next_if_eq(&'\n');}
+                if !row.is_empty() || !field.is_empty() || state!=State::Start {
+                    row.push(std::mem::take(&mut field));
+                    records.push((start,std::mem::take(&mut row)));
+                }
+                state=State::Start;
+                physical+=1;
+                start=physical;
+            }
+            '"' if state==State::Start=>state=State::Quoted,
+            '"' if state==State::Plain=>return Err(format!("第 {physical} 行的 CSV 引號位置無效。")),
+            _ if state==State::Closed=>return Err(format!("第 {physical} 行的引號後缺少逗號或換行。")),
+            _=>{field.push(c);state=State::Plain;}
         }
     }
-    let delta=json!({"filesInOrder":[docs[0].0,docs[1].0],"allDifferentLines":pairs}).to_string();
-    (delta.len()<2600).then(||format!("\n以下是按提問檔名順序計算的行差異，比對數值時以此為準，請勿將行號夾在數值之間。first 是第一份檔案的原值，second 是第二份的後值。若有 change 欄位請照抄，識別欄每筆只寫一次。每個差異獨立一行，先列識別欄及原值 → 後值，最後才列來源行號。\n{delta}"))
+    if state==State::Quoted {return Err(format!("第 {start} 行開始的 CSV 引號未關閉。"));}
+    if !row.is_empty() || !field.is_empty() || state!=State::Start {
+        row.push(field);
+        records.push((start,row));
+    }
+    Ok(records)
+}
+
+fn comparison(docs:&[(String,String)])->Result<String> {
+    const MAX_OUTPUT:usize=48*1024;
+    let tables=docs.iter().map(|(name,text)| {
+        let rows=csv_records(text).map_err(|e|format!("{name}：{e}"))?;
+        let width=rows.first().map_or(0,|(_,fields)|fields.len());
+        if width<2 || rows.iter().any(|(_,fields)|fields.len()!=width) {
+            return Err(format!("{name} 欄數不一致或缺少識別欄，請確認 CSV 格式。"));
+        }
+        let mut index=BTreeMap::new();
+        for (line,fields) in &rows {
+            let key=&fields[0];
+            if key.trim().is_empty() || index.insert(key.clone(),*line).is_some() {
+                return Err(format!("{name} 第 {line} 行的第一欄空白或重複，請先提供可唯一識別每列的第一欄。"));
+            }
+        }
+        Ok(rows)
+    }).collect::<Result<Vec<_>>>()?;
+    let mut answer=String::from("依第一欄的唯一識別值比對，按指定檔案順序逐份核對。");
+    let show=|fields:&[String]| fields.iter().map(|v|v.replace('\r',"\\r").replace('\n',"\\n"))
+        .collect::<Vec<_>>().join(" | ");
+    for i in 1..tables.len(){
+        let (left_name,right_name)=(&docs[i-1].0,&docs[i].0);
+        let (left,right)=(&tables[i-1],&tables[i]);
+        if left[0].1.len()!=right[0].1.len(){
+            return Err(format!("{left_name} 與 {right_name} 欄數不同，無法安全判定異動欄位。"));
+        }
+        let index=|rows:&[(usize,Vec<String>)]|rows.iter().map(|(line,fields)|
+            (fields[0].clone(),(*line,fields[1..].to_vec()))).collect::<BTreeMap<_,_>>();
+        let (before,after)=(index(left),index(right));
+        let mut keys=before.keys().chain(after.keys()).collect::<Vec<_>>();
+        keys.sort_unstable();
+        keys.dedup();
+        let (mut added,mut removed,mut changed)=(0,0,0);
+        let mut details=String::new();
+        for key in keys {
+            let label=show(std::slice::from_ref(key));
+            let line=match (before.get(key),after.get(key)) {
+                (None,Some((line,new)))=>{added+=1;format!("- 新增 {label} | {}（{right_name}:{line}）\n",show(new))}
+                (Some((line,old)),None)=>{removed+=1;format!("- 刪除 {label} | {}（{left_name}:{line}）\n",show(old))}
+                (Some((a,old)),Some((b,new))) if old!=new=>{
+                    changed+=1;format!("- 異動 {label} | {} → {}（{left_name}:{a}、{right_name}:{b}）\n",show(old),show(new))
+                }
+                _=>continue,
+            };
+            if answer.len()+details.len()+line.len()>MAX_OUTPUT {
+                return Err(format!("{left_name} 與 {right_name} 的差異超過輸出上限，請分批比對。"));
+            }
+            details.push_str(&line);
+        }
+        answer.push_str(&format!("\n\n{left_name} → {right_name}，新增 {added}／刪除 {removed}／異動 {changed}\n{details}"));
+    }
+    Ok(answer)
+}
+
+fn model_reported_missing(answer:&str)->bool {
+    let answer=answer.to_lowercase();
+    [
+        "未提供任何文件","未提供文件內容","未收到任何文件","沒有提供任何文件","尚未提供文件","未提供檔案內容",
+        "缺少資料","缺少原文","缺少文件","無資料","沒有資料","無法比對","無法比較","不能比對","無法進行比對",
+        "無法進行比較","找不到可用資料","未找到足夠的依據","沒有足夠資料","資料不足","insufficient data","no data","no content",
+        "没有数据","无法比对","无法比较","数据不足","no file contents","cannot compare","unable to compare",
+        "not provided","haven't been provided",
+    ].iter().any(|phrase|answer.contains(phrase))
+    || answer.trim().trim_end_matches(['。','.'])=="none"
+    || regex::Regex::new(r"(?:沒有|没有|未能|無法|无法|不能|找不到|缺少|未收到)[^。！？\n]{0,35}(?:的內容|的内容|讀取|读取|看到資料|取得資料|提供資料)")
+        .unwrap().is_match(&answer)
 }
 
 // For enumerations, keep the matching field lines alongside the map summaries.
@@ -279,7 +372,18 @@ pub(super) fn answer(agent:&Agent,m:&Shared,t:&Task,batch:Batch,stop:&Stop)->Res
     if split.is_empty() && run.missing.is_empty(){
         return Err("找不到可讀取的檔案。請選擇含有受支援文件的工作資料夾。".into())
     }
-    let mut delta=comparison(&batch.docs).unwrap_or_default();
+    let prompt=t.prompt.to_lowercase();
+    let compare=["比對","比較","對照","對比","差異","compare","comparison","differences","diff "].iter()
+        .any(|word|prompt.contains(word));
+    if compare && batch.docs.len()>1 && batch.docs.iter().all(|(name,_)|name.to_ascii_lowercase().ends_with(".csv")) {
+        if stop.load(Ordering::Acquire){return Err("已取消。".into())}
+        let result=match comparison(&batch.docs) {
+            Ok(result)=>result,
+            Err(error)=>{run.missing.push(error);String::new()}
+        };
+        return finish_read(agent,stop,&batch.refs,run.missing,result);
+    }
+    let mut delta=String::new();
     let fields=fields(&t.prompt,&batch.docs);
     if !fields.is_empty(){
         let rows=serde_json::to_string(&fields).unwrap();
@@ -312,8 +416,8 @@ pub(super) fn answer(agent:&Agent,m:&Shared,t:&Task,batch:Batch,stop:&Stop)->Res
             }
         }
     };
-    let mut result=answer;
-    if !batch.docs.is_empty()&&["未提供任何文件","未提供文件內容","未收到任何文件","沒有提供任何文件","尚未提供文件","未提供檔案內容"].iter().any(|msg|result.contains(msg)){
+    let result=answer;
+    if !batch.docs.is_empty() && model_reported_missing(&result){
         run.missing.push(format!("已提供 {}，但模型回覆未取得資料。請指定檔名、縮小範圍或換模型重試。",batch.docs.iter().map(|(name,_)|name.as_str()).collect::<Vec<_>>().join("、")));
     }
     // Where a requested label is explicit, check each row has evidence in
@@ -327,9 +431,13 @@ pub(super) fn answer(agent:&Agent,m:&Shared,t:&Task,batch:Batch,stop:&Stop)->Res
             run.missing.push(format!("{file} 第 {line} 行已讀，但無法核對回答是否涵蓋此項，請對照原文。"));
         }
     }
-    if !batch.refs.is_empty(){result.push_str(&format!("\n\n讀取來源：{}",batch.refs.join("、")))}
-    if !run.missing.is_empty(){
-        let message=format!("{}\n\n{}",warning(&run.missing),result);
+    finish_read(agent,stop,&batch.refs,run.missing,result)
+}
+
+fn finish_read(agent:&Agent,stop:&Stop,refs:&[String],missing:Vec<String>,mut result:String)->Result<String>{
+    if !refs.is_empty(){result.push_str(&format!("\n\n讀取來源：{}",refs.join("、")))}
+    if !missing.is_empty(){
+        let message=format!("{}\n\n{}",warning(&missing),result);
         agent.update(stop,|s|{
             s.answer=message;
             s.state="partial".into();
@@ -371,6 +479,35 @@ mod tests{
         assert_eq!(fields("列出所有採購",&docs),[("紀要",1,"採購：紙張"),("紀要",3,"採購：筆")]);
         let rows=comparison(&[("z.csv".into(),"T,9".into()),("a.csv".into(),"T,6".into())]).unwrap();
         assert!(rows.contains("T | 9 → 6"));
+    }
+    #[test]
+    fn csv_comparison_aligns_keys_across_equal_and_unequal_tables(){
+        let docs=vec![
+            ("old.csv".into(),"id,name,total\nA,plain,1\nB,\"old, label\",2\nC,drop,3\n".into()),
+            ("mid.csv".into(),"id,name,total\nNEW,new,9\nB,\"new, label\",5\nA,plain,1\n".into()),
+            ("new.csv".into(),"id,name,total\nA,plain,1\nB,\"new, label\",7\n".into()),
+        ];
+        let output=comparison(&docs).unwrap();
+        for expected in ["old.csv","mid.csv","new.csv","新增","刪除","異動","NEW","C","old, label","new, label","→"] {
+            assert!(output.contains(expected),"{expected}: {output}");
+        }
+    }
+    #[test]
+    fn csv_quotes_and_multiline_records_keep_physical_source_lines(){
+        let docs=vec![("left.csv".into(),"id,note\r\nA,\"first\r\nsecond\"\r\nB,\"old \"\"quoted\"\"\"\r\n".into()),
+            ("right.csv".into(),"id,note\nB,new\nA,\"first\r\nsecond\"\n".into())];
+        let output=comparison(&docs).unwrap();
+        assert!(output.contains("B | old \"quoted\" → new（left.csv:4、right.csv:2）"),"{output}");
+        assert!(output.contains("新增 0／刪除 0／異動 1"));
+        let duplicate=vec![("bad.csv".into(),"id,value\nA,one\nA,two".into()),docs[1].clone()];
+        assert!(comparison(&duplicate).unwrap_err().contains("第一欄空白或重複"));
+    }
+    #[test]
+    fn recognizes_model_denial_of_available_sources(){
+        for answer in ["沒有二月.csv 的內容，無法比對。","沒有二月.csv 的內容。","没有第二份文件的内容。","No data to compare","各段都未找到足夠的依據。","NONE"] {
+            assert!(model_reported_missing(answer),"{answer}");
+        }
+        assert!(!model_reported_missing("兩份文件都讀到了，沒有新增項目。"));
     }
     #[test]
     fn oversize_and_invalid_files_do_not_disappear(){

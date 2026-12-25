@@ -60,3 +60,13 @@
 - encoding_rs 除 Apache-2.0 或 MIT 另含 BSD-3-Clause。unicode-normalization 和 unicode-properties 除 MIT 或 Apache-2.0 另含 Unicode-3.0。
 
 此版沒有新增要隨程式分發的模型。Python、Windows PowerShell、npm、Cargo 執行檢查時使用本機已安裝的命令工具。
+
+## v0.6.0 本機創作工作室
+
+只由使用者選擇安裝。Windows 安裝檔不打包 Python、ComfyUI、第三方節點或模型。軟體以獨立程序及本機 API 溝通，模型以[固定來源、檔名、大小及 SHA-256 清單](src-tauri/studio/catalog.json)為準。
+
+- [ComfyUI NVIDIA Portable 0.50.0](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.50.0) 與[前端](https://github.com/Comfy-Org/ComfyUI_frontend)依 GPL-3.0。使用者直接自官方取用。保留著作權與授權聲明，若改作或再散布須按[授權](https://www.gnu.org/licenses/gpl-3.0.html)提供相應原始碼及必要的建置安裝資訊，不能只附安裝包。本機使用既有 [7-Zip](https://www.7-zip.org/license.txt) 解壓。
+- [專用 Python](https://docs.python.org/3.13/license.html) 與[實際套件清單](docs/testing/0.6.0/runtime-licenses.md)獨立安裝。[PyTorch](https://github.com/pytorch/pytorch/blob/main/LICENSE) 保留各組件授權，[NVIDIA CUDA](https://docs.nvidia.com/cuda/eula/index.html) 依 NVIDIA 條款，未安裝驅動或重散布工具組。PyAV 19.0.2 依 BSD-3-Clause。實測 avcodec 回報 LGPL v3 or later，含 libx264 的建置另按 [FFmpeg 授權說明](https://ffmpeg.org/legal.html)與 [x264](https://www.videolan.org/developers/x264.html) 的 GPL 條件檢視，不把編碼器併入安裝檔。商用發行影片前需另核實當地 AVC 專利及發行條件。
+- [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) 及其 [Comfy-Org 版本](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B)、[Qwen3 4B](https://huggingface.co/Qwen/Qwen3-4B) 與 VAE 採 Apache-2.0。共用識別碼為 `flux-2-klein-4b`、`qwen-3-4b`、`flux2-vae`。
+- [Wan 2.2 TI2V 5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B)、[UMT5 XXL](https://huggingface.co/google/umt5-xxl)、[Comfy-Org 權重與 VAE](https://huggingface.co/Comfy-Org/Wan-2.2) 採 Apache-2.0。識別碼為 `wan2.2-ti2v-5b-fp16`、`umt5-xxl-fp8-e4m3fn-scaled`、`wan2.2-vae`。Apache-2.0 再散布須保留授權、著作權與適用的 NOTICE，標明修改。
+- [TRELLIS.2](https://huggingface.co/microsoft/TRELLIS.2-4B) 的 [Comfy-Org 轉檔](https://huggingface.co/Comfy-Org/TRELLIS.2)主模型 `trellis-2-int8-convrot`、`trellis-2-shape-vae-bf16` 和 `trellis-2-texture-vae-bf16` 採 MIT，保留授權及著作權。影像編碼器 `dino-v3-vit-l` 適用 [Meta DINOv3 條款](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md)，使用者已同意本次使用。遵守用途與貿易限制、再散布附約及研究發表致謝。未取用 MoGe、Pixal3D、額外去背模型或騰訊權重。

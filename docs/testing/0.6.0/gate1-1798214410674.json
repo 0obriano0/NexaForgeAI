@@ -1,0 +1,24 @@
+{
+  "model": "Qwen3-0.6B-GGUF",
+  "id": 88,
+  "repeatId": 89,
+  "editId": 90,
+  "formats": [
+    "sample.txt",
+    "sample.md",
+    "sample.csv",
+    "sample.py",
+    "sample.pdf",
+    "sample.docx"
+  ],
+  "answer": "LANTERN-4827",
+  "passed": true,
+  "manual": [
+    "實際挑檔與拖放",
+    "附件送出範圍提示",
+    "重產及編輯按鈕",
+    "720×520 視窗",
+    "重開程式",
+    "桌面與商店回歸"
+  ]
+}

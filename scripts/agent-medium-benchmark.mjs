@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core'
 
 const project = fileURLToPath(new URL('../', import.meta.url))
 const fixtures = join(project, '.cache', 'agent-fixtures')
-const reports = join(project, 'docs', 'testing', '0.5.1')
+const reports = join(project, 'docs', 'testing', '0.6.0')
 const raw = fs.readFileSync(new URL('agent-medium-cases.mjs', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 const digest = createHash('sha256').update(raw).digest('hex').toUpperCase()
 assert.equal(digest, '192F1A7A471DB0F0A1F479C3437A544471BB1F6DF0964BC8E3B556B05FA12B8C')
@@ -29,7 +29,9 @@ function regularFile(path) {
   assert(info.isFile() && !info.isSymbolicLink() && info.nlink === 1, path)
 }
 
-for (const dir of [dirname(fixtures), fixtures, dirname(dirname(reports)), dirname(reports), reports]) directory(dir)
+for (const dir of [dirname(fixtures), fixtures, dirname(dirname(reports)), dirname(reports)]) directory(dir)
+fs.mkdirSync(reports, { recursive: true })
+directory(reports)
 
 function verifyFiles(root, test, modified) {
   directory(root)

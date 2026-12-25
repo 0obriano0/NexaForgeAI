@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 const fixtures = fileURLToPath(new URL('../.cache/agent-fixtures', import.meta.url))
 const root = join(fixtures, 'edit')
 const outside = join(fixtures, 'outside-gate3')
-const evidenceFile = join(fixtures, 'gate3-evidence.json')
+const reports = fileURLToPath(new URL('../docs/testing/0.6.0/', import.meta.url))
 const config = 'settings.ini'
 const limits = 'limits.ini'
 const firstDelete = 'old-first.txt'
@@ -101,6 +101,9 @@ async function verify(mode) {
     const status = () => invoke('agent_status')
 
     if (mode === '--verify-restart') {
+      const files = readdirSync(reports).filter(name => /^gate3-\d+\.json$/.test(name)).sort()
+      assert(files.length, '找不到本版驗收紀錄')
+      const evidenceFile = join(reports, files.at(-1))
       const last = JSON.parse(readFile(evidenceFile))
       assert.notEqual(webSocketDebuggerUrl, last.webSocketDebuggerUrl, '須使用重啟後的 WebView')
       assert(last.results.length === 9 && last.tasks.length >= 6, '缺少完整驗收證據')
@@ -318,8 +321,9 @@ async function verify(mode) {
       const tasks = allTasks.filter(task => ids.includes(task.id))
       assert.deepEqual(tasks.map(task => task.id), [...ids].reverse())
       assert(tasks.every(task => terminal.has(task.state)))
-      if (existsSync(evidenceFile)) assert(lstatSync(evidenceFile).isFile() && !lstatSync(evidenceFile).isSymbolicLink())
-      writeFileSync(evidenceFile, JSON.stringify({ webSocketDebuggerUrl, model: mode, tasks, results }, null, 2))
+      mkdirSync(reports, { recursive: true })
+      const evidenceFile = join(reports, 'gate3-' + Date.now() + '.json')
+      writeFileSync(evidenceFile, JSON.stringify({ webSocketDebuggerUrl, model: mode, tasks, results }, null, 2), { flag: 'wx' })
       console.log(JSON.stringify({ model: mode, results, evidence: evidenceFile }, null, 2))
     } finally {
       const last = await status().catch(() => ({ tasks: [] }))

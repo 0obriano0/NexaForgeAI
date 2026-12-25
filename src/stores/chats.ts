@@ -94,10 +94,13 @@ export const useChats=defineStore('chats',()=>{
     if(loading.value||editing.value)return '正在更新對話…'
     if(!selected.value)return '無法取得模型。請在「已安裝模型」匯入或選擇可用的 GGUF。'
     if(!selected.value.moe&&prefs.value.hybrid&&!plan.value.layers)return '無法判斷模型層數，請改用全 GPU。'
-    const free=ai.active?studio.snapshot?.vramTotal:studio.snapshot?.vramFree
-    if(plan.value.expert && free==null)return '無法取得可用顯示記憶體。'
-    if(plan.value.expert && free!=null&&plan.value.required>free)return '顯示記憶體不足，請增加交由 CPU 的專家比例或改用整層分載。'
-    if(free!=null&&plan.value.required>free)return '顯示記憶體不足，請在對話設定啟用混合載入或減少 GPU 層數。'
+    // Free VRAM can be temporarily occupied by the studio. The backend
+    // checks availability after it acquires the GPU, including automatic MoE.
+    const total=studio.snapshot?.vramTotal
+    if(!plan.value.automatic&&total!=null&&plan.value.required>total){
+      return plan.value.expert ? '顯示記憶體總量不足，請增加交由 CPU 的專家比例或改用整層分載。'
+        : '顯示記憶體總量不足，請在對話設定啟用混合載入或減少 GPU 層數。'
+    }
     if(ai.asking||ai.launching||ai.stopping)return '請等待引擎工作完成。'
     return ''
   })
@@ -287,7 +290,7 @@ export const useChats=defineStore('chats',()=>{
     }
     try{
       await invoke('chat_send',{turn:{id,question,path:effectiveModel.value,system:effectivePrompt.value,context:context.value,
-        limit:limit.value,layers:plan.value.layers,cpuMoe:plan.value.cpuMoe,automatic:plan.value.automatic,
+        limit:limit.value,layers:plan.value.layers,cpuMoe:plan.value.automatic?null:plan.value.cpuMoe,automatic:plan.value.automatic,
         thinking:supportsThinking.value&&!!current.value?.thinking,
         ...(base!==null?{knowledgeId:base}:{})},events})
     }catch(e){error.value=String(e)}

@@ -92,7 +92,7 @@ pub async fn chat_fork(state: State<'_, Shared>, id: i64, message_id: i64) -> Re
 }
 #[tauri::command]
 pub async fn chat_cancel(state:State<'_,Shared>)->Result<(),String>{
-    state.cancelled.store(true,Ordering::Release);
+    state.chat_cancelled.store(true,Ordering::Release);
     Ok(())
 }
 
@@ -134,8 +134,8 @@ fn check_continuation(previous:&Message, sources:&[Source]) -> Result<(),String>
 
 fn generate(m:&Shared,t:Turn,events:Channel<Value>)->Result<String,String>{
     let _guard=m.exclusive.try_lock().map_err(|_|"另一則訊息或模型正在處理，請稍後再試。")?;
-    m.cancelled.store(false,Ordering::Release);
-    let cancelled=||m.cancelled.load(Ordering::Acquire);
+    m.chat_cancelled.store(false,Ordering::Release);
+    let cancelled=||m.chat_cancelled.load(Ordering::Acquire);
     let file=db(m);
     let continuing=t.question.is_none();
     if t.limit==0||t.limit>=t.context||t.limit>32768||t.system.len()>65536 {return Err("請檢查系統提示及長度設定。".into())}
@@ -181,18 +181,21 @@ fn generate(m:&Shared,t:Turn,events:Channel<Value>)->Result<String,String>{
             let history=chat::messages(&file,t.id)?;
             input(&t.system,&history,continuing)
         };
+        let Some(_gpu)=m.wait_gpu(&m.chat_cancelled,|| {
+            let _=events.send(json!({"phase":"正在等候創作工作室釋放 GPU…"}));
+        })? else {return Ok("cancelled".into())};
         let s=m.runtime.status();
         if s.state!="ready"||s.model_path.as_ref()!=Some(&t.path)||s.context!=t.context||s.gpu_layers!=t.layers||m.auto_moe.load(Ordering::Acquire)!=t.automatic||(!t.automatic&&s.cpu_moe!=t.cpu_moe){
             let _=events.send(json!({"phase":if s.pid.is_some(){"正在切換模型或上下文…"}else{"正在驗證並載入模型…"}}));
             if cancelled(){return Ok("cancelled".into())}
-            m.start(t.path,s.pid.is_some(),t.context,t.layers,t.cpu_moe,t.automatic)?;
+            m.start_with_cancel(t.path,s.pid.is_some(),t.context,t.layers,t.cpu_moe,t.automatic,&m.chat_cancelled)?;
         }
         if cancelled(){return Ok("cancelled".into())}
         // Resume directly in the answer channel. A reasoning-only cutoff retries the
         // original question without feeding any reasoning into the next prompt.
         let thinking=t.thinking && !continuing;
         let _=events.send(json!({"phase":if thinking{"思考中"}else{"正在生成回覆…"}}));
-        m.runtime.stream(request,t.limit,thinking,&m.cancelled,|part,thought|{
+        m.runtime.stream(request,t.limit,thinking,&m.chat_cancelled,|part,thought|{
             if reasoning!=thought {flush(&mut buffer,reasoning)?}
             reasoning=thought;
             buffer.push_str(part);
@@ -219,6 +222,35 @@ pub async fn chat_send(state:State<'_,Shared>,turn:Turn,events:Channel<Value>)->
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn queued_chat_can_be_cancelled_without_stopping_the_gpu_owner() {
+        let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let dir=std::env::temp_dir().join(format!("nexa-chat-gpu-{}-{stamp}",std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let manager=crate::engines::Manager::new(dir);
+        let file=db(&manager);
+        chat::init(&file).unwrap();
+        let id=chat::put(&file,Node{id:0,parent:None,kind:"chat".into(),title:"GPU 佇列".into(),
+            model:None,prompt:None,thinking:false}).unwrap();
+        let studio=manager.gpu.lock().unwrap();
+        let cancel=manager.clone();
+        let events=Channel::new(move |body|{
+            if body.deserialize::<Value>().unwrap()["phase"]=="正在等候創作工作室釋放 GPU…" {
+                cancel.chat_cancelled.store(true,Ordering::Release);
+            }
+            Ok(())
+        });
+        let turn=Turn{id,question:Some("等待時取消".into()),path:PathBuf::new(),system:"測試".into(),
+            context:2048,limit:100,layers:None,cpu_moe:None,automatic:false,thinking:false,knowledge_id:None};
+        assert_eq!(generate(&manager,turn,events).unwrap(),"cancelled");
+        assert_eq!(chat::messages(&file,id).unwrap().last().unwrap().finish,"cancelled");
+        assert!(!manager.cancelled.load(Ordering::Acquire));
+        assert!(manager.exclusive.try_lock().is_ok());
+        assert!(manager.gpu.try_lock().is_err());
+        drop(studio);
+        assert!(manager.gpu.try_lock().is_ok());
+    }
+
     #[test]
     fn preferences_cannot_modify_a_database_that_still_needs_upgrade() {
         let path=std::env::temp_dir().join(format!("nexa-prefs-{}-{}.sqlite3",std::process::id(),

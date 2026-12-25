@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
@@ -175,10 +175,14 @@ async function main() {
     assert.equal((await history(repeatId))[2].content, second)
     assert.equal((await history(editId))[0].content, edited)
 
-    console.log(JSON.stringify({ model: model.name, id, repeatId, editId,
+    const report = JSON.stringify({ model: model.name, id, repeatId, editId,
       formats: Object.keys(markers), answer, passed: true,
       manual: ['實際挑檔與拖放', '附件送出範圍提示', '重產及編輯按鈕', '720×520 視窗', '重開程式', '桌面與商店回歸'],
-    }, null, 2))
+    }, null, 2)
+    const dir = new URL('../docs/testing/0.6.0/', import.meta.url)
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(new URL('gate1-' + Date.now() + '.json', dir), report + '\n', { flag: 'wx' })
+    console.log(report)
   } finally {
     await browser.close()
   }

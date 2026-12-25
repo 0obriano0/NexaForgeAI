@@ -1,5 +1,5 @@
 #[path = "runtime/job.rs"]
-mod job;
+pub(crate) mod job;
 #[path = "runtime/stream.rs"]
 mod stream;
 use std::sync::atomic::{AtomicBool, Ordering};

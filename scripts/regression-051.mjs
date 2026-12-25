@@ -51,6 +51,7 @@ try{
   }finally{await control('cancel').catch(()=>{})}
  }
  console.log(results)
- fs.writeFileSync('docs/testing/0.5.1/'+tag+'.json',JSON.stringify(results,null,2)+'\n',{flag:'wx'})
+ fs.mkdirSync('docs/testing/0.6.0',{recursive:true})
+ fs.writeFileSync('docs/testing/0.6.0/'+tag+'-'+Date.now()+'.json',JSON.stringify(results,null,2)+'\n',{flag:'wx'})
  assert(results.every(t=>t.pass))
 }finally{await call('engine_stop').catch(()=>{});await browser.close()}

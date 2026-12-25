@@ -153,6 +153,8 @@ impl Agent {
         if t.mode=="read" { return reading::answer(self,m,t,batch,stop) }
         let mut data=batch.edit_data()?;
         let mut request=t.clone();
+        let literal=failure.is_none() && crate::patches::uses_literal_replacement(&request.prompt);
+        if literal {data["localized"]=serde_json::json!(true);}
         if let Some(error)=failure {
             data["test_failure"]=serde_json::json!({"attempt":t.attempts,"latest_result":error});
             if data["localized"]!=true {
@@ -163,7 +165,11 @@ impl Agent {
         if data["localized"]==true {
             let viewed=crate::patches::coverage(&request.prompt,&data)?;
             self.update(stop,|s|{
-                let note=format!("已掃描完整檔案。模型定位修改時只查看：{}。其餘內容由程式保留。",viewed.join("、"));
+                let note=if literal {
+                    format!("已逐字核對完整檔案。待批准的取代位置：{}。其餘位元組不變。",viewed.join("、"))
+                } else {
+                    format!("已掃描完整檔案。模型定位修改時只查看：{}。其餘內容由程式保留。",viewed.join("、"))
+                };
                 s.steps.push(note.clone());
                 s.edit_scope=note.clone();
                 s.answer=note;

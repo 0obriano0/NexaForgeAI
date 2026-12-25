@@ -70,7 +70,7 @@ fn load(m: &Shared, model: Model, restart: bool, cancel: &AtomicBool) -> Result<
 
 pub fn infer(m: &Shared, model: &str, system: &str, prompt: &str, cancel: &AtomicBool) -> Result<String, String> {
     let _guard = m.exclusive.try_lock().map_err(|_| "另一項推理工作正在執行。")?;
-    if cancel.load(Ordering::Acquire) { return Err(CANCELLED.into()); }
+    let Some(_gpu)=m.wait_gpu(cancel,|| {})? else {return Err(CANCELLED.into())};
     m.cancelled.store(false, Ordering::Release);
     let library = m.library()?;
     let model = library.models.into_iter().find(|m| same_path(&m.path, Path::new(model)))

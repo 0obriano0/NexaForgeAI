@@ -1,0 +1,12 @@
+{
+  "busy": false,
+  "result": {
+    "finish": "stop",
+    "phases": [
+      "正在驗證並載入模型…",
+      "正在生成回覆…"
+    ]
+  },
+  "answer": "2 + 3 = 5",
+  "status": "ready"
+}

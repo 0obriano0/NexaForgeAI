@@ -1,0 +1,13 @@
+{
+  "busy": true,
+  "result": {
+    "finish": "stop",
+    "phases": [
+      "正在等候創作工作室釋放 GPU…",
+      "正在驗證並載入模型…",
+      "正在生成回覆…"
+    ]
+  },
+  "answer": "2 + 3 = 5",
+  "status": "ready"
+}
