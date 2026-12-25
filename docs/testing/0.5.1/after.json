@@ -1,0 +1,40 @@
+[
+  {
+    "name": "meeting.md",
+    "sha256": "beea4a44a239392420235e32ef0eef3d7306d8146b5b9e4696ac0d1753991c23",
+    "state": "done",
+    "error": "",
+    "answer": "根據 meeting.md 的內容，待辦事項如下：\n\n1. 負責人：林雨晴，期限：3 月 5 日前，內容：確認場地合約。 (meeting.md:6)\n2. 負責人：陳柏宇，期限：3 月 9 日前，內容：寄出報名頁修改稿。 (meeting.md:34)\n3. 負責人：黃詩涵，期限：3 月 14 日前，內容：向廠商下訂展架。 (meeting.md:62)\n4. 負責人：周子昂，期限：3 月 18 日前，內容：完成志工排班表。 (meeting.md:89)\n\n讀取來源：meeting.md:1–91、meeting.md:7、meeting.md:34、meeting.md:61、meeting.md:88",
+    "sources": [
+      "meeting.md:1–91",
+      "meeting.md:7",
+      "meeting.md:34",
+      "meeting.md:61",
+      "meeting.md:88"
+    ],
+    "read": [
+      "已讀 meeting.md:1–91（完整文字，共 3629 位元組）"
+    ],
+    "pass": true
+  },
+  {
+    "name": "app.toml",
+    "sha256": "b7ef4900e5b9660b22ebea423f6dbde8f30063e07e92973ba8352f932b86973d",
+    "state": "error",
+    "error": "無法完整確認 app.toml 的修改範圍。指定行號的原文與錨點不符。 請指定檔名、區段、函式、行號或貼上原文，再分次重試。",
+    "answer": "無法完整確認 app.toml 的修改範圍。指定行號的原文與錨點不符。 請指定檔名、區段、函式、行號或貼上原文，再分次重試。",
+    "sources": [
+      "app.toml:1–154",
+      "app.toml:5",
+      "app.toml:17",
+      "app.toml:26",
+      "app.toml:27",
+      "app.toml:29",
+      "app.toml:30"
+    ],
+    "read": [
+      "已讀 app.toml:1–154（完整文字，共 2161 位元組）"
+    ],
+    "pass": false
+  }
+]

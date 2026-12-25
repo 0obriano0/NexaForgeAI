@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Bot, FolderOpen, Play, ShieldCheck } from 'lucide-vue-next'
-import { type AgentMode, type AgentTask, maxAgentAttempts, useAgent, validAgentTimeout } from '../stores/agent'
+import { agentLineDiff, type AgentMode, type AgentTask, maxAgentAttempts, useAgent, validAgentTimeout } from '../stores/agent'
 import { useInference } from '../stores/inference'
 import '../agent.css'
 
@@ -31,7 +31,17 @@ const canStart = computed(() => ready.value && !agent.active && !!agent.status?.
 const modes = { read: '唯讀', edit: '允許提案', check: '執行檢查' }
 const states: Record<AgentTask['state'], string> = {
   running: '執行中', paused: '已暫停', approval: '等待批准', cancelled: '已取消', done: '已完成', error: '失敗',
+  partial: '部分完成',
 }
+const answer = computed(() => {
+  const task = displayed.value
+  const text = task?.answer ?? ''
+  if (task?.state !== 'partial') return { notice: '', body: text }
+  const paragraphEnd = text.search(/\r?\n\s*\r?\n/)
+  const boundary = paragraphEnd >= 0 ? paragraphEnd : text.search(/\r?\n/)
+  return boundary >= 0 ? { notice: text.slice(0, boundary), body: text.slice(boundary).trimStart() }
+    : { notice: text || '這項任務只完成了一部分。', body: '' }
+})
 const proposals = computed(() => {
   const task = agent.active
   const pending = task?.pending
@@ -43,35 +53,27 @@ const executions = computed(() => {
   return [{ id: task.id, ...task.execution, attempts: task.attempts ?? 0, timeoutSeconds: task.timeoutSeconds }]
 })
 
-type DiffRow = { before?: number; after?: number; kind: 'same' | 'removed' | 'added'; text: string }
-const diff = computed(() => {
-  const proposal = proposals.value[0]?.pending
-  const lines = (text: string | null | undefined) => text ? text.split('\n') : []
-  const before = lines(proposal?.before), after = lines(proposal?.after)
-  const rows: DiffRow[] = []
-  const width = after.length + 1
-  const coarse = (before.length + 1) * width > 250_000
-  const matches = !coarse && before.length && after.length ? new Uint32Array((before.length + 1) * width) : undefined
-  if (matches) {
-    for (let i = before.length - 1; i >= 0; i--) {
-      for (let j = after.length - 1; j >= 0; j--) {
-        matches[i * width + j] = before[i] === after[j] ? 1 + matches[(i + 1) * width + j + 1]
-          : Math.max(matches[(i + 1) * width + j], matches[i * width + j + 1])
-      }
-    }
-  }
-  let i = 0, j = 0
-  while (i < before.length || j < after.length) {
-    if (i < before.length && j < after.length && before[i] === after[j]) {
-      rows.push({ before: i + 1, after: j + 1, kind: 'same', text: before[i++] }); j++
-    } else if (i < before.length && (!matches || j === after.length || matches[(i + 1) * width + j] >= matches[i * width + j + 1])) {
-      rows.push({ before: i + 1, kind: 'removed', text: before[i++] })
-    } else {
-      rows.push({ after: j + 1, kind: 'added', text: after[j++] })
-    }
-  }
-  return { rows, coarse }
+const before = computed(() => proposals.value[0]?.pending.before ?? null)
+const after = computed(() => proposals.value[0]?.pending.after ?? null)
+const diff = computed(() => agentLineDiff(before.value, after.value))
+const diffPageSize = 120
+const diffOffset = ref(0)
+const visibleDiff = computed(() => diff.value.entries.slice(diffOffset.value, diffOffset.value + diffPageSize))
+const showEndings = ref(false)
+const showFullContents = ref(false)
+
+watch(() => proposals.value[0]?.pending.key, () => {
+  diffOffset.value = 0
+  showEndings.value = false
+  showFullContents.value = false
 })
+
+function lineEnding(text: string) {
+  if (text.endsWith('\r\n')) return 'CRLF'
+  if (text.endsWith('\n')) return 'LF'
+  if (text.endsWith('\r')) return 'CR'
+  return '無換行'
+}
 
 watch(models, entries => {
   if (!entries.some(item => item.path === model.value)) model.value = entries[0]?.path ?? ''
@@ -99,7 +101,7 @@ async function undo(id: string, confirmCreated: string[] = []) {
   undoError.value = ''
   await agent.control(id, 'undo', { confirmCreated })
   undoError.value = agent.error
-  if (!undoError.value && agent.status?.tasks.find(task => task.id === id)?.restored) undoDialog.value?.close()
+  undoDialog.value?.close()
 }
 
 async function prepareUndo(task: AgentTask) {
@@ -209,13 +211,30 @@ function modelName(path: string) {
       <h2>{{ proposal.pending.kind === 'delete' ? '刪除檔案' : proposal.pending.before === null ? '新增檔案' : '修改檔案' }}提案</h2>
       <code class="agent-proposal-path">{{ proposal.pending.path }}</code>
       <p>行號依序為修改前、修改後。− 代表移除，+ 代表新增。</p>
-      <p v-if="diff.coarse">差異較大，以下完整列出無法逐行對齊的原文與新內容。</p>
-      <div class="agent-diff" tabindex="0" role="region" aria-label="檔案逐行差異">
-        <div v-for="(row, index) in diff.rows" :key="index" class="agent-diff-line" :data-kind="row.kind">
-          <span>{{ row.before }}</span><span>{{ row.after }}</span><span aria-hidden="true">{{ row.kind === 'removed' ? '−' : row.kind === 'added' ? '+' : ' ' }}</span><code>{{ row.text.replace(/\r$/, '␍') }}</code>
-        </div>
-        <p v-if="!diff.rows.length">沒有文字行。</p>
+      <p v-if="diff.coarse">部分區段無法逐行對齊，該區段會分別列出原文與新內容。</p>
+      <label class="agent-diff-option"><input v-model="showEndings" type="checkbox" />顯示換行符號</label>
+      <div :key="diffOffset" class="agent-diff" tabindex="0" role="region" aria-label="檔案逐行差異">
+        <template v-for="(row, index) in visibleDiff" :key="diffOffset + index">
+          <div v-if="row.kind === 'gap'" class="agent-diff-gap">略過 {{ row.count }} 行未變更內容</div>
+          <div v-else class="agent-diff-line" :data-kind="row.kind">
+            <span>{{ row.before }}</span><span>{{ row.after }}</span><span aria-hidden="true">{{ row.kind === 'removed' ? '−' : row.kind === 'added' ? '+' : ' ' }}</span>
+            <code>{{ row.text.replace(/(?:\r\n|\n|\r)$/, '') }}<small v-if="showEndings" class="agent-line-ending">{{ lineEnding(row.text) }}</small></code>
+          </div>
+        </template>
+        <p v-if="!diff.entries.length">沒有文字行。</p>
       </div>
+      <div v-if="diff.entries.length > diffPageSize" class="agent-actions" aria-label="差異分頁">
+        <button type="button" class="button" :disabled="diffOffset === 0" @click="diffOffset -= diffPageSize">上一頁差異</button>
+        <span>{{ diffOffset + 1 }}–{{ Math.min(diffOffset + diffPageSize, diff.entries.length) }} / {{ diff.entries.length }}</span>
+        <button type="button" class="button" :disabled="diffOffset + diffPageSize >= diff.entries.length" @click="diffOffset += diffPageSize">下一頁差異</button>
+      </div>
+      <details class="agent-full-diff" @toggle="showFullContents = ($event.target as HTMLDetailsElement).open">
+        <summary>展開完整內容</summary>
+        <template v-if="showFullContents">
+          <p>修改前</p><pre tabindex="0" aria-label="修改前完整內容">{{ before === null ? '檔案不存在' : before || '空檔案' }}</pre>
+          <p>修改後</p><pre tabindex="0" aria-label="修改後完整內容">{{ after === null ? '檔案不存在' : after || '空檔案' }}</pre>
+        </template>
+      </details>
       <p v-if="proposal.pending.kind === 'delete'">這次批准只適用於上方檔案的刪除。</p>
       <p v-else-if="proposal.mode === 'check'">這次批准只套用上方修正。再次執行檢查仍須另行批准。</p>
       <p v-else>可允許這次任務後續寫入。每次刪除檔案仍須另外確認。</p>
@@ -232,6 +251,7 @@ function modelName(path: string) {
         <div v-if="displayed" class="agent-detail-heading">
           <h2>任務詳情</h2><span class="agent-state" :data-state="displayed.state">{{ states[displayed.state] }}</span>
         </div>
+        <p v-if="answer.notice" class="agent-partial-notice" role="status" aria-label="部分完成說明">{{ answer.notice }}</p>
         <p v-if="displayed" class="agent-task-prompt">{{ displayed.prompt }}</p>
         <p v-if="displayed" class="agent-task-meta">{{ modelName(displayed.model) }} · {{ displayed.root }} · {{ modes[displayed.mode ?? 'read'] || '唯讀' }}</p>
 
@@ -239,12 +259,18 @@ function modelName(path: string) {
         <ol v-if="(displayed?.mode ?? mode) === 'check'" class="agent-plan"><li>核對指令與工作位置，等待批准</li><li>執行檢查並呈現結果</li><li>失敗時由本機模型提出修正，重試前再次確認</li></ol>
         <ol v-else class="agent-plan"><li>列出資料夾中的檔案</li><li>搜尋並讀取與任務相關的內容</li><li>{{ (displayed?.mode ?? mode) === 'edit' ? '由本機模型整理修改提案，等待批准' : '由本機模型整理回答與來源' }}</li></ol>
         <template v-if="displayed">
-          <div v-if="(displayed.changes ?? 0) > 0 || displayed.restored" class="agent-restore">
-            <p>{{ displayed.restored ? '已還原變更' : `已套用 ${displayed.changes} 筆變更` }}</p>
+          <section v-if="(displayed.changes ?? 0) > 0 || displayed.restored || displayed.restoredFiles?.length || displayed.restorePending?.length" class="agent-restore" aria-label="還原結果">
+            <p>{{ displayed.restored ? '已還原變更' : `原任務套用 ${displayed.changes ?? 0} 筆變更` }}</p>
+            <template v-if="displayed.restoredFiles?.length">
+              <h3>已還原</h3><ul aria-label="已還原檔案"><li v-for="(path, index) in displayed.restoredFiles" :key="index">{{ path }}</li></ul>
+            </template>
+            <template v-if="displayed.restorePending?.length">
+              <h3>尚未還原</h3><ul aria-label="尚未還原檔案" aria-live="polite"><li v-for="(reason, index) in displayed.restorePending" :key="index">{{ reason }}</li></ul>
+            </template>
             <p v-if="!displayed.restored && agent.status?.root !== displayed.root">如要還原，請重新選擇此任務的工作資料夾。</p>
-            <button v-if="agent.canUndo(displayed)" type="button" class="button" :disabled="!ready" @click="prepareUndo(displayed)">還原變更</button>
-            <p v-if="undoError" class="agent-error" role="alert">{{ undoError }}</p>
-          </div>
+            <button v-if="agent.canUndo(displayed)" type="button" class="button" :disabled="!ready" @click="prepareUndo(displayed)">{{ displayed.restorePending?.length || displayed.restoredFiles?.length || undoError ? '重試還原' : '還原變更' }}</button>
+            <p v-if="undoError && !displayed.restorePending?.includes(undoError)" class="agent-error" role="alert">{{ undoError }}</p>
+          </section>
           <h2>執行步驟</h2>
           <ol v-if="displayed.steps.length" class="agent-steps"><li v-for="(step, index) in displayed.steps" :key="index">{{ step }}</li></ol>
           <p v-else>尚無步驟紀錄。</p>
@@ -259,8 +285,8 @@ function modelName(path: string) {
             <p v-else>尚無檢查輸出。</p>
           </template>
           <h2>回答</h2>
-          <p v-if="displayed.answer" class="agent-answer">{{ displayed.answer }}</p>
-          <p v-else>尚無回答。</p>
+          <p v-if="answer.body" class="agent-answer">{{ answer.body }}</p>
+          <p v-else-if="!answer.notice">尚無回答。</p>
           <h2>來源</h2>
           <ul v-if="displayed.sources.length" class="agent-sources"><li v-for="(source, index) in displayed.sources" :key="index">{{ source }}</li></ul>
           <p v-else>沒有來源紀錄。</p>

@@ -72,7 +72,10 @@ fn parse(answer: &str) -> Result<Vec<Edit>, String> {
 }
 
 pub fn changes(m: &Shared, model: &str, request: &str, data: &Value, stop: &AtomicBool) -> Result<Vec<Edit>, String> {
-    let prompt = json!({"request":request,"workspace":data}).to_string();
+    // Full snapshots are retained by Rust for byte-level verification.
+    let mut excerpt=data.clone();
+    if let Some(object)=excerpt.as_object_mut(){object.remove("originals");object.remove("localized");}
+    let prompt = json!({"request":request,"workspace":excerpt}).to_string();
     let answer = agent_model::infer(m, model, SYSTEM, &prompt, stop)?;
     if stop.load(Ordering::Acquire) { return Err("修改提案已中斷。".into()); }
     parse(&answer)

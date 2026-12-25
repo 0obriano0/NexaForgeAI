@@ -118,7 +118,7 @@ try{
         console.log(name,result.code,result.seconds,result.pass,result.reason||'')
       }
     }finally{
-      fs.writeFileSync('docs/testing/0.5.0/'+(recheck?'repair-':'bench-')+kind+'-'+stamp+'.json',JSON.stringify({name,digest,scores},null,2)+'\n',{flag:'wx'})
+      fs.writeFileSync('docs/testing/0.5.1/'+(recheck?'repair-':'bench-')+kind+'-'+stamp+'.json',JSON.stringify({name,digest,scores},null,2)+'\n',{flag:'wx'})
       await call('engine_stop')
     }
   }

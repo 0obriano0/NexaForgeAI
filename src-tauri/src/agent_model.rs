@@ -90,7 +90,7 @@ pub fn infer(m: &Shared, model: &str, system: &str, prompt: &str, cancel: &Atomi
     if cancel.load(Ordering::Acquire) || result.as_deref() == Ok("cancelled") {
         return Err(CANCELLED.into());
     }
-    result?;
+    if result?=="length" { return Err("本機模型已達回覆上限，請縮小查詢或分項提問。".into()); }
     if answer.trim().is_empty() { return Err("本機模型沒有傳回正式回答。".into()); }
     Ok(answer)
 }

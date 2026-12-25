@@ -1,0 +1,12 @@
+{
+  "partial": "179",
+  "retry": "240",
+  "longEdit": "178",
+  "version": "0.5.1",
+  "models": 7,
+  "agentTasks": 240,
+  "bases": 8,
+  "webviewOffline": true,
+  "historyVerified": true,
+  "fixtureDenied": true
+}

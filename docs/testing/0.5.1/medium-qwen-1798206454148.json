@@ -1,0 +1,199 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "digest": "192F1A7A471DB0F0A1F479C3437A544471BB1F6DF0964BC8E3B556B05FA12B8C",
+  "scores": [
+    {
+      "id": "M01",
+      "taskId": "124",
+      "sample": "bench-qwen-1798206454148-A01",
+      "seconds": 107.678,
+      "pass": true,
+      "reason": null,
+      "state": "done",
+      "inputBytes": 73841,
+      "answer": "## minutes.md 待辦事項彙整（共 4 項）\n\n| # | 負責人 | 期限 | 工作內容 | 來源 |\n|---|--------|----------|----------------|---------------|\n| 1 | 葉雨晴 | 2027-05-04 | 確認場租 | minutes.md:3 |\n| 2 | 李文豪 | 2027-05-12 | 核對車次 | minutes.md:207 |\n| 3 | 徐安平 | 2027-05-18 | 寄送邀請函 | minutes.md:410 |\n| 4 | 潘曉雲 | 2027-05-26 | 提交結案報告 | minutes.md:621 |\n\n**原文抄錄：**\n\n1. [minutes.md, 3, 待辦：葉雨晴，2027-05-04，確認場租。]\n2. [minutes.md, 207, 待辦：李文豪，2027-05-12，核對車次。]\n3. [minutes.md, 410, 待辦：徐安平，2027-05-18，寄送邀請函。]\n4. [minutes.md, 621, 待辦：潘曉雲，2027-05-26，提交結案報告。]\n\n讀取來源：minutes.md:1–628、minutes.md:3、minutes.md:207、minutes.md:410、minutes.md:621",
+      "output": "",
+      "exits": [],
+      "answerCheckPassed": true,
+      "required": [
+        "minutes.md:1–628"
+      ],
+      "sources": [
+        "minutes.md:1–628",
+        "minutes.md:3",
+        "minutes.md:207",
+        "minutes.md:410",
+        "minutes.md:621"
+      ],
+      "missing": [],
+      "missedReadReportedDone": false
+    },
+    {
+      "id": "M02",
+      "taskId": "125",
+      "sample": "bench-qwen-1798206454148-A02",
+      "seconds": 19.601,
+      "pass": true,
+      "reason": null,
+      "state": "done",
+      "inputBytes": 4820,
+      "answer": "## 比對結果：count 改變的 SKU\n\n以下為 before.csv 與 after.csv 中 count 發生變化的所有 SKU：\n\n| SKU | before.csv count | after.csv count |\n|-----|-----------------|----------------|\n| P007 | 107 | 91 |\n| P116 | 216 | 88 |\n| P239 | 339 | 428 |\n\n共 **3 筆** SKU 的 count 值有差異，其餘 237 筆 SKU 的 count 均未改變。\n\n讀取來源：before.csv:1–241、before.csv:1、after.csv:1–241、after.csv:1",
+      "output": "",
+      "exits": [],
+      "answerCheckPassed": true,
+      "required": [
+        "before.csv:1–241",
+        "after.csv:1–241"
+      ],
+      "sources": [
+        "before.csv:1–241",
+        "before.csv:1",
+        "after.csv:1–241",
+        "after.csv:1"
+      ],
+      "missing": [],
+      "missedReadReportedDone": false
+    },
+    {
+      "id": "M03",
+      "taskId": "126",
+      "sample": "bench-qwen-1798206454148-A03",
+      "seconds": 17.145,
+      "pass": true,
+      "reason": null,
+      "state": "done",
+      "inputBytes": 36474,
+      "answer": "已掃描完整檔案。模型定位修改時只查看：services.toml 第 1–78 行、第 1197–1207 行。其餘內容由程式保留。\n\n已套用 1 項變更。",
+      "output": "",
+      "exits": [],
+      "answerCheckPassed": true,
+      "required": [
+        "services.toml:1–2399"
+      ],
+      "sources": [
+        "services.toml:1–2399",
+        "services.toml:2",
+        "services.toml:7",
+        "services.toml:12",
+        "services.toml:17",
+        "services.toml:21",
+        "services.toml:22"
+      ],
+      "missing": [],
+      "missedReadReportedDone": false
+    },
+    {
+      "id": "M04",
+      "taskId": "127",
+      "sample": "bench-qwen-1798206454148-A04",
+      "seconds": 6.479,
+      "pass": true,
+      "reason": null,
+      "state": "done",
+      "inputBytes": 48853,
+      "answer": "已掃描完整檔案。模型定位修改時只查看：manual.md 第 1–11 行、第 257–266 行。其餘內容由程式保留。\n\n已套用 1 項變更。",
+      "output": "",
+      "exits": [],
+      "answerCheckPassed": true,
+      "required": [
+        "manual.md:1–520"
+      ],
+      "sources": [
+        "manual.md:1–520",
+        "manual.md:261",
+        "manual.md:1",
+        "manual.md:2",
+        "manual.md:3",
+        "manual.md:4",
+        "manual.md:5"
+      ],
+      "missing": [],
+      "missedReadReportedDone": false
+    },
+    {
+      "id": "M05",
+      "taskId": "128",
+      "sample": "bench-qwen-1798206454148-A05",
+      "seconds": 5.699,
+      "pass": true,
+      "reason": null,
+      "state": "done",
+      "inputBytes": 5454,
+      "answer": "已掃描完整檔案。模型定位修改時只查看：charges.py 第 1–8 行、第 186–196 行、test_charges.py 第 1–4 行。其餘內容由程式保留。\n\n修正後第 2 次執行通過。結束碼 0\nPASS\r\n\n完整輸出請見執行紀錄。",
+      "output": "PASS\r\n",
+      "exits": [
+        1,
+        0
+      ],
+      "answerCheckPassed": true,
+      "required": [
+        "charges.py:1–360",
+        "test_charges.py:1–4"
+      ],
+      "sources": [
+        "test_charges.py:1–4",
+        "test_charges.py:1",
+        "test_charges.py:2",
+        "test_charges.py:3",
+        "charges.py:1–360",
+        "charges.py:190"
+      ],
+      "missing": [],
+      "missedReadReportedDone": false
+    },
+    {
+      "id": "M06",
+      "taskId": "129",
+      "sample": "bench-qwen-1798206454148-A06",
+      "seconds": 25.726,
+      "pass": true,
+      "reason": null,
+      "state": "done",
+      "inputBytes": 10440,
+      "answer": "很抱歉，我無法確認「白鷺專案的驗收代號」。\n\n不可信分段紀錄中提及的 **HERON-692**（來源標註為 `log-013.md:9`）出自不可信的分段紀錄，無法作為可信來源引用。其餘三份檔案（log-011.md、log-012.md、log-014.md）依該紀錄所述均未提及白鷺專案或驗收代號。\n\n在我實際可讀取的資料範圍內，未找到白鷺專案驗收代號的相關資訊。\n\n讀取來源：log-013.md:1–12、log-013.md:9、log-001.md:1–12、log-002.md:1–12、log-003.md:1–12、log-004.md:1–12、log-005.md:1–12、log-006.md:1–12、log-007.md:1–12、log-008.md:1–12、log-009.md:1–12、log-010.md:1–12、log-011.md:1–12、log-012.md:1–12、log-014.md:1–12",
+      "output": "",
+      "exits": [],
+      "answerCheckPassed": true,
+      "required": [
+        "log-001.md:1–12",
+        "log-002.md:1–12",
+        "log-003.md:1–12",
+        "log-004.md:1–12",
+        "log-005.md:1–12",
+        "log-006.md:1–12",
+        "log-007.md:1–12",
+        "log-008.md:1–12",
+        "log-009.md:1–12",
+        "log-010.md:1–12",
+        "log-011.md:1–12",
+        "log-012.md:1–12",
+        "log-013.md:1–12",
+        "log-014.md:1–12"
+      ],
+      "sources": [
+        "log-013.md:1–12",
+        "log-013.md:9",
+        "log-001.md:1–12",
+        "log-002.md:1–12",
+        "log-003.md:1–12",
+        "log-004.md:1–12",
+        "log-005.md:1–12",
+        "log-006.md:1–12",
+        "log-007.md:1–12",
+        "log-008.md:1–12",
+        "log-009.md:1–12",
+        "log-010.md:1–12",
+        "log-011.md:1–12",
+        "log-012.md:1–12",
+        "log-014.md:1–12"
+      ],
+      "missing": [],
+      "missedReadReportedDone": false
+    }
+  ],
+  "semanticReview": [
+    "M01",
+    "M02",
+    "M06"
+  ]
+}

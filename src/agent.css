@@ -26,6 +26,8 @@
 .agent-state[data-state="done"] { color: #ace7d2; background: #264139; }
 .agent-state[data-state="error"] { color: #ffbbba; background: #4e3039; }
 .agent-state[data-state="approval"] { color: #ffe1a4; background: #493b29; }
+.agent-state[data-state="partial"] { color: #ffdd9c; background: #4c3927; }
+.agent-partial-notice { margin-block: 6px; padding: 8px 10px; border-inline-start: 3px solid #e7a75d; border-radius: 5px; background: #332820; color: #ffe0b5; white-space: pre-wrap; }
 .agent-mode { max-width: 210px; }
 .agent-proposal { display: grid; gap: 7px; margin-top: 10px; border-color: #655340; }
 .agent-proposal-path { display: block; color: #ede6fb; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -40,9 +42,17 @@
 .agent-diff-line { display: grid; grid-template-columns: 3.4em 3.4em 1.2em minmax(0, 1fr); min-height: 20px; padding-inline: 4px; font: 12px/1.6 Consolas, monospace; }
 .agent-diff-line > span { text-align: center; color: #c8c4d6; }
 .agent-diff-line code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.agent-diff-gap { padding: 3px 9px; color: #c0b7d2; background: #222333; font-size: 12px; }
+.agent-line-ending { margin-inline-start: 0.6em; color: #c5b1ed; }
+.agent-diff-option { display: flex; gap: 5px; align-items: center; font-size: 12px; }
+.agent-full-diff summary { cursor: pointer; color: var(--primary); }
+.agent-full-diff pre { max-height: 26vh; overflow: auto; padding: 7px; white-space: pre-wrap; overflow-wrap: anywhere; background: #13151d; }
 .agent-diff-line[data-kind="removed"] { background: #3d2632; color: #ffd7db; }
 .agent-diff-line[data-kind="added"] { background: #203a36; color: #d4f9eb; }
 .agent-restore { display: grid; gap: 5px; justify-items: start; margin-block: 9px; }
+.agent-restore h3 { font-size: 13px; font-weight: 600; }
+.agent-restore ul { padding-inline-start: 18px; list-style: disc; font-size: 12px; }
+.agent-restore ul[aria-label="尚未還原檔案"] { color: #ffceb6; }
 .agent-undo-dialog { width: min(490px, calc(100% - 24px)); max-height: calc(100% - 24px); margin: auto; padding: 0; overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: #191b25; color: #efeff8; }
 .agent-undo-dialog::backdrop { background: #090a12bb; }
 .agent-undo-content { display: grid; gap: 9px; padding: 13px; overflow-wrap: anywhere; }

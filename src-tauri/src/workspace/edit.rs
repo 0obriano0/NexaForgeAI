@@ -43,7 +43,14 @@ fn info<T: Default>(file: &File, class: i32) -> Result<T> {
     Ok(out)
 }
 
-fn file_error(err: io::Error) -> String { format!("工作資料夾檔案操作失敗：{err}") }
+fn file_error(err: io::Error) -> String {
+    match err.raw_os_error() {
+        Some(32 | 33) => format!("檔案正被占用。請關閉使用此檔案的程式後重試。（{err}）"),
+        Some(5) => format!("存取遭拒。請確認檔案可寫，且沒有其他程式占用，再重試。（{err}）"),
+        Some(112) => "磁碟空間不足，請先騰出空間後重試。".into(),
+        _ => format!("工作資料夾檔案操作失敗：{err}。請確認磁碟已連接且檔案可用後重試。"),
+    }
+}
 
 fn only_main_stream(file: &File) -> Result<()> {
     // FileStreamInfo returns a variable-length chain. Require exactly the
@@ -180,6 +187,13 @@ impl Drop for Temp {
     }
 }
 
+fn revision(file:&File)->Result<String> {
+    let id:IdInfo=info(file,18)?;
+    let b:BasicInfo=info(file,0)?;
+    if id.id==[0;16]||b.created<=0 {return Err("無法核對檔案身分。請改在本機磁碟上操作。".into())}
+    Ok(format!("{}:{:?}:{}:{}:{}",id.volume,id.id,b.created,b.modified,b.changed))
+}
+
 impl Workspace {
     pub fn identity(&self) -> Result<String> {
         let handle = self._grant._handles.last().ok_or(BAD_PATH)?;
@@ -194,11 +208,25 @@ impl Workspace {
         Ok(Target::open(self, relative)?.load(false)?.map(|(_, text)| text))
     }
 
+    pub(crate) fn revision_of(&self, relative:&str, expected:&str)->Result<String>{
+        let (file,text)=Target::open(self,relative)?.load(false)?.ok_or(CONFLICT)?;
+        if text!=expected {return Err(CONFLICT.into())}
+        revision(&file)
+    }
+
+    #[cfg(test)]
     pub fn replace(&self, relative: &str, expected: Option<&str>, next: Option<&str>) -> Result<()> {
+        self.replace_revision(relative,expected,next,None)
+    }
+
+    pub(crate) fn replace_revision(&self,relative:&str,expected:Option<&str>,next:Option<&str>,stamp:Option<&str>)->Result<()> {
         if let Some(next) = next { text_bytes(next)?; }
         let target = Target::open(self, relative)?;
         let current = target.load(true)?;
         if current.as_ref().map(|(_, content)| content.as_str()) != expected { return Err(CONFLICT.into()); }
+        if let Some(stamp)=stamp {
+            if revision(&current.as_ref().ok_or(CONFLICT)?.0)?!=stamp{return Err(CONFLICT.into())}
+        }
         if expected == next { return Ok(()); }
         match next {
             None => {

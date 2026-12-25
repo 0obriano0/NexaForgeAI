@@ -1,0 +1,40 @@
+[
+  {
+    "name": "meeting.md",
+    "sha256": "beea4a44a239392420235e32ef0eef3d7306d8146b5b9e4696ac0d1753991c23",
+    "state": "done",
+    "error": "",
+    "answer": "meeting.md:7：林雨晴，3 月 5 日前\nmeeting.md:34：陳柏宇，3 月 9 日前\nmeeting.md:61：黃詩涵，3 月 14 日前\nmeeting.md:88：周子昂，3 月 18 日前\n\n讀取來源：meeting.md:1–91、meeting.md:7、meeting.md:34、meeting.md:61、meeting.md:88",
+    "sources": [
+      "meeting.md:1–91",
+      "meeting.md:7",
+      "meeting.md:34",
+      "meeting.md:61",
+      "meeting.md:88"
+    ],
+    "read": [
+      "已讀 meeting.md:1–91（完整文字，共 3629 位元組）"
+    ],
+    "pass": true
+  },
+  {
+    "name": "app.toml",
+    "sha256": "b7ef4900e5b9660b22ebea423f6dbde8f30063e07e92973ba8352f932b86973d",
+    "state": "done",
+    "error": "",
+    "answer": "已掃描完整檔案。模型定位修改時只查看：app.toml 第 148–154 行。其餘內容由程式保留。\n\n已套用 1 項變更。",
+    "sources": [
+      "app.toml:1–154",
+      "app.toml:5",
+      "app.toml:17",
+      "app.toml:26",
+      "app.toml:27",
+      "app.toml:29",
+      "app.toml:30"
+    ],
+    "read": [
+      "已讀 app.toml:1–154（完整文字，共 2161 位元組）"
+    ],
+    "pass": true
+  }
+]

@@ -1,9 +1,74 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { invoke } from '@tauri-apps/api/core'
 import { expect, it, vi } from 'vitest'
-import { type AgentTask, useAgent } from '../src/stores/agent'
+import { agentLineDiff, type AgentTask, useAgent } from '../src/stores/agent'
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(), isTauri: () => true }))
+
+it('長檔保留實際原文及新行號，只帶出附近上下文，也能辨識換行差異', () => {
+  const original = Array.from({ length: 2_400 }, (_, index) => `設定 ${index + 1} = 原本的文字`)
+  const proposed = [...original]
+  proposed[1_175] = '設定 1176 = 新文字'
+  proposed.splice(1_580, 0, '額外設定')
+  const { entries, coarse } = agentLineDiff(original.join('\r\n'), proposed.join('\r\n'))
+  expect(coarse).toBe(false)
+  expect(entries.filter(row => row.kind === 'removed' || row.kind === 'added')).toEqual([
+    { before: 1176, kind: 'removed', text: '設定 1176 = 原本的文字\r\n' },
+    { after: 1176, kind: 'added', text: '設定 1176 = 新文字\r\n' },
+    { after: 1581, kind: 'added', text: '額外設定\r\n' },
+  ])
+  expect(entries).toContainEqual({ before: 1581, after: 1582, kind: 'same', text: '設定 1581 = 原本的文字\r\n' })
+  expect(entries.length).toBeLessThan(20)
+  expect(agentLineDiff('原文\r\n', '原文\n').entries).toEqual([
+    { before: 1, kind: 'removed', text: '原文\r\n' },
+    { after: 1, kind: 'added', text: '原文\n' },
+  ])
+  expect(agentLineDiff('原文', '原文\r').entries).toHaveLength(2)
+})
+
+it('部分完成可還原，還原失敗立即重新讀取已還原與尚未還原的檔案，並允許重試', async () => {
+  setActivePinia(createPinia())
+  const agent = useAgent()
+  const backend = vi.mocked(invoke)
+  const task: AgentTask = {
+    id: 'partial', root: 'E:\\fixture', prompt: '修改合成樣本', model: 'fixture.gguf',
+    state: 'partial', steps: [], answer: '未完整處理。', error: '', sources: [], changes: 2,
+    created: ['created.txt'], restoredFiles: [], restorePending: [],
+  }
+  backend.mockReset()
+  backend.mockImplementation(async command => {
+    if (command === 'agent_status') return { root: task.root, tasks: [structuredClone(task)] }
+    if (command !== 'agent_control') return
+    if (!task.restoredFiles?.length) {
+      task.restoredFiles = ['created.txt']
+      task.restorePending = ['busy.txt：檔案使用中']
+      throw Error('尚未完全還原。')
+    }
+    task.restoredFiles = ['created.txt', 'busy.txt']
+    task.restorePending = []
+    task.restored = true
+  })
+  vi.useFakeTimers()
+  try {
+    agent.monitor()
+    await vi.advanceTimersByTimeAsync(500)
+    const latest = () => agent.status!.tasks[0]
+    expect(agent.active).toBeUndefined()
+    expect(agent.canUndo(latest())).toBe(true)
+    await agent.control(task.id, 'undo')
+    expect(backend.mock.calls.some(([command]) => command === 'agent_control')).toBe(false)
+    await agent.control(task.id, 'undo', { confirmCreated: task.created })
+    expect(agent.error).toBe('尚未完全還原。')
+    expect(latest()).toMatchObject({ restoredFiles: ['created.txt'], restorePending: ['busy.txt：檔案使用中'] })
+    expect(agent.canUndo(latest())).toBe(true)
+    await agent.control(task.id, 'undo', { confirmCreated: task.created })
+    expect(latest()).toMatchObject({ restored: true, restoredFiles: ['created.txt', 'busy.txt'], restorePending: [] })
+    expect(agent.canUndo(latest())).toBe(false)
+  } finally {
+    agent.dispose()
+    vi.useRealTimers()
+  }
+})
 
 it('使用原生授權、以模型路徑開始和控制單一任務，重新進入後讀回歷史', async () => {
   setActivePinia(createPinia())

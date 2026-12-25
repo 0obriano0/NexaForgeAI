@@ -1,6 +1,7 @@
 mod knowledge;
 mod runner;
 mod agent;
+mod patches;
 mod propose;
 mod agent_model;
 mod workspace;

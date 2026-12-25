@@ -11,12 +11,73 @@ export function validAgentTimeout(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 3 && value <= 120
 }
 
+type DiffRow = { before?: number; after?: number; kind: 'same' | 'removed' | 'added'; text: string }
+type DiffEntry = DiffRow | { kind: 'gap'; count: number }
+
+export function agentLineDiff(original: string | null, proposed: string | null) {
+  const lines = (value: string | null) => value?.match(/[^\r\n]*(?:\r\n|\n|\r)|[^\r\n]+$/g) ?? []
+  const before = lines(original), after = lines(proposed)
+  const rows: DiffRow[] = []
+  let i = 0, j = 0
+  let endBefore = before.length, endAfter = after.length
+  function appendContext() {
+    rows.push({ before: i + 1, after: j + 1, kind: 'same', text: before[i] })
+    i++
+    j++
+  }
+  while (i < endBefore && j < endAfter && before[i] === after[j]) appendContext()
+  while (endBefore > i && endAfter > j && before[endBefore - 1] === after[endAfter - 1]) {
+    endBefore--
+    endAfter--
+  }
+
+  let coarse = false
+  while (i < endBefore || j < endAfter) {
+    if (i < endBefore && j < endAfter && before[i] === after[j]) {
+      appendContext()
+      continue
+    }
+
+    // Search a bounded window for the next equal line, then resume linear scanning.
+    let cutBefore = endBefore, cutAfter = endAfter
+    if (i < endBefore && j < endAfter) {
+      let found = false
+      for (let distance = 1; distance <= 32 && !found; distance++) {
+        for (let skipBefore = Math.ceil(distance / 2); skipBefore <= distance; skipBefore++) {
+          const skipAfter = distance - skipBefore
+          const pairs = [[i + skipBefore, j + skipAfter], [i + skipAfter, j + skipBefore]]
+          const match = pairs.find(([a, b]) => a < endBefore && b < endAfter && before[a] === after[b])
+          if (match) { [cutBefore, cutAfter] = match; found = true; break }
+        }
+      }
+      if (!found && (endBefore - i > 1 || endAfter - j > 1)) coarse = true
+    }
+    while (i < cutBefore) rows.push({ before: i + 1, kind: 'removed', text: before[i++] })
+    while (j < cutAfter) rows.push({ after: j + 1, kind: 'added', text: after[j++] })
+  }
+  while (i < before.length) appendContext()
+
+  const entries: DiffEntry[] = []
+  for (let start = 0; start < rows.length;) {
+    if (rows[start].kind !== 'same') { entries.push(rows[start++]); continue }
+    let end = start + 1
+    while (end < rows.length && rows[end].kind === 'same') end++
+    const left = start > 0 ? Math.min(3, end - start) : 0
+    const right = end < rows.length ? Math.min(3, end - start - left) : 0
+    entries.push(...rows.slice(start, start + left))
+    if (end - start > left + right) entries.push({ kind: 'gap', count: end - start - left - right })
+    entries.push(...rows.slice(end - right, end))
+    start = end
+  }
+  return { entries, coarse }
+}
+
 export type AgentTask = {
   id: string
   root: string
   prompt: string
   model: string
-  state: 'running' | 'paused' | 'approval' | 'cancelled' | 'done' | 'error'
+  state: 'running' | 'paused' | 'approval' | 'cancelled' | 'done' | 'partial' | 'error'
   steps: string[]
   answer: string
   error: string
@@ -26,6 +87,8 @@ export type AgentTask = {
   allowWrites?: boolean
   changes?: number
   restored?: boolean
+  restoredFiles?: string[]
+  restorePending?: string[]
   created?: string[]
   command?: string
   timeoutSeconds?: number
@@ -86,13 +149,12 @@ export const useAgent = defineStore('agent', () => {
     pending.value = true
     error.value = ''
     try {
-      const result = await work()
-      if (reading) await reading
-      await refresh()
-      return result
+      return await work()
     } catch (cause) {
       error.value = errorText(cause, fallback)
     } finally {
+      if (reading) await reading
+      await refresh()
       pending.value = false
     }
   }
@@ -116,7 +178,7 @@ export const useAgent = defineStore('agent', () => {
 
   function canUndo(task: AgentTask) {
     return !active.value && !!status.value?.root && status.value.root === task.root && !task.restored
-      && (task.changes ?? 0) > 0 && ['done', 'cancelled', 'error'].includes(task.state)
+      && ((task.changes ?? 0) > 0 || !!task.restorePending?.length) && ['done', 'partial', 'cancelled', 'error'].includes(task.state)
   }
 
   function control(id: string, action: AgentAction, options: { key?: string; confirmCreated?: string[] } = {}) {

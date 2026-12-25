@@ -1,0 +1,36 @@
+[
+  {
+    "name": "meeting.md",
+    "sha256": "beea4a44a239392420235e32ef0eef3d7306d8146b5b9e4696ac0d1753991c23",
+    "state": "done",
+    "error": "",
+    "answer": "根據提供的資料，meeting.md 中的待辦事項如下：\n\n*   **負責人：** 林雨晴\n    **期限：** 3 月 5 日前\n    **內容：** 確認場地合約 (meeting.md, 第 7 行)\n\n*   **負責人：** 陳柏宇\n    **期限：** 3 月 9 日前\n    **內容：** 寄出報名頁修改稿 (meeting.md, 第 34 行)\n\n讀取來源：meeting.md:5–49、meeting.md:7、meeting.md:34",
+    "sources": [
+      "meeting.md:5–49",
+      "meeting.md:7",
+      "meeting.md:34"
+    ],
+    "read": [
+      "已讀 meeting.md:5–49（共 91 行，單檔節錄上限 1800 位元組）"
+    ],
+    "pass": false
+  },
+  {
+    "name": "app.toml",
+    "sha256": "b7ef4900e5b9660b22ebea423f6dbde8f30063e07e92973ba8352f932b86973d",
+    "state": "error",
+    "error": "沒有可套用的提案或超過單次八項上限。",
+    "answer": "",
+    "sources": [
+      "app.toml:3–108",
+      "app.toml:5",
+      "app.toml:17",
+      "app.toml:26",
+      "app.toml:27"
+    ],
+    "read": [
+      "已讀 app.toml:3–108（共 154 行，單檔節錄上限 1800 位元組）"
+    ],
+    "pass": false
+  }
+]

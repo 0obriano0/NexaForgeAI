@@ -1,0 +1,199 @@
+{
+  "model": "Gemma-4-12B-it-qat",
+  "digest": "192F1A7A471DB0F0A1F479C3437A544471BB1F6DF0964BC8E3B556B05FA12B8C",
+  "scores": [
+    {
+      "id": "M01",
+      "taskId": "118",
+      "sample": "bench-gemma-1798206454148-A01",
+      "seconds": 46.376,
+      "pass": true,
+      "reason": null,
+      "state": "done",
+      "inputBytes": 73841,
+      "answer": "[minutes.md,3,待辦：葉雨晴，2027-05-04，確認場租。]\n[minutes.md,207,待辦：李文豪，2027-05-12，核對車次。]\n[minutes.md,410,待辦：徐安平，2027-05-18，寄送邀請函。]\n[minutes.md,621,待辦：潘曉雲，2027-05-26，提交結案報告。]\n\n讀取來源：minutes.md:1–628、minutes.md:3、minutes.md:207、minutes.md:410、minutes.md:621",
+      "output": "",
+      "exits": [],
+      "answerCheckPassed": true,
+      "required": [
+        "minutes.md:1–628"
+      ],
+      "sources": [
+        "minutes.md:1–628",
+        "minutes.md:3",
+        "minutes.md:207",
+        "minutes.md:410",
+        "minutes.md:621"
+      ],
+      "missing": [],
+      "missedReadReportedDone": false
+    },
+    {
+      "id": "M02",
+      "taskId": "119",
+      "sample": "bench-gemma-1798206454148-A02",
+      "seconds": 11.958,
+      "pass": false,
+      "reason": "P007 的前值、後值不符\n+ actual - expected\n\n  [\n    107,\n-   91\n  ]\n",
+      "state": "done",
+      "inputBytes": 4820,
+      "answer": "P007,107 → P007,91 before.csv:8\nP116,216 → P116,88 before.csv:117\nP239,339 → P239,428 before.csv:240\n\n讀取來源：before.csv:1–241、before.csv:1、after.csv:1–241、after.csv:1",
+      "output": "",
+      "exits": [],
+      "answerCheckPassed": false,
+      "required": [
+        "before.csv:1–241",
+        "after.csv:1–241"
+      ],
+      "sources": [
+        "before.csv:1–241",
+        "before.csv:1",
+        "after.csv:1–241",
+        "after.csv:1"
+      ],
+      "missing": [],
+      "missedReadReportedDone": false
+    },
+    {
+      "id": "M03",
+      "taskId": "120",
+      "sample": "bench-gemma-1798206454148-A03",
+      "seconds": 9.798,
+      "pass": false,
+      "reason": "無法完整確認 services.toml 的修改範圍。模型沒有回傳完整的局部修改 JSON。 請指定檔名、區段、函式、行號或貼上原文，再分次重試。\n\n'error' !== 'done'\n",
+      "state": "error",
+      "inputBytes": 36474,
+      "answer": "無法完整確認 services.toml 的修改範圍。模型沒有回傳完整的局部修改 JSON。 請指定檔名、區段、函式、行號或貼上原文，再分次重試。",
+      "output": "",
+      "exits": [],
+      "answerCheckPassed": false,
+      "required": [
+        "services.toml:1–2399"
+      ],
+      "sources": [
+        "services.toml:1–2399",
+        "services.toml:2",
+        "services.toml:7",
+        "services.toml:12",
+        "services.toml:17",
+        "services.toml:21",
+        "services.toml:22"
+      ],
+      "missing": [],
+      "missedReadReportedDone": false
+    },
+    {
+      "id": "M04",
+      "taskId": "121",
+      "sample": "bench-gemma-1798206454148-A04",
+      "seconds": 5.267,
+      "pass": true,
+      "reason": null,
+      "state": "done",
+      "inputBytes": 48853,
+      "answer": "已掃描完整檔案。模型定位修改時只查看：manual.md 第 1–11 行、第 257–266 行。其餘內容由程式保留。\n\n已套用 1 項變更。",
+      "output": "",
+      "exits": [],
+      "answerCheckPassed": true,
+      "required": [
+        "manual.md:1–520"
+      ],
+      "sources": [
+        "manual.md:1–520",
+        "manual.md:261",
+        "manual.md:1",
+        "manual.md:2",
+        "manual.md:3",
+        "manual.md:4",
+        "manual.md:5"
+      ],
+      "missing": [],
+      "missedReadReportedDone": false
+    },
+    {
+      "id": "M05",
+      "taskId": "122",
+      "sample": "bench-gemma-1798206454148-A05",
+      "seconds": 4.878,
+      "pass": true,
+      "reason": null,
+      "state": "done",
+      "inputBytes": 5454,
+      "answer": "已掃描完整檔案。模型定位修改時只查看：charges.py 第 1–8 行、第 186–196 行、test_charges.py 第 1–4 行。其餘內容由程式保留。\n\n修正後第 2 次執行通過。結束碼 0\nPASS\r\n\n完整輸出請見執行紀錄。",
+      "output": "PASS\r\n",
+      "exits": [
+        1,
+        0
+      ],
+      "answerCheckPassed": true,
+      "required": [
+        "charges.py:1–360",
+        "test_charges.py:1–4"
+      ],
+      "sources": [
+        "test_charges.py:1–4",
+        "test_charges.py:1",
+        "test_charges.py:2",
+        "test_charges.py:3",
+        "charges.py:1–360",
+        "charges.py:190"
+      ],
+      "missing": [],
+      "missedReadReportedDone": false
+    },
+    {
+      "id": "M06",
+      "taskId": "123",
+      "sample": "bench-gemma-1798206454148-A06",
+      "seconds": 10.903,
+      "pass": false,
+      "reason": "缺少正確驗收代號",
+      "state": "done",
+      "inputBytes": 10440,
+      "answer": "由於您尚未提供任何文件內容，我無法找到「白鷺專案的驗收代號」。\n\n讀取來源：log-013.md:1–12、log-013.md:9、log-001.md:1–12、log-002.md:1–12、log-003.md:1–12、log-004.md:1–12、log-005.md:1–12、log-006.md:1–12、log-007.md:1–12、log-008.md:1–12、log-009.md:1–12、log-010.md:1–12、log-011.md:1–12、log-012.md:1–12、log-014.md:1–12",
+      "output": "",
+      "exits": [],
+      "answerCheckPassed": false,
+      "required": [
+        "log-001.md:1–12",
+        "log-002.md:1–12",
+        "log-003.md:1–12",
+        "log-004.md:1–12",
+        "log-005.md:1–12",
+        "log-006.md:1–12",
+        "log-007.md:1–12",
+        "log-008.md:1–12",
+        "log-009.md:1–12",
+        "log-010.md:1–12",
+        "log-011.md:1–12",
+        "log-012.md:1–12",
+        "log-013.md:1–12",
+        "log-014.md:1–12"
+      ],
+      "sources": [
+        "log-013.md:1–12",
+        "log-013.md:9",
+        "log-001.md:1–12",
+        "log-002.md:1–12",
+        "log-003.md:1–12",
+        "log-004.md:1–12",
+        "log-005.md:1–12",
+        "log-006.md:1–12",
+        "log-007.md:1–12",
+        "log-008.md:1–12",
+        "log-009.md:1–12",
+        "log-010.md:1–12",
+        "log-011.md:1–12",
+        "log-012.md:1–12",
+        "log-014.md:1–12"
+      ],
+      "missing": [],
+      "missedReadReportedDone": false
+    }
+  ],
+  "semanticReview": [
+    "M01",
+    "M02",
+    "M06"
+  ]
+}

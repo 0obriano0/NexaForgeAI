@@ -104,35 +104,40 @@ impl Workspace {
     }
 
     pub fn list(&self) -> Result<Vec<String>> {
-        let mut files = Vec::new();
-        let mut remaining = MAX_ENTRIES;
-        self.walk(&self.root, "", 0, &mut remaining, &mut files)?;
-        files.sort_unstable();
-        Ok(files)
+        Ok(self.inventory()?.0)
     }
 
-    fn walk(&self, dir: &Path, relative: &str, depth: usize, remaining: &mut usize, files: &mut Vec<String>) -> Result<()> {
+    pub(crate) fn inventory(&self) -> Result<(Vec<String>,Vec<String>)> {
+        let mut skipped = Vec::new();
+        let mut files = Vec::new();
+        let mut remaining = MAX_ENTRIES;
+        self.walk(&self.root, "", 0, &mut remaining, &mut files, &mut skipped)?;
+        files.sort_unstable();
+        Ok((files,skipped))
+    }
+
+    fn walk(&self, dir: &Path, relative: &str, depth: usize, remaining: &mut usize, files: &mut Vec<String>, skipped:&mut Vec<String>) -> Result<()> {
         let _guards = DirectoryPins::open(dir)?;
         let mut entries = Vec::new();
         for item in fs::read_dir(dir).map_err(|_| "無法列出工作資料夾。")? {
-            if *remaining == 0 { break; }
+            if *remaining == 0 { skipped.push(format!("./{relative} 尚有未列出項目（掃描上限 2048 個項目）"));break; }
             *remaining -= 1;
-            let Ok(item) = item else { continue };
+            let Ok(item) = item else { skipped.push(format!("./{relative} 有項目無法列出"));continue };
             let Some(name) = item.file_name().to_str().filter(|s| safe_name(s)).map(str::to_owned) else { continue };
-            let Ok(meta) = fs::symlink_metadata(item.path()) else { continue };
+            let Ok(meta) = fs::symlink_metadata(item.path()) else { skipped.push(format!("./{relative}/{name} 全檔無法確認"));continue };
             if meta.file_attributes() & 0x400 == 0 { entries.push((name, item.path(), meta)); }
         }
         entries.sort_unstable_by(|a,b| a.0.cmp(&b.0));
         for (name, path, meta) in entries {
-            if files.len() == MAX_FILES { break; }
+            if files.len() == MAX_FILES { skipped.push(format!("./{relative} 還有未列出項目（最多列出 512 檔）"));break; }
             let subpath = if relative.is_empty() { name } else { format!("{relative}/{name}") };
-            if subpath.len() > MAX_RELATIVE_BYTES { continue; }
+            if subpath.len() > MAX_RELATIVE_BYTES { skipped.push(format!("{subpath} 路徑過長，全部略過"));continue; }
             if meta.is_dir() && depth < MAX_DEPTH && *remaining > 0 {
                 // A child may disappear or change during enumeration. Never follow it.
-                let _ = self.walk(&path, &subpath, depth + 1, remaining, files);
+                if self.walk(&path, &subpath, depth + 1, remaining, files,skipped).is_err(){skipped.push(format!("{subpath} 無法列出子目錄"));}
             } else if meta.is_file() && existing(&path, 1).is_ok_and(|f| f.is_some()) && verify_spelling(&path).is_ok() {
                 files.push(subpath);
-            }
+            } else { skipped.push(format!("{subpath} 全部略過（深度、掃描上限或檔案無法安全開啟）")); }
         }
         Ok(())
     }
