@@ -33,7 +33,7 @@ const create = useRoute().path === '/create'
     <div class="options">
       <RouterLink v-for="item in create ? creative : modes" :key="item.path" :to="item.path" @click.capture="item.path==='/chat' && !chats.busy && ($event.preventDefault(),chats.newChat(null))"
         :style="{'--accent':item.color}" :aria-label="item.title">
-        <div class="option-top"><component :is="item.icon"/><small v-if="item.path!=='/chat'">開發中</small><small v-else class="available">可使用</small></div>
+        <div class="option-top"><component :is="item.icon"/><small v-if="item.path!=='/chat' && item.path!=='/agent'">開發中</small><small v-else class="available">可使用</small></div>
         <h2>{{ item.title }}<ArrowUpRight/></h2>
         <p>{{ item.note }}</p>
       </RouterLink>

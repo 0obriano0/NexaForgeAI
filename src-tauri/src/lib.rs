@@ -1,3 +1,11 @@
+mod knowledge;
+mod runner;
+mod agent;
+mod propose;
+mod agent_model;
+mod workspace;
+mod documents;
+mod attachments;
 mod store;
 mod chat;
 mod backup;
@@ -163,6 +171,8 @@ pub fn run() {
                 *manager.backup_error.lock().unwrap()=Some(e);
             }
             app.manage(store::Store::new(&folder, manager.clone()));
+            app.manage(attachments::Drops::default());
+            app.manage(agent::Agent::new(folder.clone()));
             app.manage(manager);
             if !testing {
                 app.get_webview_window("main").ok_or("main window missing")?.show()?;
@@ -176,10 +186,26 @@ pub fn run() {
             library_tools::chat_export,library_tools::backup_list,library_tools::backup_restore,
             conversations::chat_nodes,conversations::chat_preferences,conversations::chat_put,
             conversations::chat_messages,conversations::chat_remove,conversations::chat_search,
+            knowledge::kb_list, knowledge::kb_create, knowledge::kb_import, knowledge::kb_refresh, knowledge::kb_fixture,
+            agent::agent_status, agent::agent_pick, agent::agent_begin, agent::agent_control, agent::agent_fixture,
+            attachments::attachment_pick, attachments::attachment_drop, attachments::attachment_fixture,
+            conversations::chat_fork,
             conversations::chat_send,conversations::chat_cancel,
             engine_info,engine_import,model_list,pick_gguf,engine_start,engine_stop,engine_status,engine_ask,engine_logs
         ])
+        .on_webview_event(|webview,event| {
+            if let tauri::WebviewEvent::DragDrop(tauri::DragDropEvent::Drop{paths,..})=event {
+                if webview.label()=="main" {
+                    webview.state::<attachments::Drops>().accept(paths);
+                }
+            }
+        })
         .on_window_event(|window,event| {
+            if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop{paths,..})=event {
+                if window.label()=="main" {
+                    window.state::<attachments::Drops>().accept(paths);
+                }
+            }
             if matches!(event,tauri::WindowEvent::Destroyed) && window.label()=="main" {
                 if let Some(manager)=window.try_state::<Shared>() { let _=manager.stop(); }
             }

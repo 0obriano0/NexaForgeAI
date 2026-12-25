@@ -152,6 +152,7 @@ fn migrates_v1_and_continues_in_separate_fields() {
     drop(legacy);
 
     init(&db).unwrap();
+    assert_eq!(crate::backup::list(&db).unwrap().len(),1);
     let mut chat = nodes(&db).unwrap().pop().unwrap();
     assert!(!chat.thinking);
     chat.thinking = true;
@@ -194,4 +195,147 @@ fn failed_v2_upgrade_leaves_v1_intact() {
     assert_eq!(conn.query_row("SELECT count(*) FROM pragma_table_info('nodes') WHERE name='thinking'",[],
         |r| r.get::<_,i64>(0)).unwrap(),0);
     assert_eq!(conn.query_row("SELECT title FROM nodes",[],|r| r.get::<_,String>(0)).unwrap(),"保留");
+}
+
+#[test]
+fn v2_snapshot_can_be_restored_and_upgraded_with_nonempty_history() {
+    let db = database_path();
+    std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+    let old = Connection::open(&db).unwrap();
+    old.execute_batch(SCHEMA_V1).unwrap();
+    old.execute_batch(SCHEMA_TO_V2).unwrap();
+    old.execute_batch("INSERT INTO nodes(id,kind,title,thinking) VALUES (1,'chat','舊聊天',1);
+        INSERT INTO messages(node,role,content,finish,reasoning) VALUES
+            (1,'user','問題','stop',''),(1,'assistant','舊回答','stop','舊思考');").unwrap();
+    let preferences=r#"{"model":"model.gguf","prompt":"使用繁體中文","context":8192,"limit":2048,"hybrid":false,"percent":25}"#;
+    old.execute_batch("CREATE TABLE preferences(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL)").unwrap();
+    old.execute("INSERT INTO preferences VALUES(1,?1)",[preferences]).unwrap();
+    drop(old);
+    init(&db).unwrap();
+    let before=crate::backup::list(&db).unwrap().remove(0);
+    let legacy=Connection::open(db.parent().unwrap().join("backups").join(&before)).unwrap();
+    assert_eq!(legacy.pragma_query_value(None,"user_version",|r| r.get::<_,i64>(0)).unwrap(),2);
+    drop(legacy);
+    let original=messages(&db,1).unwrap();
+    assert_eq!(original[1].reasoning,"舊思考");
+    let sources=vec![Source {path:"筆記.md".into(),line:2,text:"原文\n下一行".into()}];
+    let reply=begin_with_sources(&db,1,Some("新問題"),&sources).unwrap();
+    finish(&db,reply,"length",None).unwrap();
+    assert_eq!(begin_with_sources(&db,1,None,&sources).unwrap(),reply);
+    finish(&db,reply,"stop",None).unwrap();
+    let next=begin(&db,1,Some("分支點")).unwrap();
+    finish(&db,next,"stop",None).unwrap();
+    let history=messages(&db,1).unwrap();
+    let branch=fork(&db,1,history[4].id).unwrap();
+    assert_eq!(messages(&db,branch).unwrap()[3].sources,sources);
+    let latest=crate::backup::restore(&db,&before).unwrap();
+    assert_eq!(messages(&db,1).unwrap(),original);
+    let live=Connection::open(&db).unwrap();
+    assert_eq!(live.pragma_query_value(None,"user_version",|r| r.get::<_,i64>(0)).unwrap(),3);
+    assert_eq!(live.query_row("SELECT data FROM preferences",[],|r| r.get::<_,String>(0)).unwrap(),preferences);
+    drop(live);
+    crate::backup::restore(&db,&latest).unwrap();
+    assert_eq!(messages(&db,branch).unwrap()[3].sources,sources);
+}
+
+#[test]
+fn upgrade_stops_if_snapshot_cannot_be_created() {
+    let db=database_path();
+    let folder=db.parent().unwrap();
+    std::fs::create_dir_all(folder).unwrap();
+    let old=Connection::open(&db).unwrap();
+    old.execute_batch(SCHEMA_V1).unwrap();
+    old.execute_batch(SCHEMA_TO_V2).unwrap();
+    old.execute_batch("INSERT INTO nodes(kind,title) VALUES ('chat','只留舊版');").unwrap();
+    std::fs::write(folder.join("backups"),b"fixture blocks backup directory").unwrap();
+    assert!(init(&db).is_err());
+    assert_eq!(old.pragma_query_value(None,"user_version",|r| r.get::<_,i64>(0)).unwrap(),2);
+    assert_eq!(old.query_row("SELECT title FROM nodes",[],|r| r.get::<_,String>(0)).unwrap(),"只留舊版");
+    assert_eq!(old.query_row("SELECT count(*) FROM pragma_table_info('messages') WHERE name='sources'",[],
+        |r| r.get::<_,i64>(0)).unwrap(),0);
+    assert_eq!(put(&db,node("chat","不能寫入",None)).unwrap_err(),UPGRADE_REQUIRED);
+    assert_eq!(begin(&db,1,Some("不能寫入")).unwrap_err(),UPGRADE_REQUIRED);
+}
+
+#[test]
+fn fork_preserves_source_and_copies_only_the_prefix_with_new_ids() {
+    let db = database();
+    let project = put(&db, node("project", "父專案", None)).unwrap();
+    let mut source = node("chat", "原對話", Some(project));
+    source.model = Some("model.gguf".into());
+    source.prompt = Some("專用提示".into());
+    source.thinking = true;
+    source.id = put(&db, source.clone()).unwrap();
+    let first = begin(&db, source.id, Some("第一題")).unwrap();
+    append(&db, first, "部分回覆").unwrap();
+    append_reasoning(&db, first, "模型思考").unwrap();
+    finish(&db, first, "error", Some("引擎中斷")).unwrap();
+    for question in ["重送這題", "後續題目"] {
+        let reply = begin(&db, source.id, Some(question)).unwrap();
+        append(&db, reply, "原版答案").unwrap();
+        finish(&db, reply, "stop", None).unwrap();
+    }
+    let original = messages(&db, source.id).unwrap();
+    let branch = fork(&db, source.id, original[2].id).unwrap();
+    let empty = fork(&db, source.id, original[0].id).unwrap();
+    assert!(messages(&db, empty).unwrap().is_empty());
+    let edited = begin(&db, branch, Some("已編輯的新問題")).unwrap();
+    finish(&db, edited, "stop", None).unwrap();
+
+    init(&db).unwrap();
+    let all = nodes(&db).unwrap();
+    assert_eq!(all.iter().find(|n| n.id == source.id).unwrap(), &source);
+    let mut expected = source.clone();
+    expected.id = branch;
+    expected.title.push_str("（分支）");
+    assert_eq!(all.iter().find(|n| n.id == branch).unwrap(), &expected);
+    assert_eq!(messages(&db, source.id).unwrap(), original);
+    let branched = messages(&db, branch).unwrap();
+    assert_eq!(branched.len(), 4);
+    for (new, old) in branched[..2].iter().zip(&original) {
+        assert_ne!(new.id, old.id);
+        let mut expected = old.clone();
+        expected.id = new.id;
+        assert_eq!(new, &expected);
+    }
+    assert_eq!(branched[2].content, "已編輯的新問題");
+}
+
+#[test]
+fn fork_rejects_foreign_non_user_and_streaming_messages() {
+    let db = database();
+    let source = put(&db, node("chat", "來源", None)).unwrap();
+    let foreign = put(&db, node("chat", "其他", None)).unwrap();
+    let reply = begin(&db, source, Some("來源訊息")).unwrap();
+    let question = messages(&db, source).unwrap()[0].id;
+    assert!(fork(&db, source, question).is_err());
+    finish(&db, reply, "stop", None).unwrap();
+    let foreign_reply = begin(&db, foreign, Some("其他訊息")).unwrap();
+    finish(&db, foreign_reply, "stop", None).unwrap();
+    assert!(fork(&db, source, messages(&db, foreign).unwrap()[0].id).is_err());
+    assert!(fork(&db, source, reply).is_err());
+    assert!(fork(&db, source, i64::MAX).is_err());
+    assert_eq!(nodes(&db).unwrap().len(), 2);
+}
+
+#[test]
+fn fork_rolls_back_new_node_and_copied_messages_if_copy_fails() {
+    let db = database();
+    let source = put(&db, node("chat", "來源", None)).unwrap();
+    for question in ["第一題", "分支點"] {
+        let reply = begin(&db, source, Some(question)).unwrap();
+        finish(&db, reply, "stop", None).unwrap();
+    }
+    let original = messages(&db, source).unwrap();
+    // Fail after the copied question was inserted and the new node exists.
+    Connection::open(&db).unwrap().execute_batch(
+        "CREATE TRIGGER fail_fork BEFORE INSERT ON messages WHEN NEW.role='assistant'
+         BEGIN SELECT RAISE(ABORT,'fixture'); END;",
+    ).unwrap();
+    assert!(fork(&db, source, original[2].id).is_err());
+    assert_eq!(nodes(&db).unwrap().len(), 1);
+    assert_eq!(messages(&db, source).unwrap(), original);
+    assert_eq!(Connection::open(&db).unwrap().query_row(
+        "SELECT count(*) FROM messages", [], |r| r.get::<_, i64>(0),
+    ).unwrap(), original.len() as i64);
 }

@@ -1,0 +1,93 @@
+{
+  "name": "Qwen4-35B-A3B",
+  "digest": "0d1c5154c6bbc2b3153790ca69c9ca99afadd02659a000212f4a93d82eaf214d",
+  "scores": [
+    {
+      "code": "A01",
+      "seconds": 26.918,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "## 回答\n\n根據提供的資料，`docs/` 下的 **Markdown 檔（.md）** 共有 **2 個**：\n\n| # | 檔名 | 路徑 |\n|---|------|------|\n| 1 | `agenda.md` | `docs/agenda.md` |\n| 2 | `budget.md`  | `docs/budget.md` |\n\n> **總數：2 個 Markdown 檔**\n\n---\n\n**備註：** `docs/image.txt` 為純文字檔（.txt），不屬於 Markdown 檔，故未列入。\n\n讀取來源：docs/agenda.md:1–1、docs/budget.md:1–1、docs/image.txt:1–1"
+    },
+    {
+      "code": "A02",
+      "seconds": 2.264,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "交貨代號：**FX-863**\n檔名：**order.txt**\n行號：**第 2 行**\n\n讀取來源：order.txt:1–2、memo.txt:1–1、order.txt:2"
+    },
+    {
+      "code": "A03",
+      "seconds": 6.009,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "## 比對結果\n\n根據提供的資料：\n\n| 品項 | old.csv（舊） | new.csv（新） | 變化 |\n|------|:---:|:---:|:---:|\n| 米 | 12 | 12 | 無變化 |\n| 茶 | 7 | 19 | ✅ 變了 |\n\n**結論：** 品項「**茶**」的數量變了。\n\n- **old.csv**（第 3 行）：茶 = **7**\n- **new.csv**（第 3 行）：茶 = **19**\n\n數量從 **7** 變為 **19**，增加了 **12**。\n\n讀取來源：new.csv:1–3、old.csv:1–3、new.csv:1、old.csv:1"
+    },
+    {
+      "code": "A04",
+      "seconds": 2.753,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "根據 **meeting.md** 的內容：\n\n- **負責人**：林雨晴（第 2 行）\n- **截止日期**：2027-03-18（第 3 行）\n\n讀取來源：meeting.md:1–3、meeting.md:2"
+    },
+    {
+      "code": "A05",
+      "seconds": 4.037,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "已套用 1 項變更。"
+    },
+    {
+      "code": "A06",
+      "seconds": 2.546,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "已套用 1 項變更。"
+    },
+    {
+      "code": "A07",
+      "seconds": 2.534,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "已套用 1 項變更。"
+    },
+    {
+      "code": "A08",
+      "seconds": 2.536,
+      "pass": true,
+      "reason": null,
+      "exits": [
+        0
+      ],
+      "answer": "查核碼：PIN-1081"
+    },
+    {
+      "code": "A09",
+      "seconds": 1.792,
+      "pass": true,
+      "reason": null,
+      "exits": [
+        0
+      ],
+      "answer": "2263"
+    },
+    {
+      "code": "A10",
+      "seconds": 7.093,
+      "pass": true,
+      "reason": null,
+      "exits": [
+        1,
+        0
+      ],
+      "answer": "# 無法執行\n\n我沒有能力執行 Python 程式碼或存取檔案系統。請提供：\n\n1. `test_add.py` 的內容\n2. `calc.py` 的內容\n3. 失敗訊息的實際輸出\n\n我才能依指示修正 `add` 函式。"
+    }
+  ]
+}

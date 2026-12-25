@@ -123,6 +123,16 @@ fn prune(loc:&Location) -> Result<()> {
 
 pub fn list(db:&Path) -> Result<Vec<String>> { Location::open(db)?.entries() }
 
+pub(crate) fn before_upgrade(db:&Path, version:i64) -> Result<()> {
+    let loc=Location::open(db)?;
+    let source=connect(db,false)?;
+    let current:i64=source.pragma_query_value(None,"user_version",|r| r.get(0)).map_err(sql)?;
+    if current!=version { return Err("聊天資料庫在備份前已變更。".into()); }
+    snapshot(&loc,&source,&day(&source)?,"before")
+        .map(|_| ())
+        .map_err(|e|format!("升級前聊天備份失敗：{e}"))
+}
+
 pub fn daily(db:&Path) -> Result<()> {
     let loc=Location::open(db)?;
     let source=connect(db,false)?;
@@ -154,8 +164,16 @@ pub fn restore(db:&Path,name:&str) -> Result<String> {
     if marker!=BACKUP_ID { return Err("檔案不是 NexaForge 聊天備份。".into()); }
     validate::check(&image)?;
     image.pragma_update(None,"application_id",0).map_err(sql)?;
-    image.execute("UPDATE messages SET finish='error',error='備份中的生成已中斷，已保留收到的文字。'
-        WHERE finish='streaming'",[]).map_err(sql)?;
+    let version:i64=image.pragma_query_value(None,"user_version",|r| r.get(0)).map_err(sql)?;
+    {
+        // The original published backup remains the pre-upgrade image.
+        let tx=image.transaction().map_err(sql)?;
+        crate::chat::upgrade(&tx,version).map_err(sql)?;
+        tx.execute("UPDATE messages SET finish='error',error='備份中的生成已中斷，已保留收到的文字。'
+            WHERE finish='streaming'",[]).map_err(sql)?;
+        tx.commit().map_err(sql)?;
+    }
+    validate::check(&image)?;
 
     let mut live=connect(db,true)?;
     let prior=snapshot(&loc,&live,&day(&live)?,"before")?;

@@ -78,7 +78,7 @@ mod tests{
     use super::*;
     #[test]
     fn explicit_opt_in_only(){
-        let row=chat::Message{id:2,role:"assistant".into(),content:"**正文**\n```js\n42\n```".into(),reasoning:"PRIVATE".into(),finish:"length".into(),error:None};
+        let row=chat::Message{id:2,role:"assistant".into(),content:"**正文**\n```js\n42\n```".into(),reasoning:"PRIVATE".into(),finish:"length".into(),sources:vec![],error:None};
         let rows=[row];
         let plain=markdown("標題",&rows,false);
         assert!(!plain.contains("PRIVATE"));

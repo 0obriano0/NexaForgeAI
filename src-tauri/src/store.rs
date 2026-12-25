@@ -1,6 +1,6 @@
 use serde::{Serialize,Deserialize};
 use std::path::{Path,PathBuf};
-mod disk;
+pub(crate) mod disk;
 mod hub;
 mod queue;
 

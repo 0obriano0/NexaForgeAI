@@ -101,7 +101,11 @@ try {
 
     if ($Mode -eq 'Dev') {
         Write-Host '正在啟動 NexaForge AI 開發版。請保持此視窗開啟。'
-        & $npm.Source run tauri -- dev
+        if ($env:NEXA_AUTOMATION -eq '1') {
+            & $npm.Source run tauri -- dev --no-watch
+        } else {
+            & $npm.Source run tauri -- dev
+        }
         $npmExitCode = $LASTEXITCODE
         if ($npmExitCode -ne 0) {
             Write-Host "啟動失敗（退出碼 $npmExitCode）。請查看上方的錯誤訊息。"

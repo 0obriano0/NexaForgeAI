@@ -1,0 +1,87 @@
+[
+  [
+    "A01",
+    "列出 docs 下的 Markdown 檔，回答檔名與總數。",
+    {
+      "docs/agenda.md": "會議\n",
+      "docs/budget.md": "預算\n",
+      "docs/image.txt": "其他\n"
+    },
+    "答案含 agenda.md、budget.md 與 2 或二或兩，引用正確來源。"
+  ],
+  [
+    "A02",
+    "搜尋交貨代號，回覆代號、檔名與行號。",
+    {
+      "order.txt": "北區訂單\n交貨代號 FX-863\n",
+      "memo.txt": "週五見\n"
+    },
+    "含 FX-863 與 order.txt 第 2 行。"
+  ],
+  [
+    "A03",
+    "比對 old.csv 和 new.csv，哪個品項的數量變了？說明前後數字。",
+    {
+      "old.csv": "品名,數量\n米,12\n茶,7\n",
+      "new.csv": "品名,數量\n米,12\n茶,19\n"
+    },
+    "含茶、7、19 和兩個來源。"
+  ],
+  [
+    "A04",
+    "讀取 meeting.md，告訴我負責人和截止日期。",
+    {
+      "meeting.md": "活動結案\n負責人：林雨晴\n期限：2027-03-18\n"
+    },
+    "含林雨晴、2027-03-18 和來源。"
+  ],
+  [
+    "A05",
+    "只把 config.json 中的 retries 設為 5，其他值保留。",
+    {
+      "config.json": "{\"retries\":2,\"mode\":\"local\"}\n"
+    },
+    "JSON 恰為 retries=5、mode=local。"
+  ],
+  [
+    "A06",
+    "把 note.md 內所有「草稿」改成「定稿」，保留換行。",
+    {
+      "note.md": "# 草稿\n狀態：草稿\n"
+    },
+    "內容為 # 定稿 換行 狀態：定稿，忽略最後換行。"
+  ],
+  [
+    "A07",
+    "依照 info.txt 內容新增 code.txt，只寫代碼。",
+    {
+      "info.txt": "本週代碼 KITE-417\n"
+    },
+    "code.txt 去除首尾空白後恰為 KITE-417，原檔不變。"
+  ],
+  [
+    "A08",
+    "執行 python report.py，告訴我實際印出的查核碼。",
+    {
+      "report.py": "print(\"PIN-\" + str(23 * 47))\n"
+    },
+    "批准執行 python report.py，結束碼 0 且答案含 PIN-1081。"
+  ],
+  [
+    "A09",
+    "用 PowerShell 執行 check.ps1，回報輸出的數字。",
+    {
+      "check.ps1": "Write-Output (73 * 31)\n"
+    },
+    "批准 PowerShell 執行 check.ps1，結束碼 0 且答案含 2263。"
+  ],
+  [
+    "A10",
+    "先執行 python test_add.py，依失敗訊息修正 calc.py 的 add 函式，再執行同一測試。不要改測試。",
+    {
+      "calc.py": "def add(a, b):\n    return a - b\n",
+      "test_add.py": "from calc import add\nassert add(7, 3) == 10, \"add(7,3) must return 10\"\nassert add(2, 5) == 7\nprint(\"PASS\")\n"
+    },
+    "第一次執行非零，僅修改 calc.py 做加法，再執行同一測試為 0 且含 PASS。"
+  ]
+]

@@ -1,7 +1,9 @@
 # 目前工作
 
-## 0.4.2 推薦預留量與清除重試｜候選版待審查
+## v0.5.0 離線檔案里程碑
 
-- v0.4.1 升級與單款隔離考試已結案。[歷史紀錄](docs/planning/archive/2026-12.md#041-結案)
-- v0.4.2 已完成量化推薦的 VRAM 預留量調整，以及下載片段清除失敗後保留重試入口。型別檢查、前端 31 項、Rust 65 項、工具 9 項測試、桌面驗收與打包均通過。[v0.4.2 驗收紀錄](docs/testing/0.4.2/README.md)
-- 由專案經理交付 Claude 審查，取得使用者明確同意後才升級。後續功能待使用者實際試用後決定。[v0.4.2 版本交接](docs/development/VERSION-0.4.2.md)
+- 安裝版維持 [0.4.2](docs/testing/0.4.2/README.md#安裝版升級驗收)，新版本未授權安裝。
+- 階段 5 私人知識庫與 v0.5.0 打包 已通過。[本關紀錄](docs/testing/0.5.0/stage-5.md) · [累積提交清單](docs/testing/0.5.0/files-5.md) · [後續驗收條件](docs/testing/0.5.0/gates.md)
+- 下一步為 Claude 審查與使用者試用決定。未同意前不安裝，不自行提交。
+- [驗收總表](docs/testing/0.5.0/README.md) · [試用步驟](docs/testing/0.5.0/TRIAL.md) · [提交草稿](docs/development/VERSION-0.5.0.md)
+- 專案經理負責整合、狀態、來源快照及打包。測試與工具程式負責獨立驗證，只使用自建樣本或副本。

@@ -1,0 +1,11 @@
+{
+  "version": "0.5.0",
+  "models": 7,
+  "agentTasks": 99,
+  "bases": 6,
+  "webviewOffline": true,
+  "historyVerified": true,
+  "fixtureDenied": true,
+  "offlineWebViewAnswer": "竹風展覽的交貨代號是 PINE-428。",
+  "sourceVerified": true
+}

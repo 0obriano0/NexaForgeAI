@@ -37,7 +37,7 @@ fn inspect_handle(file:&File,dir:bool)->Result<HandleInfo> {
     }
     Ok(info)
 }
-fn normal(s:&str)->bool {
+pub(crate) fn normal(s:&str)->bool {
     let stem=s.split('.').next().unwrap_or("").trim_end().to_ascii_uppercase();
     !s.is_empty() && !s.ends_with([' ','.']) && !s.chars().any(|c| c.is_control() || r#"\/:*?"<>|"#.contains(c))
         && !matches!(stem.as_str(),"CON"|"PRN"|"NUL"|"AUX"|"CONIN$"|"CONOUT$"|"CLOCK$")
@@ -54,10 +54,10 @@ fn local(root:&Path)->Result<()> {
     }
     Ok(())
 }
-struct Dirs(Vec<File>);
+pub(crate) struct Dirs(Vec<File>);
 impl Dirs {
-    fn new()->Self {Self(Vec::new())}
-    fn walk(&mut self,path:&Path,create:bool)->Result<PathBuf> {
+    pub(crate) fn new()->Self {Self(Vec::new())}
+    pub(crate) fn walk(&mut self,path:&Path,create:bool)->Result<PathBuf> {
         local(path)?;
         let mut closest=PathBuf::new();
         for dir in path.ancestors().collect::<Vec<_>>().into_iter().rev() {
@@ -80,7 +80,7 @@ impl Dirs {
         Ok(closest)
     }
 }
-fn existing(path:&Path,share:u32)->Result<Option<File>> {
+pub(crate) fn existing(path:&Path,share:u32)->Result<Option<File>> {
     match File::options().read(true).share_mode(share).custom_flags(NO_FOLLOW).open(path) {
         Ok(f)=>{inspect_handle(&f,false)?;Ok(Some(f))}
         Err(e) if e.kind()==io::ErrorKind::NotFound=>Ok(None),

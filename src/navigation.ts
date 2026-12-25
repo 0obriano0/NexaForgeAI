@@ -11,7 +11,7 @@ export const primary = [
 ]
 export const modes = [
   { title:'AI 對話', path:'/chat', icon:MessagesSquare, note:'問問題、整理想法與撰寫內容', color:'#aa99ff' },
-  { title:'AI Agent', path:'/agent', icon:Bot, note:'規劃步驟，分工完成任務', color:'#70b6ff' },
+  { title:'AI Agent', path:'/agent', icon:Bot, note:'搜尋工作資料夾，以本機模型回答並附來源', color:'#70b6ff' },
   { title:'程式工作室', path:'/code', icon:SquareTerminal, note:'閱讀、撰寫與檢查程式碼', color:'#60d9c0' },
 ]
 export const creative = [

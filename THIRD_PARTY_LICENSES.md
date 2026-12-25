@@ -18,6 +18,7 @@
 | 作業系統提供 | [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)、[NVIDIA 驅動與 NVML](https://developer.nvidia.com/management-library-nvml)、[Vulkan Loader](https://github.com/KhronosGroup/Vulkan-Loader) | 依本機安裝版本的原廠條款，未重新散布這些執行環境 |
 | 本機 HTTP、Windows 程序、雜湊、敏感資訊遮蔽 | [reqwest](https://crates.io/crates/reqwest)、[windows-sys](https://crates.io/crates/windows-sys)、[sha2](https://crates.io/crates/sha2)、[regex](https://crates.io/crates/regex) | MIT 或 Apache-2.0 |
 | Markdown 與型別 | [markdown-it](https://github.com/markdown-it/markdown-it)、[@types/markdown-it](https://www.npmjs.com/package/@types/markdown-it) | MIT |
+| 離線 PDF 與 DOCX 文字擷取 | [lopdf](https://crates.io/crates/lopdf)、[quick-xml](https://crates.io/crates/quick-xml)、[zip](https://crates.io/crates/zip) | MIT |
 
 ## 本機另備，不隨安裝檔散布
 
@@ -48,3 +49,14 @@
 ## 0.4.1 下載驗收
 
 [Qwen 原廠模型](https://huggingface.co/Qwen/Qwen3.5-9B)和 [Unsloth Qwen3.5-9B Q4_K_M 轉檔](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf)均標示 Apache-2.0。實際下載的對話 GGUF 留在共用庫，未下載 mmproj，不隨應用程式散布。[模型 ID、固定版本、大小與指紋](docs/testing/0.4.1/model.json)
+
+## 0.5.0 文件擷取
+
+直接使用的 lopdf、zip、quick-xml 見上表。依本機 Cargo 套件清單核對本版新增的間接套件，來源為 crates.io，版本與校驗碼見 [Cargo.lock](src-tauri/Cargo.lock)。
+
+- MIT 或 Apache-2.0 包括 aes、arbitrary、block-padding、cbc、cipher、core_detect、cpubits、derive_arbitrary、ecb、inout、md-5、multiversion_no_op、rangemap、simdutf8、stringprep、unicode-bidi、weezl。
+- nom 採 MIT。tinyvec 可選 Zlib、Apache-2.0 或 MIT。
+- alloc-no-stdlib、alloc-stdlib 採 BSD-3-Clause。brotli-decompressor 標為 BSD-3-Clause/MIT。
+- encoding_rs 除 Apache-2.0 或 MIT 另含 BSD-3-Clause。unicode-normalization 和 unicode-properties 除 MIT 或 Apache-2.0 另含 Unicode-3.0。
+
+此版沒有新增要隨程式分發的模型。Python、Windows PowerShell、npm、Cargo 執行檢查時使用本機已安裝的命令工具。

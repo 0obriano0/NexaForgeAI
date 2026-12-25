@@ -25,3 +25,7 @@
 - TypeScript 型別、前端 31/31、cargo check --locked、Rust 65/65（含兩項預設略過的測試）、Python 開發工具 9/9 通過。正常入口 Start.cmd、桌面與商店回歸通過，含 720 × 520。搜尋確認視窗返回後下載佇列不變。
 - Build.cmd 產出未簽章的 `src-tauri/target/release/bundle/nsis/NexaForge AI_0.4.2_x64-setup.exe`，5,092,265 位元組。SHA-256 為 `946F1F024EF4B2BB7FD4FB4E98740322011492E8B66EECCC439FCF07F2B85A47`。
 - [Release 執行檔](release.json)另行啟動，七款模型可見，無清單警告，搜尋 9B 顯示已安裝。關閉後沒有殘留應用程式或引擎，重查正式資料未變。0.4.2 安裝及實際斷網啟動未測。
+
+## 安裝版升級驗收
+
+12/25 經同意核對上述安裝包後在原預覽路徑由 0.4.1 升至 0.4.2。啟動前與關閉後核對[正式資料](upgrade.json)，資料庫完整、設定、兩份備份與清單一致，原有訊息為零，非空對話升級未測。[商店](installed-store.json)顯示七款模型、四個內建推薦，搜尋 Qwen/Qwen3-0.6B-GGUF 顯示已安裝。正常關閉後沒有應用程式或 llama-server 殘留。

@@ -1,0 +1,27 @@
+{
+  "before": {
+    "version": 2,
+    "nodes": {
+      "rows": 77,
+      "sha256": "aad61e2c539116756356863292f29d1f2b3351fb1454b93ea1bc562078847ef6"
+    },
+    "messages": {
+      "rows": 286,
+      "sha256": "12f4f24c0f4a7032c760b6ad0a6acf924004268c6b67eee013533df38478448c"
+    }
+  },
+  "after": {
+    "version": 3,
+    "nodes": {
+      "rows": 77,
+      "sha256": "aad61e2c539116756356863292f29d1f2b3351fb1454b93ea1bc562078847ef6"
+    },
+    "messages": {
+      "rows": 286,
+      "sha256": "12f4f24c0f4a7032c760b6ad0a6acf924004268c6b67eee013533df38478448c"
+    }
+  },
+  "verifiedPreUpgradeBackup": [
+    "nexaforge-chats-01798189048590847200-20261225-before.sqlite3"
+  ]
+}

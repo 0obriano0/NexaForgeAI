@@ -1,6 +1,7 @@
 use rusqlite::{params, Connection, OpenFlags, OptionalExtension, Transaction, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use std::{path::Path, time::Duration};
+use crate::knowledge::Source;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -24,6 +25,7 @@ pub struct Message {
     pub reasoning: String,
     pub finish: String,
     pub error: Option<String>,
+    pub sources: Vec<Source>,
 }
 
 struct Failure(String);
@@ -46,6 +48,8 @@ impl From<rusqlite::Error> for Failure {
 }
 
 type Work<T> = Result<T, Failure>;
+pub(crate) const UPGRADE_REQUIRED: &str = "聊天資料庫尚未升級，請關閉並重新開啟 NexaForge 後重試。";
+pub(crate) const SCHEMA_VERSION: i64 = 3;
 
 fn open(db: &Path, create: bool) -> Work<Connection> {
     let mut flags = OpenFlags::SQLITE_OPEN_READ_WRITE;
@@ -62,6 +66,9 @@ fn run<T>(db: &Path, write: bool, work: impl FnOnce(&Transaction) -> Work<T>) ->
         let mut conn = open(db, false)?;
         let mode = if write { TransactionBehavior::Immediate } else { TransactionBehavior::Deferred };
         let tx = conn.transaction_with_behavior(mode)?;
+        if tx.pragma_query_value(None,"user_version",|r| r.get::<_,i64>(0))? != SCHEMA_VERSION {
+            return Err(UPGRADE_REQUIRED.into());
+        }
         let value = work(&tx)?;
         tx.commit()?;
         Ok(value)
@@ -91,6 +98,34 @@ CREATE INDEX message_history ON messages(node,id);
 CREATE UNIQUE INDEX active_generation ON messages(node) WHERE finish='streaming';
 PRAGMA user_version=1;";
 
+pub(crate) const SCHEMA_TO_V2: &str = "ALTER TABLE nodes ADD COLUMN thinking INTEGER NOT NULL DEFAULT 0 CHECK(thinking IN (0,1));
+    ALTER TABLE messages ADD COLUMN reasoning TEXT NOT NULL DEFAULT '';
+    PRAGMA user_version=2;";
+const SCHEMA_TO_V3: &str = "ALTER TABLE messages ADD COLUMN sources TEXT NOT NULL DEFAULT '[]';
+    PRAGMA user_version=3;";
+
+// The caller owns the transaction and has preserved the previous schema.
+pub(crate) fn upgrade(conn: &Connection, version: i64) -> rusqlite::Result<()> {
+    if version < 2 { conn.execute_batch(SCHEMA_TO_V2)?; }
+    if version < SCHEMA_VERSION { conn.execute_batch(SCHEMA_TO_V3)?; }
+    Ok(())
+}
+
+pub(crate) fn source_records(value: &str) -> Result<Vec<Source>, &'static str> {
+    const INVALID: &str = "聊天資料庫的來源引用格式無效。";
+    if value.len() > 32768 { return Err(INVALID); }
+    let sources: Vec<Source> = serde_json::from_str(value).map_err(|_| INVALID)?;
+    if sources.len() > 3 || sources.iter().any(|s| {
+        s.line == 0 || s.text.trim().is_empty() || s.text.chars().count() > 800 ||
+        s.path.len() > 2048 || s.path.split(['/', '\\']).any(|p| {
+            p.is_empty() || matches!(p, "." | "..") || p.contains(':') || p.chars().any(char::is_control)
+        })
+    }) || sources.iter().map(|s| s.text.chars().count()).sum::<usize>() > 1600 {
+        return Err(INVALID);
+    }
+    Ok(sources)
+}
+
 /// Call once during application startup, before accepting generation requests.
 pub fn init(db: &Path) -> Result<(), String> {
     if let Some(parent) = db.parent().filter(|p| !p.as_os_str().is_empty()) {
@@ -102,14 +137,11 @@ pub fn init(db: &Path) -> Result<(), String> {
         let version = tx.pragma_query_value(None, "user_version", |row| row.get::<_, i64>(0))?;
         match version {
             0 => tx.execute_batch(SCHEMA_V1)?,
-            1 | 2 => (),
+            1 | 2 => crate::backup::before_upgrade(db, version).map_err(Failure)?,
+            SCHEMA_VERSION => (),
             _ => return Err("聊天資料庫版本不相容。".into()),
         }
-        if version < 2 {
-            tx.execute_batch("ALTER TABLE nodes ADD COLUMN thinking INTEGER NOT NULL DEFAULT 0 CHECK(thinking IN (0,1));
-                ALTER TABLE messages ADD COLUMN reasoning TEXT NOT NULL DEFAULT '';
-                PRAGMA user_version=2;")?;
-        }
+        upgrade(&tx, version)?;
         tx.execute("UPDATE messages SET finish='error', error='上次生成中斷，已保留收到的文字。'
                     WHERE finish='streaming'", [])?;
         tx.commit()?;
@@ -197,22 +229,66 @@ fn require_chat(tx: &Transaction, id: i64) -> Work<()> {
 pub fn messages(db: &Path, id: i64) -> Result<Vec<Message>, String> {
     run(db,false,|tx| {
         require_chat(tx,id)?;
-        let mut stmt = tx.prepare("SELECT id,role,content,finish,error,reasoning FROM messages WHERE node=?1 ORDER BY id")?;
-        let rows = stmt.query_map([id], |r| Ok(Message {
-            id:r.get(0)?, role:r.get(1)?, content:r.get(2)?, finish:r.get(3)?, error:r.get(4)?, reasoning:r.get(5)?,
-        }))?;
-        Ok(rows.collect::<rusqlite::Result<_>>()?)
+        let mut stmt = tx.prepare("SELECT id,role,content,finish,error,reasoning,sources FROM messages WHERE node=?1 ORDER BY id")?;
+        let mut rows = stmt.query([id])?;
+        let mut messages = Vec::new();
+        while let Some(r) = rows.next()? {
+            let role: String = r.get(1)?;
+            let sources = if role == "assistant" { source_records(&r.get::<_, String>(6)?)? } else { Vec::new() };
+            messages.push(Message {
+                id:r.get(0)?, role, content:r.get(2)?, finish:r.get(3)?, error:r.get(4)?, reasoning:r.get(5)?, sources,
+            });
+        }
+        Ok(messages)
+    })
+}
+
+pub fn fork(db: &Path, id: i64, message_id: i64) -> Result<i64, String> {
+    run(db, true, |tx| {
+        require_chat(tx, id)?;
+        if generating(tx, id)? {
+            return Err("請先停止生成，再建立對話分支。".into());
+        }
+        let can_fork = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM messages WHERE node=?1 AND id=?2 AND role='user')",
+            params![id, message_id],
+            |row| row.get::<_, bool>(0),
+        )?;
+        if !can_fork {
+            return Err("請選擇此聊天中已送出的使用者訊息。".into());
+        }
+
+        // The branch is a sibling, so it keeps the source's inherited settings.
+        tx.execute(
+            "INSERT INTO nodes(parent,kind,title,model,prompt,thinking)
+             SELECT parent,kind,title || ?1,model,prompt,thinking FROM nodes WHERE id=?2",
+            params!["（分支）", id],
+        )?;
+        let branch = tx.last_insert_rowid();
+        tx.execute(
+            "INSERT INTO messages(node,role,content,reasoning,finish,error,sources)
+             SELECT ?1,role,content,reasoning,finish,error,sources FROM messages
+             WHERE node=?2 AND id<?3 ORDER BY id",
+            params![branch, id, message_id],
+        )?;
+        Ok(branch)
     })
 }
 
 pub fn begin(db: &Path, id: i64, question: Option<&str>) -> Result<i64, String> {
+    begin_with_sources(db, id, question, &[])
+}
+
+pub fn begin_with_sources(db: &Path, id: i64, question: Option<&str>, sources: &[Source]) -> Result<i64, String> {
+    let sources = serde_json::to_string(sources).map_err(|_| "無法保存來源引用。")?;
+    source_records(&sources)?;
     run(db,true,|tx| {
         require_chat(tx,id)?;
         if generating(tx,id)? { return Err("這個聊天仍在生成中。".into()); }
         if let Some(text) = question {
             if text.trim().is_empty() { return Err("請輸入訊息。".into()); }
             tx.execute("INSERT INTO messages(node,role,content,finish) VALUES (?1,'user',?2,'stop')",params![id,text])?;
-            tx.execute("INSERT INTO messages(node,role,content,finish) VALUES (?1,'assistant','','streaming')",[id])?;
+            tx.execute("INSERT INTO messages(node,role,content,finish,sources) VALUES (?1,'assistant','','streaming',?2)",params![id,sources])?;
             Ok(tx.last_insert_rowid())
         } else {
             let updated = tx.query_row("UPDATE messages SET finish='streaming',error=NULL

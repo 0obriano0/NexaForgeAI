@@ -1,8 +1,8 @@
 use super::{sql, Result};
 use rusqlite::Connection;
 
-// Compare tokens, preserving quoted literals and identifiers. Both released
-// versions of chat::init produce this v2 schema after their migration commits.
+// Compare tokens, preserving quoted literals and identifiers. The table
+// definitions below describe v2. Only known column additions vary by version.
 const OBJECTS: [(&str,&str);7] = [
     ("active_generation","CREATE UNIQUE INDEX active_generation ON messages(node) WHERE finish='streaming'"),
     ("message_history","CREATE INDEX message_history ON messages(node,id)"),
@@ -57,7 +57,7 @@ fn inspect(conn: &Connection) -> std::result::Result<(), Failure> {
     static TOKENS: OnceLock<regex::Regex> = OnceLock::new();
     let tokens = TOKENS.get_or_init(|| regex::Regex::new(r"'(?:[^']|'')*'|[a-zA-Z_0-9]+|[^\s]").unwrap());
     let version: i64 = conn.pragma_query_value(None,"user_version",|r| r.get(0))?;
-    if version != 2 { return Err(Failure::Unavailable("聊天資料庫版本不相容，請先完成聊天資料庫升級。".into())); }
+    if !matches!(version,1..=3) { return Err(Failure::Unavailable("聊天資料庫版本不相容，請先完成聊天資料庫升級。".into())); }
     let has_preferences:bool = conn.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='preferences')",[],|r|r.get(0))?;
     let mut stmt = conn.prepare("SELECT name,sql FROM sqlite_schema ORDER BY name")?;
     let mut rows = stmt.query([])?;
@@ -65,8 +65,14 @@ fn inspect(conn: &Connection) -> std::result::Result<(), Failure> {
         if name=="preferences" && !has_preferences { continue; }
         let row = rows.next()?.ok_or("聊天資料庫缺少必要結構。")?;
         let actual: String = row.get(1)?;
+        let expected = match (version,name) {
+            (1,"messages") => ddl.replace(", reasoning TEXT NOT NULL DEFAULT ''",""),
+            (1,"nodes") => ddl.replace(",\n        thinking INTEGER NOT NULL DEFAULT 0 CHECK(thinking IN (0,1))",""),
+            (3,"messages") => format!("{}, sources TEXT NOT NULL DEFAULT '[]')",ddl.strip_suffix(')').unwrap()),
+            _ => ddl.to_owned(),
+        };
         if row.get::<_,String>(0)? != name
-            || !tokens.find_iter(&actual).map(|m| m.as_str()).eq(tokens.find_iter(ddl).map(|m| m.as_str())) {
+            || !tokens.find_iter(&actual).map(|m| m.as_str()).eq(tokens.find_iter(&expected).map(|m| m.as_str())) {
             return Err("聊天資料庫的資料表、索引或限制不符。".into());
         }
     }
@@ -76,12 +82,13 @@ fn inspect(conn: &Connection) -> std::result::Result<(), Failure> {
     if conn.prepare("PRAGMA foreign_key_check")?.exists([])? {
         return Err("聊天資料庫含失效的關聯。".into());
     }
-    let bad: bool = conn.query_row("
+    let reasoning=if version==1 {"'' AS reasoning,"} else {""};
+    let bad: bool = conn.query_row(&format!("
         WITH RECURSIVE tree(id) AS (
           SELECT id FROM nodes WHERE parent IS NULL
           UNION ALL SELECT n.id FROM nodes n JOIN tree ON n.parent=tree.id
         ), history AS (
-          SELECT *, row_number() OVER w AS pos, count(*) OVER (PARTITION BY node) AS total
+          SELECT *, {reasoning} row_number() OVER w AS pos, count(*) OVER (PARTITION BY node) AS total
           FROM messages WINDOW w AS (PARTITION BY node ORDER BY id)
         )
         SELECT (SELECT count(*) FROM tree) != (SELECT count(*) FROM nodes)
@@ -97,7 +104,7 @@ fn inspect(conn: &Connection) -> std::result::Result<(), Failure> {
           OR EXISTS(SELECT 1 FROM sqlite_sequence GROUP BY name HAVING count(*)>1)
           OR coalesce((SELECT seq FROM sqlite_sequence WHERE name='nodes'),0)<coalesce((SELECT max(id) FROM nodes),0)
           OR coalesce((SELECT seq FROM sqlite_sequence WHERE name='messages'),0)<coalesce((SELECT max(id) FROM messages),0)
-        ",[],|r| r.get(0))?;
+        "),[],|r| r.get(0))?;
     if bad { return Err("聊天資料庫內的節點階層或訊息狀態無效。".into()); }
     if has_preferences {
         let mut prefs=conn.prepare("SELECT data FROM preferences")?;
@@ -108,7 +115,8 @@ fn inspect(conn: &Connection) -> std::result::Result<(), Failure> {
         }
     }
     // SQLite accepts malformed byte sequences in TEXT. Rust consumers require UTF-8.
-    for query in ["SELECT title, model, prompt FROM nodes","SELECT content, reasoning, error FROM messages"] {
+    let messages=if version==1 {"SELECT content, '', error FROM messages"} else {"SELECT content, reasoning, error FROM messages"};
+    for query in ["SELECT title, model, prompt FROM nodes",messages] {
         let mut stmt = conn.prepare(query)?;
         let mut rows = stmt.query([])?;
         while let Some(row) = rows.next()? {
@@ -117,6 +125,17 @@ fn inspect(conn: &Connection) -> std::result::Result<(), Failure> {
                 if v != rusqlite::types::ValueRef::Null && v.as_str().is_err() {
                     return Err("聊天資料庫含有無效文字。".into());
                 }
+            }
+        }
+    }
+    if version==3 {
+        let mut stmt=conn.prepare("SELECT role,sources FROM messages")?;
+        let mut rows=stmt.query([])?;
+        while let Some(row)=rows.next()? {
+            let sources=row.get_ref(1)?.as_str().map_err(|_| "聊天資料庫的來源引用格式無效。")?;
+            let parsed=crate::chat::source_records(sources)?;
+            if row.get::<_,String>(0)?=="user" && !parsed.is_empty() {
+                return Err("使用者訊息不可含有來源引用。".into());
             }
         }
     }

@@ -1,5 +1,6 @@
 export type TreeNode={id:number, parent:number|null, title:string, kind:'project'|'chat', model:string|null, prompt:string|null, thinking:boolean}
-export type Message={id:number, role:string,content:string,reasoning:string,finish:string,error:string|null}
+export type KnowledgeSource={path:string,line:number,text:string}
+export type Message={id:number, role:string,content:string,reasoning:string,finish:string,error:string|null,sources?:KnowledgeSource[]}
 export type Prefs={model:string,prompt:string,context:number,limit:number,hybrid:boolean,percent:number,moeMode:'auto'|'manual'|'layers',cpuPercent:number}
 export const builtIn="For EACH turn, choose the language again using ONLY the latest user message. An explicit language request applies to that turn only unless the user says otherwise. Reply only in the chosen language. Never add other language versions. 繁體與簡體中文視為不同語言。若本輪問題是繁體中文，請只用台灣繁體中文回答，除非本輪另有指定。保留程式碼、專有名詞及引用原文。"
 export const initial:Prefs={model:'',prompt:builtIn,context:8192,limit:2048,hybrid:false,percent:30,moeMode:'auto',cpuPercent:80}

@@ -49,7 +49,8 @@ try {
   await button('取消').click()
   pages.push('AI 對話')
   for(const name of ['AI Agent','程式工作室']) {
-    await visit(name,name,true)
+    await visit(name,name,name!=='AI Agent')
+    if(name==='AI Agent') await page.getByLabel('任務說明').waitFor()
     await visit('新對話')
   }
   await visit('搜尋')
@@ -58,7 +59,7 @@ try {
     await visit('創作工作室')
     await visit(name,name,true)
   }
-  await visit('知識庫','私人知識庫',true)
+  await visit('知識庫','私人知識庫',false)
   await visit('執行中 0','任務管理',true)
   await page.locator('header .model').click()
   await page.getByRole('heading',{name:'已安裝模型',level:1}).waitFor()

@@ -1,0 +1,17 @@
+{
+  "name": "Gemma-4-12B-it-qat",
+  "digest": "0d1c5154c6bbc2b3153790ca69c9ca99afadd02659a000212f4a93d82eaf214d",
+  "scores": [
+    {
+      "code": "A10",
+      "seconds": 16.869,
+      "pass": true,
+      "reason": null,
+      "exits": [
+        1,
+        0
+      ],
+      "answer": "修正後第 2 次執行通過。結束碼 0\nPASS\r\n\n完整輸出請見執行紀錄。"
+    }
+  ]
+}
