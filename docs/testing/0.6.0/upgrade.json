@@ -1,0 +1,84 @@
+{
+  "pages": [
+    "AI 對話",
+    "AI Agent",
+    "私人知識庫",
+    "模型商店"
+  ],
+  "works": [
+    {
+      "id": "00001798218476541000",
+      "kind": "image",
+      "model": "FLUX.2 klein 4B",
+      "seed": 602601,
+      "bytes": 1223501,
+      "seconds": 40.3661788,
+      "width": 1024,
+      "height": 576,
+      "ext": "png",
+      "inputs": [],
+      "sha256": "fadc0864038627bfb969757301aedb3bb6687152a14d5309f6f51f9965b6f2f8"
+    },
+    {
+      "id": "00001798218518400000",
+      "kind": "video",
+      "model": "Wan 2.2 TI2V 5B",
+      "seed": 602602,
+      "bytes": 6564475,
+      "seconds": 132.2494037,
+      "width": 1024,
+      "height": 576,
+      "ext": "mp4",
+      "inputs": [
+        "00001798218476541000"
+      ],
+      "sha256": "d0ec0e5a3377f29deca7e6657508840766920bd552815ac4e8cfedb99ac3374b"
+    }
+  ],
+  "version": "0.6.0",
+  "models": [
+    "Qwen2.5-0.5B-Instruct",
+    "Qwen3-8B",
+    "Qwen3-30B-A3B-Instruct-2507",
+    "Gemma-4-12B-it-qat",
+    "Qwen4-35B-A3B",
+    "Qwen3-0.6B-GGUF",
+    "Qwen3.5-9B-GGUF"
+  ],
+  "studioReady": true,
+  "present": 11,
+  "playback": {
+    "duration": 5,
+    "observedTime": 1.373,
+    "ended": true,
+    "frames": 80,
+    "distinctThumbnails": 80,
+    "audioTracks": 0,
+    "codec": "h264",
+    "ptsMatch16fps": true
+  },
+  "pageErrors": 0,
+  "previous": "0.5.1",
+  "integrity": "ok",
+  "chatCounts": {
+    "messages": 0,
+    "nodes": 0,
+    "preferences": 0
+  },
+  "settingsMatch": true,
+  "chatsMatch": true,
+  "agentMatch": true,
+  "knowledgeMatch": true,
+  "previousBackupCount": 3,
+  "totalBackups": 4,
+  "previousBackupsUnchanged": true,
+  "dailyOrRestoreCopiesMatchingChat": 1,
+  "separateUpgradeCopyVerified": true,
+  "libraryMatches": true,
+  "modelFileIdentitySizeAndMtimeMatch": 19,
+  "modelFilesVerifiedSha256": 19,
+  "verifiedModelBytes": 113241047113,
+  "nsisExit": 0,
+  "registeredVersion": "0.6.0",
+  "remainingAppOrEngineProcesses": 0
+}
