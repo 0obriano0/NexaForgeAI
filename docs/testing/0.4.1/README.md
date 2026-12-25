@@ -35,4 +35,10 @@
 - TypeScript 型別、Vitest 28/28、Cargo check、Rust 63/63 通過。Rust 含原有真檔副本核對測試。Start.cmd 正常啟動，[桌面回歸](../../../scripts/desktop-smoke.mjs)和[商店回歸](../../../scripts/store-smoke.mjs)都通過。
 - 大檔下載使用停用原始碼熱重載的隔離開發版。另在最後的 [Release 程式](release.json)驗證七款模型均可列出、沒有清單警告、搜尋新檔顯示已安裝與 qwen35 支援。關閉後未見 NexaForge 或 llama-server 殘留。
 - Build.cmd 產出 `src-tauri/target/release/bundle/nsis/NexaForge AI_0.4.1_x64-setup.exe`，4,981,694 位元組，未簽章。SHA-256 為 `1C8EADB529F418646AEDB376B36AE7A755E4FD9BAC984350B67006BF710D3F75`。
-- 未測項目包括 0.4.1 原地升級、對正式模型庫執行刪除、新模型推理與正式考試。已安裝版維持 0.4.0。
+- 12/24 候選版交付時，未測項目包括 0.4.1 原地升級、對正式模型庫執行刪除、新模型推理與正式考試。已安裝版維持 0.4.0。
+
+## 安裝版升級驗收
+
+12/25 依使用者同意正常關閉舊版並核對上列安裝檔 SHA-256，原地升級 E:\NexaForgeAI-Preview，安裝器與程式結束碼均為 0。首次啟動前與關閉後對照[原有資料](upgrade.json)，設定、對話資料表、兩份備份及共用清單一致，SQLite 完整性通過。原有對話節點和訊息皆為 0，非空對話保留未測。
+
+[安裝版商店](installed-store.json)可見七款模型，無警告。連線與搜尋 Qwen/Qwen3-0.6B-GGUF 成功，正確顯示已安裝。關閉後無應用程式或引擎殘留。新模型另由[本機工具](../../development/LOCAL-EVAL.md)驗證載入及回答，原始輸出和量測留在專案外。

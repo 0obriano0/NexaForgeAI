@@ -58,6 +58,8 @@ class Memory:
         self.stop = threading.Event()
         self.error = None
         self.peak = {"ramGiB": 0, "vramGiB": 0}
+        self.lock = threading.Lock()
+        self.question_peak = 0
         self.worker = threading.Thread(target=self.watch, daemon=True)
 
     def sample(self):
@@ -69,10 +71,28 @@ class Memory:
         return dict(ramGiB=(ram[1]-ram[2])/GIB, vramGiB=gpu[2]/GIB,
                     ramFreeGiB=ram[2]/GIB, vramFreeGiB=gpu[1]/GIB)
 
+    def start_question(self):
+        with self.lock:
+            self.question_start = self.question_peak = self.sample()["vramGiB"]
+
+    def question_usage(self):
+        # Preserve the first answer even if telemetry fails just after generation.
+        with self.lock:
+            try:
+                end = self.sample()["vramGiB"]
+                self.question_peak = max(self.question_peak, end)
+            except Exception as ex:
+                self.error = str(ex)
+                end = None
+            return dict(vramStartGiB=self.question_start, vramEndGiB=end,
+                        vramPeakGiB=self.question_peak)
+
     def watch(self):
         try:
             while not self.stop.is_set():
-                point = self.sample()
+                with self.lock:
+                    point = self.sample()
+                    self.question_peak = max(self.question_peak, point["vramGiB"])
                 for field in self.peak:
                     self.peak[field] = max(self.peak[field], point[field])
                 self.stop.wait(0.1)

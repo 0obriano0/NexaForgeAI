@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "repo": "Qwen/Qwen3-8B-GGUF",
+      "rec": "Q6_K",
+      "q8Info": "Q8_0\n8.71 GB\n順暢\n\n目前可用的顯示記憶體不足，預估關閉其他程式後可順暢執行。\n\n下載"
+    },
+    {
+      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "rec": "Q6_K",
+      "q8Info": "Q8_0\n9.53 GB\n順暢\n\n目前可用的顯示記憶體不足，預估關閉其他程式後可順暢執行。\n\n下載"
+    }
+  ],
+  "vramTotal": 15.9208984375,
+  "vramFree": 7.8667449951171875
+}

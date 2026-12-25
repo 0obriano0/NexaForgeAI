@@ -100,10 +100,32 @@ describe('推薦同模型的量化版本', () => {
     }
   })
 
+  it.each([
+    { repo: 'Qwen/Qwen3-8B-GGUF', q4Bytes: 5027783488, q6Bytes: 6725899040, q8Bytes: 8709518112 },
+    { repo: 'unsloth/Qwen3.5-9B-GGUF', q4Bytes: 5680522464, q6Bytes: 7458301152, q8Bytes: 9527502048 },
+  ])('$repo 在實測與標稱顯存總量下都推薦 Q6，仍可手動選 Q8', ({ repo, q4Bytes, q6Bytes, q8Bytes }) => {
+    const q4 = { ...model, repo, sizeBytes: q4Bytes }
+    const q6 = { ...q4, quant: 'Q6_K', sizeBytes: q6Bytes }
+    const manualQ8 = { ...q4, quant: 'Q8_0', sizeBytes: q8Bytes }
+    for (const vramTotal of [15.9208984375, 16]) {
+      const hw = { ...available, vramTotal }
+      for (const vramFree of [15.9, 9.7, 8, 7, 2, null]) {
+        expect(recommend([manualQ8, q6, q4], { ...hw, vramFree })).toBe(q6)
+      }
+      expect(fit(manualQ8, { ...hw, vramFree: 15.9 })).toEqual({
+        label: '順暢', reason: '預估可完全由 GPU 執行，系統記憶體也有安全餘量。', shortfall: 0,
+      })
+      expect(fit(manualQ8, { ...hw, vramFree: 9.7 })).toEqual({
+        label: '順暢', reason: '目前可用的顯示記憶體不足，預估關閉其他程式後可順暢執行。', shortfall: 0,
+      })
+    }
+  })
+
   it('Q4 可分載時仍優先，總容量不足時才降量化並提醒品質', () => {
     const q3 = { ...model, quant: 'Q3_K_S', sizeBytes: 3 * GiB }
     const smallGpu = { ...available, vramTotal: 8, vramFree: 8 }
     expect(recommend([q3, model], smallGpu)).toBe(model)
+    expect(recommend([{ ...q3, sizeBytes: 2 * GiB }, model], smallGpu)).toBe(model)
     const smallRam = { ...smallGpu, ramTotal: 4, ramFree: 4 }
     expect(recommend([model, q3], smallRam)).toBe(q3)
     const smallDisk = { ...available, disks: [{ drive: 'E:', total: 5, free: 5 }] }

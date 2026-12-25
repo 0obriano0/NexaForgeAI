@@ -4,7 +4,7 @@ import { ArrowDownToLine, ChevronDown, CircleHelp, Database, MessageSquare, Sear
 import type { Offer, Task } from '../api/store'
 import { fit, recommend } from '../storeFit'
 import { useChats } from '../stores/chats'
-import { canCancelDownload, canClearDownload, storeErrorText, useModelStore } from '../stores/store'
+import { canCancelDownload, canClearDownload, canRetryCleanup, storeErrorText, useModelStore } from '../stores/store'
 import { useStudioStore } from '../stores/studio'
 import '../store.css'
 
@@ -21,6 +21,7 @@ const cleanupDialogError = ref('')
 const selected = ref<Offer>()
 const dialogError = ref('')
 const actionError = ref('')
+const retryErrors = ref(new Map<string, string>())
 const openingChat = ref('')
 const isSearch = computed(() => !!catalog.submittedQuery)
 const result = computed(() => isSearch.value ? catalog.results : catalog.home)
@@ -200,6 +201,15 @@ async function taskAction(task: Task, action: 'pause' | 'resume') {
   }
 }
 
+async function retryCleanup(task: Task) {
+  retryErrors.value.delete(task.key)
+  try {
+    await catalog.changeTask(task.key, 'retry')
+  } catch (error) {
+    retryErrors.value.set(task.key, storeErrorText(error, '無法重新檢查未完成的片段。'))
+  }
+}
+
 async function openCleanup(task: Task, mode: 'cancel' | 'clear') {
   if (cleanupDialog.value?.open || catalog.statusError || catalog.pending.has(task.key)) return
   if (!(mode === 'clear' ? canClearDownload(task) : canCancelDownload(task))) return
@@ -281,12 +291,15 @@ async function startChat(path: string | null | undefined) {
                   <p v-else-if="Number.isFinite(task.retainedBytes) && task.retainedBytes > 0" :title="`${countFormat.format(task.retainedBytes)} 位元組`">未完成檔案占用 {{ bytes(task.retainedBytes) }}</p>
                   <p v-else>{{ task.retainedBytes === 0 ? '未保留未完成的檔案。' : '無法取得未完成檔案的大小。' }}</p>
                 </template>
+                <p v-if="canRetryCleanup(task)">重試只會重新檢查片段，不會刪除檔案。</p>
               </div>
+              <p v-if="canRetryCleanup(task) && retryErrors.has(task.key)" class="store-warning" role="alert">{{ retryErrors.get(task.key) }}</p>
               <div class="store-task-actions">
                 <button v-if="['queued', 'downloading'].includes(task.state)" class="button" type="button" :disabled="catalog.pending.has(task.key)" @click="taskAction(task, 'pause')">暫停</button>
                 <button v-if="['paused', 'error'].includes(task.state)" class="button" type="button" :disabled="catalog.pending.has(task.key)" @click="taskAction(task, 'resume')">續傳</button>
                 <button v-if="canCancelDownload(task)" class="button" type="button" :disabled="catalog.pending.has(task.key) || !!catalog.statusError" @click="openCleanup(task, 'cancel')">取消</button>
                 <button v-if="canClearDownload(task)" class="button" type="button" :disabled="catalog.pending.has(task.key) || !!catalog.statusError" @click="openCleanup(task, 'clear')">清除片段</button>
+                <button v-if="canRetryCleanup(task)" class="button" type="button" :disabled="catalog.pending.has(task.key) || !!catalog.statusError" @click="retryCleanup(task)">{{ catalog.pending.has(task.key) ? '重新檢查中…' : '重試' }}</button>
                 <button v-if="task.state === 'completed' && task.installed" class="button primary" type="button" :disabled="!!openingChat || chats.busy" @click="startChat(task.installed)"><MessageSquare aria-hidden="true" />開始聊天</button>
               </div>
             </li>

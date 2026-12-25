@@ -20,6 +20,10 @@ export function canClearDownload(task: Task) {
     && Number.isFinite(task.retainedBytes) && task.retainedBytes > 0
 }
 
+export function canRetryCleanup(task: Task) {
+  return task.state === 'canceled' && !!task.cleanupError && !task.cleaning && !task.installed
+}
+
 export const useModelStore = defineStore('model-store', () => {
   const ai = useInference()
   const home = shallowRef<Results>()
@@ -182,10 +186,11 @@ export const useModelStore = defineStore('model-store', () => {
 
   async function changeTask(key: string, action?: TaskAction) {
     if (pending.value.has(key)) return
-    if (action === 'cancel' || action === 'discard' || action === 'clear') {
+    if (action === 'cancel' || action === 'discard' || action === 'clear' || action === 'retry') {
       const task = taskFor.value.get(key)
       if (statusError.value) throw new Error('無法確認目前的下載狀態。')
-      if (!task || !(action === 'clear' ? canClearDownload(task) : canCancelDownload(task))) {
+      const allowed = action === 'retry' ? canRetryCleanup : action === 'clear' ? canClearDownload : canCancelDownload
+      if (!task || !allowed(task)) {
         throw new Error(task?.cleanupError || '下載狀態已變更，請再確認。')
       }
     }

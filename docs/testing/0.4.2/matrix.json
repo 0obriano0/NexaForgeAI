@@ -1,0 +1,188 @@
+{
+  "vramTotal": 15.9208984375,
+  "simulatedFreeGiB": true,
+  "results": [
+    {
+      "repo": "Qwen/Qwen3-8B-GGUF",
+      "variants": [
+        {
+          "quant": "Q4_K_M",
+          "sizeBytes": 5027783488
+        },
+        {
+          "quant": "Q5_0",
+          "sizeBytes": 5720761152
+        },
+        {
+          "quant": "Q5_K_M",
+          "sizeBytes": 5851112224
+        },
+        {
+          "quant": "Q6_K",
+          "sizeBytes": 6725899040
+        },
+        {
+          "quant": "Q8_0",
+          "sizeBytes": 8709518112
+        }
+      ],
+      "checks": [
+        {
+          "vramFree": 15.9,
+          "recommendation": "Q6_K",
+          "reason": "預估可完全由 GPU 執行，系統記憶體也有安全餘量。"
+        },
+        {
+          "vramFree": 9.7,
+          "recommendation": "Q6_K",
+          "reason": "目前可用的顯示記憶體不足，預估關閉其他程式後可順暢執行。"
+        },
+        {
+          "vramFree": 8,
+          "recommendation": "Q6_K",
+          "reason": "目前可用的顯示記憶體不足，預估關閉其他程式後可順暢執行。"
+        },
+        {
+          "vramFree": 7,
+          "recommendation": "Q6_K",
+          "reason": "目前可用的顯示記憶體不足，預估關閉其他程式後可順暢執行。"
+        },
+        {
+          "vramFree": 2,
+          "recommendation": "Q6_K",
+          "reason": "目前可用的顯示記憶體不足，預估關閉其他程式後可順暢執行。"
+        },
+        {
+          "vramFree": null,
+          "recommendation": "Q6_K",
+          "reason": "預估可完全由 GPU 執行，系統記憶體也有安全餘量。無法確認目前可用的記憶體容量。"
+        }
+      ]
+    },
+    {
+      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "variants": [
+        {
+          "quant": "BF16",
+          "sizeBytes": 17920697312
+        },
+        {
+          "quant": "IQ4_NL",
+          "sizeBytes": 5371028704
+        },
+        {
+          "quant": "IQ4_XS",
+          "sizeBytes": 5168653536
+        },
+        {
+          "quant": "Q3_K_M",
+          "sizeBytes": 4673643744
+        },
+        {
+          "quant": "Q3_K_S",
+          "sizeBytes": 4316865760
+        },
+        {
+          "quant": "Q4_0",
+          "sizeBytes": 5379417312
+        },
+        {
+          "quant": "Q4_1",
+          "sizeBytes": 5837251808
+        },
+        {
+          "quant": "Q4_K_M",
+          "sizeBytes": 5680522464
+        },
+        {
+          "quant": "Q4_K_S",
+          "sizeBytes": 5394097376
+        },
+        {
+          "quant": "Q5_K_M",
+          "sizeBytes": 6577841376
+        },
+        {
+          "quant": "Q5_K_S",
+          "sizeBytes": 6361146592
+        },
+        {
+          "quant": "Q6_K",
+          "sizeBytes": 7458301152
+        },
+        {
+          "quant": "Q8_0",
+          "sizeBytes": 9527502048
+        },
+        {
+          "quant": "IQ2_M",
+          "sizeBytes": 3649365216
+        },
+        {
+          "quant": "IQ2_XXS",
+          "sizeBytes": 3190613216
+        },
+        {
+          "quant": "IQ3_XXS",
+          "sizeBytes": 4016235744
+        },
+        {
+          "quant": "Q2_K_XL",
+          "sizeBytes": 4121781472
+        },
+        {
+          "quant": "Q3_K_XL",
+          "sizeBytes": 5053834464
+        },
+        {
+          "quant": "Q4_K_XL",
+          "sizeBytes": 5966095584
+        },
+        {
+          "quant": "Q5_K_XL",
+          "sizeBytes": 6743680224
+        },
+        {
+          "quant": "Q6_K_XL",
+          "sizeBytes": 8756929760
+        },
+        {
+          "quant": "Q8_K_XL",
+          "sizeBytes": 12974040288
+        }
+      ],
+      "checks": [
+        {
+          "vramFree": 15.9,
+          "recommendation": "Q6_K",
+          "reason": "預估可完全由 GPU 執行，系統記憶體也有安全餘量。"
+        },
+        {
+          "vramFree": 9.7,
+          "recommendation": "Q6_K",
+          "reason": "目前可用的顯示記憶體不足，預估關閉其他程式後可順暢執行。"
+        },
+        {
+          "vramFree": 8,
+          "recommendation": "Q6_K",
+          "reason": "目前可用的顯示記憶體不足，預估關閉其他程式後可順暢執行。"
+        },
+        {
+          "vramFree": 7,
+          "recommendation": "Q6_K",
+          "reason": "目前可用的顯示記憶體不足，預估關閉其他程式後可順暢執行。"
+        },
+        {
+          "vramFree": 2,
+          "recommendation": "Q6_K",
+          "reason": "目前可用的顯示記憶體不足，預估關閉其他程式後可順暢執行。"
+        },
+        {
+          "vramFree": null,
+          "recommendation": "Q6_K",
+          "reason": "預估可完全由 GPU 執行，系統記憶體也有安全餘量。無法確認目前可用的記憶體容量。"
+        }
+      ]
+    }
+  ]
+}

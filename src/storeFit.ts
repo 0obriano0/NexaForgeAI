@@ -146,14 +146,21 @@ function quality(quant: string): number {
 }
 
 export function recommend(offers: Offer[], hw: Snapshot | null | undefined): Offer {
+  const total = hw?.vramTotal
+  const gpuBudget = known(total) ? total - Math.max(reserve, total * 0.375) : 0
   const ranked = offers.map(offer => {
     const rating = assess(offer, hw, false)
     const score = quality(offer.quant)
-    return { offer, rating, score, preferred: labels[rating.label] >= 2 && score >= 4 }
+    const preferred = labels[rating.label] >= 2 && score >= 4
+    // The load estimate already includes the hardware reserve. Replace it for ranking only.
+    const fitsReservedGpu = preferred && rating.label === '順暢'
+      && plans(offer).estimate(0).vram - reserve <= gpuBudget
+    return { offer, rating, score, preferred, fitsReservedGpu }
   })
   ranked.sort((a, b) => {
     const bothLower = !a.preferred && !b.preferred && labels[a.rating.label] >= 2 && labels[b.rating.label] >= 2
     const tier = Number(b.preferred) - Number(a.preferred)
+      || Number(b.fitsReservedGpu) - Number(a.fitsReservedGpu)
       || (bothLower ? b.score - a.score : 0)
       || labels[b.rating.label] - labels[a.rating.label]
     if (tier) return tier

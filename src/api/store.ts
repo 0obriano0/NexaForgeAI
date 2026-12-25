@@ -8,5 +8,5 @@ export type Task = {
   key:string,title:string,quant:string,state:string,received:number,total:number,speed:number,error:string|null,installed:string|null,
   retainedBytes:number,cleanupError:string|null,cleaning:boolean
 }
-export type TaskAction = 'pause' | 'resume' | 'cancel' | 'discard' | 'clear'
+export type TaskAction = 'pause' | 'resume' | 'cancel' | 'discard' | 'clear' | 'retry'
 export type Results={offers:Offer[],warning:string|null}

@@ -18,6 +18,20 @@ class EvalTests(unittest.TestCase):
         self.path.mkdir(parents=True)
         self.record = runner.Record(self.path, {"version": "test"})
 
+    def test_follow_up_is_separate(self):
+        self.assertEqual(len(runner.selection([])), 4)
+        self.assertNotIn(runner.QWEN35, runner.selection([]))
+        self.assertEqual(runner.selection(["--qwen35-only"]), [runner.QWEN35])
+
+    def test_capture_memory_with_speed(self):
+        with patch.object(runner, "ask", return_value=(b"first", dict(reasoningCharacters=0,
+                          tokensPerSecond=10))), patch("eval_v1.Memory") as memory:
+            memory.question_usage.return_value = dict(vramPeakGiB=12)
+            runner.evaluate_one(None, self.record, "X00", "sample", memory)
+            memory.start_question.assert_called_once()
+            self.assertEqual(self.record.rows["X00"]["vramPeakGiB"], 12)
+            self.assertEqual(self.record.rows["X00"]["tokensPerSecond"], 10)
+
     def test_request_is_isolated(self):
         body = runner.payload("sample")
         self.assertEqual(body["messages"], [{"role": "user", "content": "sample"}])

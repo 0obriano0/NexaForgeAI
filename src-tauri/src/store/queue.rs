@@ -174,7 +174,8 @@ impl Queue {
         if t.cleaning {return Err("正在關閉下載檔案，請稍候。".into())}
         let state=match (action,t.state.as_str()) {
             ("cancel"|"discard","queued"|"paused"|"downloading"|"error")=>"canceled",
-            ("clear","canceled")=>"canceled",
+            ("retry","canceled") if t.installed.is_none() && t.cleanup_error.is_some()=>"canceled",
+            ("clear","canceled") if t.installed.is_none() && t.cleanup_error.is_none() && t.retained_bytes>0=>"canceled",
             ("pause","queued"|"downloading")=>"paused",
             ("resume","paused"|"error")=>{
                 if j.root!=self.root{return Err("模型庫已變更，請切回原來的位置並重開程式，或取消後重新下載。".into())}
@@ -188,7 +189,8 @@ impl Queue {
         t.speed=0;
         if state=="canceled"{
             t.cleaning=true;
-            t.discard=action!="cancel";
+            // A retry only rechecks identity and size. Never replay a failed deletion.
+            t.discard=matches!(action,"clear"|"discard");
         }
         // Commit cancellation before touching any file. A transfer holds a
         // handle until it observes the state and exits, including on timeout.
@@ -356,6 +358,61 @@ mod tests {
             std::thread::sleep(Duration::from_millis(10));
         }
         q.status().unwrap()
+    }
+
+    #[test]
+    fn retry_after_sharing_violation_only_restores_the_clear_option(){
+        use super::super::disk::tests::{root,stage,offer};
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir=root();
+        let o=offer();
+        let key=o.key();
+        stage(&dir,&o);
+        let paths=disk::prepare(&dir,&o).unwrap();
+        let q=Queue::open(&dir,dir.clone());
+        q.data.lock().unwrap().busy=true;
+        q.add(o.clone()).unwrap();
+        q.action(&key,"cancel").unwrap();
+        assert!(q.action(&key,"retry").is_err());
+        let lock=std::fs::File::options().read(true).share_mode(0).open(&paths[1]).unwrap();
+        q.action(&key,"clear").unwrap();
+        assert!(q.status().unwrap()[0].cleanup_error.is_some());
+        q.action(&key,"retry").unwrap();
+        assert!(q.status().unwrap()[0].cleanup_error.is_some());
+        drop(lock);
+        assert!(q.action(&key,"clear").is_err());
+        q.action(&key,"retry").unwrap();
+        let t=q.status().unwrap().remove(0);
+        assert!(t.cleanup_error.is_none() && !t.cleaning);
+        assert_eq!(t.retained_bytes,o.size());
+        assert!(paths.iter().all(|p|p.is_file()));
+        q.action(&key,"clear").unwrap();
+        assert!(paths.iter().all(|p|!p.exists()));
+        assert!(q.action(&key,"retry").is_err());
+    }
+
+    #[test]
+    fn retry_cannot_authorize_an_unknown_fragment(){
+        use super::super::disk::tests::{root,stage,offer};
+        let dir=root();
+        let o=offer();
+        let key=o.key();
+        stage(&dir,&o);
+        let paths=disk::prepare(&dir,&o).unwrap();
+        let q=Queue::open(&dir,dir.clone());
+        q.data.lock().unwrap().busy=true;
+        q.add(o).unwrap();
+        q.action(&key,"cancel").unwrap();
+        let unknown=paths[0].with_file_name("unrelated.gguf");
+        std::fs::write(&unknown,b"unrelated").unwrap();
+        q.action(&key,"clear").unwrap();
+        for _ in 0..2 {
+            q.action(&key,"retry").unwrap();
+            assert!(q.status().unwrap()[0].cleanup_error.is_some());
+            assert!(q.action(&key,"clear").is_err());
+        }
+        assert_eq!(std::fs::read(unknown).unwrap(),b"unrelated");
+        assert!(paths.iter().all(|p|p.is_file()));
     }
 
     #[test]

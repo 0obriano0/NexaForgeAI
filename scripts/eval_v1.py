@@ -1,8 +1,9 @@
-"""Run the four no-system, thinking-off local evaluations. No grading or execution.
+"""Run selected no-system, thinking-off local evaluations. No grading or execution.
 
 Windows x64, Python 3.11+. Run with python -B scripts/eval_v1.py.
 Ctrl+C finishes the current question before stopping. Reuse the command to resume.
 """
+import argparse
 import hashlib
 import http.client
 import json
@@ -18,11 +19,13 @@ from eval_host import BUILD, DATA, HOST, MODELS, ROOT, Memory, Server, digest, r
 QUESTIONS = ROOT / "claude/evals/v1/questions.json"
 DEST = DATA / "eval-v1"
 # Fixed placement for comparability on the 16 GiB test GPU.
+QWEN35 = "nexaforge-b464ac01e462c27440722fadf98c6f379797f2029b8599d642ab54515a88acbd"
 PLANS = {
     "qwen3-8b-q4_k_m": ("Qwen3-8B", 0, 7.5, 11),
     "qwen3-30b-a3b-instruct-2507-q4_k_m": ("Qwen3-30B-A3B-Instruct-2507", 39, 7.65, 23),
     "gemma-4-12b-it-qat-q4_0": ("Gemma-4-12B-it-qat", 0, 7.5, 14),
     "qwen4-35b-a3b-q4_k_m": ("Qwen4-35B-A3B", 38, 7.5, 27),
+    QWEN35: ("Qwen3.5-9B", 0, 7.5, 11),
 }
 SETTINGS = dict(context=8192, max_tokens=4096, temperature=0.3, thinking=False,
                 system=None, tools=False, parallel=1, cache_prompt=False, seed="engine default")
@@ -188,11 +191,15 @@ def load_questions():
     return questions, sha(raw)
 
 
-def evaluate_one(server, record, item, prompt):
+def evaluate_one(server, record, item, prompt, memory=None):
     record.data["active"] = dict(id=item, startedUtc=now())
     record.save()
     try:
+        if memory:
+            memory.start_question()
         raw, stats = ask(server, prompt)
+        if memory:
+            stats.update(memory.question_usage())
     except (ConnectionError, http.client.IncompleteRead, TimeoutError) as error:
         attempt = record.data.pop("active")
         record.data["interruptions"].append(dict(**attempt, observedUtc=now(),
@@ -236,7 +243,7 @@ def run_model(key, questions, question_hash, exe_hash):
     print(name, "checking files", flush=True)
     begin = time.perf_counter()
     for f in files:
-        require(re.fullmatch(r"llm/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.gguf", f["path"]), "Invalid model name")
+        require(re.fullmatch(r"llm/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/){1,2}[A-Za-z0-9_.-]+\.gguf", f["path"]), "Invalid model name")
         path = MODELS / f["path"]
         require(path.resolve() == path and path.is_relative_to(MODELS) and path.suffix == ".gguf",
                 "Invalid model path")
@@ -265,8 +272,9 @@ def run_model(key, questions, question_hash, exe_hash):
             with Server(MODELS / files[0]["path"], cpu, layers) as server:
                 session.update(loadSeconds=time.perf_counter()-start, gpuLayersVerified=server.layers,
                                cpuExpertLayersVerified=len(server.observed))
-                _, warmup = ask(server, "Reply with a single dot.", warmup=True)
-                require(warmup["characters"] and not warmup["reasoningCharacters"], "Warm-up failed")
+                reply, warmup = ask(server, "Reply with a single dot.", warmup=True)
+                require(reply.strip() and not warmup["reasoningCharacters"], "Warm-up failed")
+                print(name, "GPU placement and warm-up reply verified", flush=True)
                 session.update(warmupSeconds=warmup["elapsedSeconds"], timedStartUtc=now())
                 record.save()
                 timer = time.perf_counter()
@@ -277,7 +285,7 @@ def run_model(key, questions, question_hash, exe_hash):
                         if item in record.rows:
                             continue
                         require(not memory.error, "Memory sampling failed")
-                        evaluate_one(server, record, item, prompt)
+                        evaluate_one(server, record, item, prompt, memory)
                         session["timedSeconds"] = time.perf_counter()-timer
                         update_peak(state, session, memory)
                         record.save()
@@ -313,13 +321,22 @@ def exclusive():
         yield
 
 
+def selection(args=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--qwen35-only", action="store_true", help="Only the Qwen3.5-9B follow-up")
+    if parser.parse_args(args).qwen35_only:
+        return [QWEN35]
+    return [k for k in PLANS if k != QWEN35]
+
+
 def main():
     require(os.name == "nt", "Windows only")
     signal.signal(signal.SIGINT, request_stop)
+    keys = selection()
     questions, question_hash = load_questions()
     with exclusive():
         exe_hash = verify_engine()
-        for key in PLANS:
+        for key in keys:
             if stopping:
                 break
             run_model(key, questions, question_hash, exe_hash)
