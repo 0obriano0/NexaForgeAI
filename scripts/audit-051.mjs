@@ -9,7 +9,7 @@ try {
   assert.equal(await call('plugin:window|is_visible'),false)
   assert.match(await call('plugin:app|identifier'),/\.smoke$/)
   const {tasks}=await call('agent_status')
-  const dir='docs/testing/0.7.0/'
+  const dir='docs/testing/0.7.1/'
   const since=process.argv[2]
   if(since!==undefined)assert(/^\d{13}$/.test(since),'須提供驗收開始時間（毫秒）')
   const reports=fs.readdirSync(dir).filter(name=>{

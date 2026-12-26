@@ -9,7 +9,7 @@ const modelKind = process.argv[2]
 assert(['gemma', 'qwen'].includes(modelKind), '用法：node scripts/regression-060.mjs gemma|qwen')
 const project = fileURLToPath(new URL('../', import.meta.url))
 const fixtures = join(project, '.cache', 'agent-fixtures')
-const reports = join(project, 'docs', 'testing', '0.7.0')
+const reports = join(project, 'docs', 'testing', '0.7.1')
 const review = join(project, 'claude', 'reviews', 'v051-evidence', 'csv')
 const active = new Set(['running', 'paused', 'approval'])
 const keyPath = value => value.replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase()

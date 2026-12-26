@@ -13,8 +13,8 @@ try {
   assert.equal(await call('plugin:window|is_focused'),false)
   const cdp = await page.context().newCDPSession(page)
   const key = name => page.getByRole('button',{name,exact:true})
-  mkdirSync('docs/testing/0.7.0', {recursive:true})
-  const root = mkdtempSync('docs/testing/0.7.0/store-') + '/'
+  mkdirSync('docs/testing/0.7.1', {recursive:true})
+  const root = mkdtempSync('docs/testing/0.7.1/store-') + '/'
   console.log('驗收證據：', root)
   const errors = []
   page.on('pageerror',e=>errors.push(e.message))

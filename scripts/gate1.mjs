@@ -179,7 +179,7 @@ async function main() {
       formats: Object.keys(markers), answer, passed: true,
       manual: ['實際挑檔與拖放', '附件送出範圍提示', '重產及編輯按鈕', '720×520 視窗', '重開程式', '桌面與商店回歸'],
     }, null, 2)
-    const dir = new URL('../docs/testing/0.7.0/', import.meta.url)
+    const dir = new URL('../docs/testing/0.7.1/', import.meta.url)
     mkdirSync(dir, { recursive: true })
     writeFileSync(new URL('gate1-' + Date.now() + '.json', dir), report + '\n', { flag: 'wx' })
     console.log(report)

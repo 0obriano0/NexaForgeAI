@@ -1,0 +1,87 @@
+{
+  "pages": [
+    "AI 對話",
+    "AI Agent",
+    "私人知識庫",
+    "模型商店",
+    "創作工作室"
+  ],
+  "works": [
+    {
+      "id": "00001798257121404000",
+      "kind": "image",
+      "model": "FLUX.2 klein 4B",
+      "seed": 2960791674,
+      "seconds": 40.7472345,
+      "inputs": [],
+      "faces": 0,
+      "ext": "png",
+      "bytes": 467946,
+      "sha256": "d4bc7dc38f8d21a6e2561297c342ac8352754a1515106d4a7a6d238ba8848b81"
+    },
+    {
+      "id": "00001798257179351000",
+      "kind": "mesh",
+      "model": "TRELLIS.2 INT8",
+      "seed": 2960849619,
+      "seconds": 69.3071411,
+      "inputs": [
+        "00001798257121404000"
+      ],
+      "faces": 61096,
+      "ext": "glb",
+      "bytes": 3762524,
+      "sha256": "e0823bc00dd89452a972a91a316c50818f1ad5b03bc5f68014419702607be60d"
+    }
+  ],
+  "version": "0.7.0",
+  "models": [
+    "Qwen2.5-0.5B-Instruct",
+    "Qwen3-8B",
+    "Qwen3-30B-A3B-Instruct-2507",
+    "Gemma-4-12B-it-qat",
+    "Qwen4-35B-A3B",
+    "Qwen3-0.6B-GGUF",
+    "Qwen3.5-9B-GGUF"
+  ],
+  "previous": "0.6.0",
+  "studioReady": true,
+  "inventory": [
+    "對話 7 項",
+    "圖片 2 項",
+    "影片 3 項",
+    "3D 1 項",
+    "輔助元件 13 項"
+  ],
+  "team": "升級驗收 · 小森陶瓷擺飾",
+  "steps": [
+    "text",
+    "text",
+    "text",
+    "image",
+    "mesh"
+  ],
+  "existingWorkFiles": 4,
+  "previousChatCounts": {
+    "messages": 0,
+    "nodes": 0,
+    "preferences": 0
+  },
+  "integrity": "ok",
+  "chatCounts": {
+    "messages": 0,
+    "nodes": 6,
+    "preferences": 0
+  },
+  "settingsMatch": true,
+  "originalChatRowsMatch": true,
+  "agentMatch": true,
+  "knowledgeMatch": true,
+  "previousBackupCount": 4,
+  "totalBackups": 4,
+  "previousBackupsUnchanged": true,
+  "dailyOrRestoreCopiesMatchingChat": 0,
+  "separateUpgradeCopyVerified": true,
+  "libraryMatches": true,
+  "modelFileIdentitySizeAndMtimeMatch": 28
+}

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const fixtures = fileURLToPath(new URL('../.cache/agent-fixtures', import.meta.url))
 const root = join(fixtures, 'check')
 const outside = join(fixtures, 'outside-gate4')
-const reports = fileURLToPath(new URL('../docs/testing/0.7.0/', import.meta.url))
+const reports = fileURLToPath(new URL('../docs/testing/0.7.1/', import.meta.url))
 const terminal = new Set(['done', 'error', 'cancelled'])
 const active = new Set(['running', 'paused', 'approval'])
 const keyPath = value => value.replaceAll('\\', '/').replace(/^\/\/\?\//, '').toLowerCase()

@@ -1,0 +1,3 @@
+驗收證據： docs/testing/0.7.1/desktop-agent-Eo7Vh0
+edit approval 
+long edit preview, approve, restore OK

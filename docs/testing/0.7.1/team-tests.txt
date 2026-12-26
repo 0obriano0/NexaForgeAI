@@ -1,0 +1,24 @@
+    Finished `test` profile [unoptimized] target(s) in 0.37s
+     Running unittests src\lib.rs (target\debug\build\nexaforge-ai/3c8e5cd5bc226026\out\nexaforge_core-3c8e5cd5bc226026.exe)
+
+running 18 tests
+test team::flow::tests::interrupted_recheck_preserves_unapproved_draft_and_does_not_generate ... ok
+test team::flow::tests::general_media_uses_only_compatible_completed_assets ... ok
+test team::flow::tests::one_approval_not_a_grant_to_approve_the_next_step ... ok
+test team::flow::tests::clips_use_only_selected_inputs_and_one_shot_retry_keeps_other_shots ... ok
+test team::flow::tests::media_proposals_only_create_unapproved_steps ... ok
+test team::flow::tests::failed_step_can_retry_after_memory_is_freed ... ok
+test team::flow::tests::regression_new_picture_after_repeated_video ... ok
+test team::flow::tests::regression_join_three_replacements ... ok
+test team::flow::tests::regression_pause_twice ... ok
+test team::flow::tests::untrusted_consent_does_not_advance_a_team ... ok
+test team::flow::tests::one_reuse_does_not_starve_others ... ok
+test team::flow::tests::story_uses_same_chat_model_and_confirmed_prompts_are_verbatim ... ok
+test team::plot::tests::review_is_data_only ... ok
+test team::flow::tests::prompt_data_cannot_grant_a_permission_or_expand_itself ... ok
+test team::flow::tests::legacy_retry_failure_waits_for_manual_retry_even_after_many_attempts ... ok
+test team::plot::tests::flags_age_and_crowding_without_changing_the_draft ... ok
+test team::flow::tests::creates_real_child_nodes_and_recovers_a_stopped_worker_from_sqlite ... ok
+test team::flow::tests::restore_an_older_chat_backup_never_reuses_team_ids ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 157 filtered out; finished in 0.15s

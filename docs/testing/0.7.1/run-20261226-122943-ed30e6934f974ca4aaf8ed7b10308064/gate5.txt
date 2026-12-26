@@ -1,0 +1,35 @@
+資料夾、單檔匯入與無異動增量通過： 13 14
+GPU 分載： {"vramFreeGiB":4.991863250732422,"layers":12,"reused":false}
+GPU 分載： {"vramFreeGiB":9.865154266357422,"layers":12,"reused":true}
+GPU 分載： {"vramFreeGiB":9.864604949951172,"layers":12,"reused":true}
+GPU 分載： {"vramFreeGiB":9.861614227294922,"layers":12,"reused":true}
+GPU 分載： {"vramFreeGiB":9.861614227294922,"layers":12,"reused":true}
+GPU 分載： {"vramFreeGiB":9.863750457763672,"layers":12,"reused":true}
+GPU 分載： {"vramFreeGiB":9.863750457763672,"layers":12,"reused":true}
+GPU 分載： {"vramFreeGiB":9.863750457763672,"layers":12,"reused":true}
+{
+  "model": "Gemma-4-12B-it-qat",
+  "chatId": 177,
+  "alphaId": 13,
+  "betaId": 14,
+  "readIds": [
+    424,
+    426,
+    428,
+    436,
+    438
+  ],
+  "original": "PINE-4138",
+  "updated": "PINE-7254",
+  "beta": "PINE-9862",
+  "skippedLinkWarnings": [
+    "來源未能完整列出，將逐筆確認缺漏檔案並保留無法確認的索引。"
+  ],
+  "passed": true,
+  "manual": [
+    "原生挑檔與挑資料夾",
+    "聊天頁選庫與點來源",
+    "完整程式重啟",
+    "桌面與商店回歸"
+  ]
+}

@@ -1,6 +1,7 @@
 //! Local team scheduling. Model outputs are data, never authority.
 mod storage;
 mod flow;
+mod plot;
 
 use crate::{engines::Shared,studio::Service};
 use serde::{Deserialize,Serialize};
@@ -17,21 +18,39 @@ pub struct Team {
 }
 #[derive(Clone,Debug,Serialize,Deserialize)]
 pub struct Step {
+    #[serde(default)] plot:Option<plot::Report>,
+    #[serde(default)] checking:bool,
     pub id:i64,pub title:String,pub kind:String,pub model:String,pub instruction:String,pub input:String,pub output:String,
     pub status:String,pub error:String,pub attempts:u32,pub assets:Vec<String>,pub choice:String,pub history:Vec<String>,
 }
 impl Step {
     fn new(title:&str,kind:&str,model:&str,instruction:&str)->Self{
-        Self{id:0,title:title.into(),kind:kind.into(),model:model.into(),instruction:instruction.into(),input:String::new(),
+        Self{plot:None,checking:false,id:0,title:title.into(),kind:kind.into(),model:model.into(),instruction:instruction.into(),input:String::new(),
             output:String::new(),status:"waiting".into(),error:String::new(),attempts:0,assets:vec![],choice:String::new(),history:vec![]}
     }
     fn archive(&mut self) {
         if self.history.len()>=MAX_HISTORY {self.history.remove(0);}
         self.history.push(serde_json::json!({"attempt":self.attempts,"status":self.status,"model":self.model,
             "instruction":self.instruction,"input":self.input,"output":self.output,"assets":self.assets,
-            "choice":self.choice,"error":self.error}).to_string());
+            "choice":self.choice,"error":self.error,"plot":self.plot}).to_string());
+    }
+    // Running attempts were charged at dispatch in v0.7.0. Reimburse exactly
+    // once, including when recovering a pre-upgrade record after a crash.
+    fn interrupt(&mut self,reason:&str){
+        if self.checking {
+            self.checking=false;
+            self.status="review".into();
+            self.error=reason.into();
+            return;
+        }
+        self.attempts=self.attempts.saturating_sub(1);
+        self.error=reason.into();
+        self.archive();
+        self.reset();
     }
     fn reset(&mut self) {
+        self.plot=None;
+        self.checking=false;
         self.output.clear();self.input.clear();self.error.clear();self.assets.clear();self.choice.clear();
         self.status="waiting".into();
     }

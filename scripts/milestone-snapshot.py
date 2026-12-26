@@ -9,13 +9,14 @@ from datetime import datetime, timezone, timedelta
 
 root = Path(__file__).resolve().parents[1]
 stage, mode = sys.argv[1:]
-assert stage in ("1","2","3","4","5","051","060","070") and mode in ("list", "save")
+assert stage in ("1","2","3","4","5","051","060","070","071") and mode in ("list", "save")
 def git(*args):
     return subprocess.check_output(["git", "--no-optional-locks", *args], cwd=root).decode("utf8").split("\0")
 
 versions = {
     "051": ("v0.5.1", "0.5.0 223c957"),
     "060": ("v0.6.0", "0.5.1 6490a3e"),
+    "071": ("v0.7.1", "0.7.0 725dcab"),
     "070": ("v0.7.0", "0.6.0 04cf54e"),
 }
 label, start = versions.get(stage, (f"階段 {stage}", "0.4.2"))

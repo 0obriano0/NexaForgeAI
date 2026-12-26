@@ -18,8 +18,8 @@ const ensureIdle=async()=>assert(!(await call('agent_status')).tasks.some(t=>['a
 const dir=resolve('.cache/agent-fixtures')
 for(const d of [resolve('.cache'),dir])assert(!fs.lstatSync(d).isSymbolicLink()&&fs.statSync(d).isDirectory())
 p.setDefaultTimeout(15000)
-fs.mkdirSync('docs/testing/0.7.0',{recursive:true})
-const reports=fs.mkdtempSync('docs/testing/0.7.0/desktop-agent-')
+fs.mkdirSync('docs/testing/0.7.1',{recursive:true})
+const reports=fs.mkdtempSync('docs/testing/0.7.1/desktop-agent-')
 console.log('驗收證據：',reports)
 let taskRoot,model
 async function begin(files,prompt,mode){

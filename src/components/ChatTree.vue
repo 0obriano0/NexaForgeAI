@@ -25,7 +25,13 @@ const rows=computed(()=>{
     const {n,level}=queue.pop()!
     const sub=children.get(n.id)||[]
     result.push({n,level,has:!!sub.length})
-    if(!c.folded.has(n.id))for(const child of teams.byNode.has(n.id)?[...sub].reverse():sub)queue.push({n:child,level:level+1})
+    if(c.folded.has(n.id))continue
+    const entry=teams.byNode.get(n.id)
+    if(entry&&!entry.step){
+      const order=new Map(entry.team.steps.map((step,index)=>[step.id,index]))
+      const work=sub.filter(child=>order.has(child.id)).sort((a,b)=>order.get(b.id)!-order.get(a.id)!)
+      for(const child of [...sub.filter(child=>!order.has(child.id)),...work])queue.push({n:child,level:level+1})
+    }else for(const child of sub)queue.push({n:child,level:level+1})
   }
   return result
 })

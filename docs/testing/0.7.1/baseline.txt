@@ -1,0 +1,42 @@
+   Compiling nexaforge-ai v0.7.0 (E:\NexaForgeAI\src-tauri)
+    Finished `test` profile [unoptimized] target(s) in 20.54s
+     Running unittests src\lib.rs (target\debug\build\nexaforge-ai/191f81865693e298\out\nexaforge_core-191f81865693e298.exe)
+
+running 3 tests
+test team::flow::tests::regression_pause_twice ... FAILED
+test team::flow::tests::regression_new_picture_after_repeated_video ... FAILED
+test team::flow::tests::regression_join_three_replacements ... FAILED
+
+failures:
+
+---- team::flow::tests::regression_pause_twice stdout ----
+
+thread 'team::flow::tests::regression_pause_twice' (38188) panicked at src\team\flow.rs:725:9:
+assertion `left == right` failed
+  left: None
+ right: Some(8)
+
+---- team::flow::tests::regression_new_picture_after_repeated_video stdout ----
+
+thread 'team::flow::tests::regression_new_picture_after_repeated_video' (71800) panicked at src\team\flow.rs:754:9:
+assertion `left == right` failed
+  left: None
+ right: Some(8)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- team::flow::tests::regression_join_three_replacements stdout ----
+
+thread 'team::flow::tests::regression_join_three_replacements' (40672) panicked at src\team\flow.rs:737:13:
+assertion `left == right` failed
+  left: None
+ right: Some(12)
+
+
+failures:
+    team::flow::tests::regression_join_three_replacements
+    team::flow::tests::regression_new_picture_after_repeated_video
+    team::flow::tests::regression_pause_twice
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

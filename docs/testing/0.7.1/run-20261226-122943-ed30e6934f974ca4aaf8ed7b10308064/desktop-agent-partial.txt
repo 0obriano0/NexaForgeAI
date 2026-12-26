@@ -1,0 +1,3 @@
+驗收證據： docs/testing/0.7.1/desktop-agent-yEs4VX
+read partial 
+partial OK

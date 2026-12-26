@@ -40,7 +40,7 @@ pub(super) fn recover(conn:&Connection,queue:&[Active])->Result<()> {
             r.team.message="規劃時程式曾關閉，請核對目前的備用計畫。".into();
         } else {
             for step in r.team.steps.iter_mut().filter(|s|s.status=="running"){
-                step.error="上次關閉時工作尚未完成。".into();step.archive();step.status="waiting".into();
+                step.interrupt("上次關閉時工作尚未完成。");
             }
             if r.team.status=="running"{r.team.status="paused".into();}
             r.team.message="上次工作已中斷，可接續未完成的步驟。".into();

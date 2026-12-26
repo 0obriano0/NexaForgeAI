@@ -50,4 +50,15 @@
 .team-asset img, .team-asset video { max-height:42vh; }
 .team-media-dialog { width:min(900px,calc(100% - 24px)); }
 .team-media-dialog img, .team-media-dialog video { max-height:75vh; }
+.team-plot { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; min-width:0; padding:7px; border:1px solid var(--team-border); border-radius:7px; background:#1b1927; }
+.team-plot .team-plot-warning { color:#ffcf93; }
+.team-plot-scroll { max-height:30vh; overflow:auto; }
+.team-plot table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:12px; }
+.team-plot-event { width:35%; }
+.team-plot-state { width:31%; }
+.team-plot :is(th,td) { padding:4px; border-bottom:1px solid var(--team-border); vertical-align:top; text-align:start; overflow-wrap:anywhere; }
+.team-plot td small { display:block; color:#c1b8d1; }
+.team-plot [data-plot-state="covered"] { color:#a9f0d5; }
+.team-plot [data-plot-state="conflict"] { color:#ffbabe; }
+.team-plot [data-plot-state]:not([data-plot-state="covered"],[data-plot-state="conflict"]) { color:#ffdbab; }
 @media(max-width:750px) { .team-scroll { padding:8px; } .team-panel { padding:8px; } }

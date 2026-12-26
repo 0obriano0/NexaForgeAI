@@ -8,7 +8,8 @@
 | Phase 3 第一版商店 | [0.4.2 升級驗收](docs/testing/0.4.2/README.md#安裝版升級驗收) | 無 | 無 | 後續依[規劃](ROADMAP.md) |
 | Phase 5 與 Phase 9 的部分範圍 | [0.5.1 升級驗收](docs/testing/0.5.1/README.md#安裝版升級驗收) | [0.5.1 試用](docs/testing/0.5.1/TRIAL.md) | 其他範圍尚未開始 | 依[規劃](ROADMAP.md) |
 | 0.6.0 本機創作工作室 | [0.6.0 升級驗收](docs/testing/0.6.0/README.md#安裝版升級驗收) | [試用步驟](docs/testing/0.6.0/TRIAL.md) | 無 | 已納入 0.7.0 |
-| 0.7.0 本機 AI 團隊 | [驗收紀錄](docs/testing/0.7.0/README.md) | 使用者盲選及試用 | 候選版，尚未升級 Preview | 高品質選項 |
+| 0.7.0 本機 AI 團隊 | [審查與升級通過](docs/testing/0.7.0/README.md#安裝版升級驗收) | 使用者盲選及試用 | 無 | 高品質選項 |
+| 0.7.1 團隊製片修正 | [驗收紀錄](docs/testing/0.7.1/README.md) | Claude 審查、使用者同意後再升級 | Preview 仍是 0.7.0 | 無 |
 
 [目前工作](TODO.md) · [考題待修項目](docs/reviews/eval-v1-changes.md) · [0.4.2 提交交接](docs/development/VERSION-0.4.2.md) · [開發用考試腳本](docs/development/LOCAL-EVAL.md)
 

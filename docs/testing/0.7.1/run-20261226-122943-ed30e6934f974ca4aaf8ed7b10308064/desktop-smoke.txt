@@ -1,0 +1,5 @@
+驗收證據： docs/testing/0.7.1/desktop-ZNh1A0/
+workspace { width: 1360, height: 880, overflow: [] }
+settings { width: 1360, height: 880, overflow: [] }
+minimum { width: 720, height: 520, overflow: [] }
+PASS

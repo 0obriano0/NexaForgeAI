@@ -406,8 +406,11 @@ pub fn publish(root:&Path,o:&Offer)->Result<PathBuf> {
 pub(super) mod tests {
     use super::*;
     pub(in crate::store) fn root()->PathBuf {
-        std::env::temp_dir().join(format!("nexa-store-test-{}-{}",std::process::id(),
-            SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()))
+        // Parallel tests can observe identical Windows wall-clock timestamps.
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        std::env::temp_dir().join(format!("nexa-store-test-{}-{}-{}",std::process::id(),
+            SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos(), NEXT.fetch_add(1,Ordering::Relaxed)))
     }
     fn string(buf:&mut Vec<u8>,value:&str) {
         buf.extend((value.len() as u64).to_le_bytes());

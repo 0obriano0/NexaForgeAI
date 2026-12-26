@@ -80,3 +80,9 @@ Build.cmd 產生 `E:\NexaForgeAI\src-tauri\target\release\bundle\nsis\NexaForge 
 啟動同次打包的 release 執行檔，以隔離資料重跑團隊稽核，四組均通過。另有 Qwen4 原版分鏡的失敗狀態與原稿仍保留。實測[成片播放](release.png)回報 1024 × 576、20 秒，進度前進到 1.81 秒。沒有執行安裝檔，實際升級及既有使用者資料遷移未測。見[累積提交清單](files.md)。
 
 正常關閉 release 視窗後，作業系統查詢 NexaForge、llama-server 及本機工作室專用 Python 的程序數為零。另核對 Preview 執行檔仍是 0.6.0。
+
+## 安裝版升級驗收
+
+2026-12-26 使用者授權後核對候選安裝檔 SHA-256、版本、無執行中的程式及四份有效備份，另做版本 3 聊天副本。原資料有 0 筆訊息、0 個節點，沒有既有訊息可實測讀回。由 0.6.0 原地升級 0.7.0 後，設定、備份、聊天原列、Agent、知識庫、兩件舊作品和模型登記都保留。逐檔比對 28 個模型檔的識別、大小與時間，沒有重新雜湊全部權重。聊天、Agent、知識庫、商店、工作室可開啟。[共用模型庫](installed-inventory.png)可展開圖片、影片和 3D。
+
+在正式版建立「升級驗收 · 小森陶瓷擺飾」團隊，用兩份自製備忘交給 Gemma 4 整理、核查、彙整，然後將核准的文字帶入 klein，交給 TRELLIS.2 產生有貼圖的 61,096 面 GLB，兩件成品都留在作品歷史。可看到底部薄片及部分材質斑點。關閉後應用、推理引擎及工作室 Python 程序為零。[核對數字與作品 ID](upgrade.json) · [分工](installed-plan.png) · [文件](installed-docs.png) · [圖片](installed-owl.png) · [立體預覽](installed-glb.png)

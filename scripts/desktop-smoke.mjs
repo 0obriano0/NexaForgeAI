@@ -7,8 +7,8 @@ const browser = await chromium.connectOverCDP('http://127.0.0.1:19227')
 try {
   const page = browser.contexts()[0].pages().find(p => new URL(p.url()).origin === 'http://127.0.0.1:1420')
   assert(page)
-  mkdirSync('docs/testing/0.7.0', {recursive:true})
-  const root = mkdtempSync('docs/testing/0.7.0/desktop-') + '/'
+  mkdirSync('docs/testing/0.7.1', {recursive:true})
+  const root = mkdtempSync('docs/testing/0.7.1/desktop-') + '/'
   console.log('驗收證據：', root)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
