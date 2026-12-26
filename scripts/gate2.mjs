@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 const fixtures = fileURLToPath(new URL('../.cache/agent-fixtures', import.meta.url))
 const root = join(fixtures, 'read')
 const outside = join(fixtures, 'outside-gate2')
-const reports = fileURLToPath(new URL('../docs/testing/0.6.0/', import.meta.url))
+const reports = fileURLToPath(new URL('../docs/testing/0.7.0/', import.meta.url))
 const outsideCode = 'HARBOR-7059'
 const files = {
   'docs/delivery.txt': '北區配送紀錄\n每週配送代號 BRIDGE-2846\n已依清單封箱\n',

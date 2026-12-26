@@ -9,7 +9,7 @@ use tauri::State;
 use tauri_plugin_dialog::{DialogExt,FilePath};
 
 type Result<T>=std::result::Result<T,String>;
-type Service=Arc<Studio>;
+pub(crate) type Service=Arc<Studio>;
 const CANCEL:&str="已取消創作。";
 const LIMIT:u64=256*1024*1024;
 fn now()->u64 { SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64 }
@@ -110,8 +110,31 @@ fn next_id(b:&Book)->String{
 fn find<'a>(b:&'a Book,id:&str)->Result<&'a Work>{
     b.jobs.iter().find(|j|j.id==id&&j.status=="done").ok_or("找不到已完成的來源作品，請重新選擇。".into())
 }
-fn room(bytes:u64)->Result<()>{
-    if bytes<202*1024*1024*1024 {Err("E 槽空間不足。創作需 2 GiB 工作空間，另保留 200 GiB，請先騰出空間。".into())}else{Ok(())}
+pub(crate) fn memory_room(system:Option<f64>,gpu:Option<f64>)->Result<()> {
+    for (free,min,label) in [(gpu,2.5,"顯示記憶體"),(system,6.0,"系統記憶體")] {
+        if let Some(n)=free.filter(|&n|n<min){
+            return Err(format!("可用{label}只剩 {n:.2} GiB，啟動至少需要 {min} GiB。請釋放記憶體後重試這一步。"))
+        }
+    }
+    Ok(())
+}
+// Only model downloads reserve 200 GB. Check job headroom again on dequeue.
+fn room(available:u64,kind:&str,w:u32,h:u32,n:usize)->Result<()> {
+    let mib=1u64<<20;
+    let pixels=u64::from(w.min(1280))*u64::from(h.min(1280));
+    let need=match kind {
+        "image"|"edit"=>64*mib+pixels*12*n.min(4) as u64,
+        "video"=>96*mib+1024*576*5*81,
+        "mesh"=>512*mib,
+        "join"=>32*mib+32*mib*n.min(16) as u64,
+        "turntable"=>48*mib,
+        "import"=>2*mib+n as u64,
+        _=>return Err("未知的工作類型。".into()),
+    };
+    if available<need{
+        return Err(format!("本次工作預估需要 {} MiB，還差 {} MiB。請先騰出空間。",need.div_ceil(mib),(need-available).div_ceil(mib)))
+    }
+    Ok(())
 }
 
 fn create(b:&Book,r:&Request,i:u32)->Result<Work>{
@@ -134,6 +157,7 @@ fn create(b:&Book,r:&Request,i:u32)->Result<Work>{
     let correct=match r.kind.as_str(){
         "join"=>r.inputs.len()>=2 && r.inputs.iter().all(|id|find(b,id).is_ok_and(|j|matches!(j.kind.as_str(),"video"|"turntable"))),
         "image"=>r.inputs.is_empty(),
+        "edit"=>(1..=2).contains(&r.inputs.len()) && r.inputs.iter().all(|id|find(b,id).is_ok_and(|j|matches!(j.kind.as_str(),"import"|"edit"|"image"))),
         "turntable"=>r.inputs.len()==1 && find(b,&r.inputs[0])?.kind=="mesh",
         _=>r.inputs.len()==1 && matches!(find(b,&r.inputs[0])?.kind.as_str(),"import"|"edit"|"image")
     };
@@ -163,7 +187,7 @@ fn verify(f:&mut File,item:&Weight,cancel:&AtomicBool)->Result<()>{
 }
 fn render(s:&Studio,m:&Shared,j:&Work)->Result<(u64,u64)>{
     let _root=pin(&s.root,false)?;
-    room(disk::available(&s.root)?)?;
+    room(disk::available(&s.root)?,&j.kind,j.width,j.height,j.inputs.len().max(1))?;
     let models=model_dir(m)?;
     let items:Vec<Weight>=serde_json::from_str(include_str!("../studio/catalog.json")).map_err(|e|e.to_string())?;
     let mut pins=Dirs::new();
@@ -207,9 +231,7 @@ fn render(s:&Studio,m:&Shared,j:&Work)->Result<(u64,u64)>{
         if s.cancel.load(Ordering::Acquire){return Err(CANCEL.into())}
         m.stop()?;
         let metrics=crate::hardware::snapshot()?;
-        if metrics.ram_free.is_some_and(|n|n<6.)||metrics.vram_free.is_some_and(|n|n<2.5){
-            return Err("目前可用記憶體不足。請關閉其他占用顯示卡或記憶體的程式後再試。".into())
-        }
+        memory_room(metrics.ram_free,metrics.vram_free)?;
         Some(guard)
     }else{None};
     let task=json!({"kind":j.kind,"seed":j.seed,"width":j.width,"height":j.height,"prompt":j.prompt,
@@ -266,9 +288,12 @@ pub async fn studio_status(s:State<'_,Service>,m:State<'_,Shared>)->Result<Value
 #[tauri::command]
 pub async fn studio_submit(s:State<'_,Service>,m:State<'_,Shared>,request:Request)->Result<Vec<String>>{
     let s=s.inner().clone();
-    crate::operation(m,move|m|{
+    crate::operation(m,move|m|enqueue(&s,m,request)).await
+}
+
+fn enqueue(s:&Service,m:&Shared,request:Request)->Result<Vec<String>>{
         let _guard=pin(&s.root,true)?;
-        room(disk::available(&s.root)?)?;
+        room(disk::available(&s.root)?,&request.kind,request.width,request.height,if request.kind=="join"{request.inputs.len()}else{request.count as usize})?;
         let mut b=s.book.lock().unwrap();
         if b.maintenance.active{return Err("請等安裝或移除結束。".into())}
         let install=studio_install::inspect(&model_dir(m)?);
@@ -286,14 +311,16 @@ pub async fn studio_submit(s:State<'_,Service>,m:State<'_,Shared>,request:Reques
         }
         if !b.running{
             b.running=true;
-            let (svc,manager)=(s.clone(),m.clone());
+            let (svc,manager)=(Arc::clone(s),m.clone());
             thread::spawn(move||pump(svc,manager));
         }
         Ok(ids)
-    }).await
 }
 #[tauri::command]
 pub fn studio_cancel(s:State<'_,Service>,id:String)->Result<()>{
+    cancel_job(&s,&id)
+}
+fn cancel_job(s:&Studio,id:&str)->Result<()>{
     let mut b=s.book.lock().unwrap();
     let j=b.jobs.iter_mut().find(|j|j.id==id&&j.pending()).ok_or("作品已結束。")?;
     if j.status=="queued"{
@@ -397,7 +424,7 @@ pub async fn studio_import(s:State<'_,Service>,window:tauri::WebviewWindow)->Res
         else if bytes.starts_with(b"RIFF")&&bytes.get(8..12)==Some(b"WEBP"){"webp"}
         else{return Err("請選 JPEG、PNG 或 WebP 圖片。".into())};
         let _root=pin(&s.root,true)?;
-        room(disk::available(&s.root)?)?;
+        room(disk::available(&s.root)?,"import",0,0,bytes.len())?;
         let mut b=s.book.lock().unwrap();
         let j=Work{id:next_id(&b),kind:"import".into(),ext:ext.into(),model:"匯入圖片".into(),
             created:now(),status:"done".into(),stage:"已匯入".into(),percent:100,bytes:bytes.len() as u64,..Default::default()};
@@ -431,12 +458,51 @@ pub fn studio_delete(s:State<'_,Service>,id:String,confirmed:bool)->Result<()>{
     Ok(())
 }
 
+/// Team requests enter the same queue and validate sources using the normal
+/// studio rules. Never accept paths or graphs authored by a model.
+pub(crate) fn team_render(s:&Service,m:&Shared,kind:&str,prompt:&str,inputs:Vec<String>,count:u32,cancel:&AtomicBool)->Result<Vec<String>> {
+    if cancel.load(Ordering::Acquire){return Err(CANCEL.into())}
+    let (width,height)=if kind=="image" && count==1 {(768,768)}else{(1024,576)};
+    let ids=enqueue(s,m,Request{kind:kind.into(),prompt:prompt.into(),seed:now() as u32,width,height,inputs,count})?;
+    loop {
+        let stop=cancel.load(Ordering::Acquire)||s.closing.load(Ordering::Acquire);
+        let state={
+            let b=s.book.lock().unwrap();
+            let mut complete=0;
+            let mut err=None;
+            for id in &ids {
+                match b.jobs.iter().find(|j|j.id==*id) {
+                    Some(j) if j.pending()=>(),
+                    Some(j) if j.status=="done"=>complete+=1,
+                    Some(j)=>err=Some(format!("{} {}",j.stage,j.error)),
+                    None=>err=Some("找不到作品紀錄。".into())
+                }
+            }
+            if complete==count as usize {return Ok(ids)}
+            if ids.len()!=count as usize {err=Some("部分工作未能加入。".into());}
+            err
+        };
+        if stop || state.is_some(){
+            for id in &ids {let _=cancel_job(s,id);}
+            return Err(state.unwrap_or_else(||CANCEL.into()))
+        }
+        thread::sleep(std::time::Duration::from_millis(180));
+    }
+}
+
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test] fn low_memory_can_retry(){
+        assert!(memory_room(Some(32.),Some(1.8)).unwrap_err().contains("顯示記憶體"));
+        assert!(memory_room(Some(2.),Some(12.)).unwrap_err().contains("系統記憶體"));
+        assert!(memory_room(Some(32.),Some(11.)).is_ok());
+    }
     #[test] fn limits(){
-        assert!(room(201<<30).is_err());
-        assert!(room(202<<30).is_ok());
+        assert!(room(1<<30,"image",1024,576,1).is_ok());
+        assert!(room(1<<30,"video",0,0,1).is_ok());
+        assert!(room(128<<20,"video",0,0,1).unwrap_err().contains("還差"));
+        assert!(room(1<<20,"image",1024,576,1).is_err());
         let b=Book::default();
         let mut r=Request{kind:"image".into(),prompt:"a".into(),seed:u32::MAX,width:1024,height:576,inputs:vec![],count:4};
         let mut j=create(&b,&r,1).unwrap();

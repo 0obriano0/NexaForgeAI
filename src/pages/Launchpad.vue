@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ArrowUpRight, ShieldCheck } from 'lucide-vue-next'
 import { useChats } from '../stores/chats'
+import { useTeam } from '../stores/team'
 import { useRoute } from 'vue-router'
 import { modes, creative } from '../navigation'
 const chats=useChats()
+const teams=useTeam()
 const create = useRoute().path === '/create'
 </script>
 
@@ -38,6 +40,7 @@ const create = useRoute().path === '/create'
         <p>{{ item.note }}</p>
       </RouterLink>
     </div>
+    <button v-if="!create" type="button" class="button team-launch" data-testid="team-create-open" :disabled="chats.busy || teams.pending" @click="teams.showCreator()">建立 AI 團隊</button>
     <p class="private"><ShieldCheck/>本機工作區 · 無須登入</p>
   </div>
 </template>

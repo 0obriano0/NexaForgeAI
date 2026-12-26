@@ -1,0 +1,14 @@
+{
+    "version":  "0.7.0",
+    "phase":  "Run",
+    "started":  "2026-12-26T03:47:50.0604871+08:00",
+    "latestUpdate":  "2026-12-26T03:47:50.1790038+08:00",
+    "cases":  [
+                  {
+                      "name":  "preflight",
+                      "exitCode":  1,
+                      "seconds":  0.05,
+                      "log":  "preflight.txt"
+                  }
+              ]
+}

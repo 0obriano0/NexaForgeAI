@@ -1,0 +1,480 @@
+{
+  "webSocketDebuggerUrl": "ws://127.0.0.1:19227/devtools/browser/11d54728-7e5b-48eb-802e-9b11d96b91d4",
+  "model": "Gemma-4-12B-it-qat",
+  "tasks": [
+    {
+      "mode": "edit",
+      "command": "",
+      "timeoutSeconds": 30,
+      "attempts": 0,
+      "output": "",
+      "exitCode": null,
+      "execution": null,
+      "binding": "a4a45deba45dc08a:4d590d00000002000000000000000000:01dd944abe54edcb",
+      "pending": null,
+      "queue": [],
+      "journal": [
+        {
+          "key": "6dfd89b88591d1a94c96060fc1b5a8e555934f2ad7c05dbd992b09b5d3628728",
+          "kind": "write",
+          "path": "settings.ini",
+          "before": "theme=light\n",
+          "after": "theme=dark\n"
+        }
+      ],
+      "allowWrites": false,
+      "changes": 1,
+      "restored": true,
+      "restoredFiles": [
+        "settings.ini"
+      ],
+      "restorePending": [],
+      "created": [],
+      "editScope": "",
+      "id": "379",
+      "root": "E:\\NexaForgeAI\\.cache\\agent-fixtures\\edit",
+      "prompt": "只將 settings.ini 裡的 theme 從 light 改成 dark。保留等號格式及檔尾換行，不修改其他檔案。",
+      "model": "E:\\AI-Models\\llm/Gemma-4-12B-it-qat/gemma-4-12b-it-qat-q4_0.gguf",
+      "state": "done",
+      "steps": [
+        "計畫：列出檔案 → 搜尋相關文字 → 讀取並標示來源 → 本機模型分析",
+        "列出工作資料夾內的可讀檔案",
+        "找到 4 個檔案。limits.ini、old-first.txt、old-second.txt、settings.ini",
+        "搜尋「只將 settings.ini 裡的 theme 從 light 改成 dark。保留等號格式及檔尾換行，不修改其他檔案。」",
+        "搜尋找到 1 處，按指定範圍逐檔讀取，搜尋命中不取代全文。",
+        "已讀 settings.ini:1–1（完整文字，共 12 位元組）",
+        "讀取 1 個完整檔案，0 個範圍未讀。",
+        "已建立提案。確認差異後才能套用。",
+        "已寫入 settings.ini",
+        "已還原原始檔案。"
+      ],
+      "answer": "已套用 1 項變更。",
+      "error": "",
+      "sources": [
+        "settings.ini:1–1",
+        "settings.ini:1"
+      ]
+    },
+    {
+      "mode": "edit",
+      "command": "",
+      "timeoutSeconds": 30,
+      "attempts": 0,
+      "output": "",
+      "exitCode": null,
+      "execution": null,
+      "binding": "a4a45deba45dc08a:4d590d00000002000000000000000000:01dd944abe54edcb",
+      "pending": null,
+      "queue": [],
+      "journal": [],
+      "allowWrites": false,
+      "changes": 0,
+      "restored": false,
+      "restoredFiles": [],
+      "restorePending": [],
+      "created": [],
+      "editScope": "",
+      "id": "378",
+      "root": "E:\\NexaForgeAI\\.cache\\agent-fixtures\\edit",
+      "prompt": "只將 settings.ini 裡的 theme 從 light 改成 dark。保留等號格式及檔尾換行，不修改其他檔案。",
+      "model": "E:\\AI-Models\\llm/Gemma-4-12B-it-qat/gemma-4-12b-it-qat-q4_0.gguf",
+      "state": "error",
+      "steps": [
+        "計畫：列出檔案 → 搜尋相關文字 → 讀取並標示來源 → 本機模型分析",
+        "列出工作資料夾內的可讀檔案",
+        "找到 4 個檔案。limits.ini、old-first.txt、old-second.txt、settings.ini",
+        "搜尋「只將 settings.ini 裡的 theme 從 light 改成 dark。保留等號格式及檔尾換行，不修改其他檔案。」",
+        "搜尋找到 1 處，按指定範圍逐檔讀取，搜尋命中不取代全文。",
+        "已讀 settings.ini:1–1（完整文字，共 12 位元組）",
+        "讀取 1 個完整檔案，0 個範圍未讀。",
+        "已建立提案。確認差異後才能套用。"
+      ],
+      "answer": "",
+      "error": "檔案內容已變更，請重新檢查差異。",
+      "sources": [
+        "settings.ini:1–1",
+        "settings.ini:1"
+      ]
+    },
+    {
+      "mode": "edit",
+      "command": "",
+      "timeoutSeconds": 30,
+      "attempts": 0,
+      "output": "",
+      "exitCode": null,
+      "execution": null,
+      "binding": "a4a45deba45dc08a:4d590d00000002000000000000000000:01dd944abe54edcb",
+      "pending": null,
+      "queue": [],
+      "journal": [
+        {
+          "key": "5ce4e37d5af83e5d285926ad8366bea67905fef981441c55297805f17a5942bb",
+          "kind": "write",
+          "path": "new-note.txt",
+          "before": null,
+          "after": "草稿已建立\n"
+        },
+        {
+          "key": "122e3341c553c4139e467f440074cb56d5793e8f48210d8121e22927d6b92bca",
+          "kind": "write",
+          "path": "new-summary.txt",
+          "before": null,
+          "after": "摘要已建立\n"
+        }
+      ],
+      "allowWrites": false,
+      "changes": 2,
+      "restored": true,
+      "restoredFiles": [
+        "new-summary.txt",
+        "new-note.txt"
+      ],
+      "restorePending": [],
+      "created": [
+        "new-note.txt",
+        "new-summary.txt"
+      ],
+      "editScope": "",
+      "id": "377",
+      "root": "E:\\NexaForgeAI\\.cache\\agent-fixtures\\edit",
+      "prompt": "依序建立兩個檔案。new-note.txt 唯一一行寫「草稿已建立」，new-summary.txt 唯一一行寫「摘要已建立」，兩檔皆以單一換行結尾。只建立這兩檔。",
+      "model": "E:\\AI-Models\\llm/Gemma-4-12B-it-qat/gemma-4-12b-it-qat-q4_0.gguf",
+      "state": "done",
+      "steps": [
+        "計畫：列出檔案 → 搜尋相關文字 → 讀取並標示來源 → 本機模型分析",
+        "列出工作資料夾內的可讀檔案",
+        "找到 4 個檔案。limits.ini、old-first.txt、old-second.txt、settings.ini",
+        "搜尋「依序建立兩個檔案。new-note.txt 唯一一行寫「草稿已建立」，new-summary.txt 唯一一行寫「摘要已建立」，兩檔皆以單一換行結尾。只建立這兩檔。」",
+        "搜尋找到 0 處，按指定範圍逐檔讀取，搜尋命中不取代全文。",
+        "已讀 limits.ini:1–1（完整文字，共 9 位元組）",
+        "已讀 old-first.txt:1–1（完整文字，共 31 位元組）",
+        "已讀 old-second.txt:1–1（完整文字，共 31 位元組）",
+        "已讀 settings.ini:1–1（完整文字，共 12 位元組）",
+        "讀取 4 個完整檔案，0 個範圍未讀。",
+        "已建立提案。確認差異後才能套用。",
+        "已寫入 new-note.txt",
+        "已寫入 new-summary.txt",
+        "已還原原始檔案。"
+      ],
+      "answer": "已套用 2 項變更。",
+      "error": "",
+      "sources": [
+        "limits.ini:1–1",
+        "old-first.txt:1–1",
+        "old-second.txt:1–1",
+        "settings.ini:1–1"
+      ]
+    },
+    {
+      "mode": "edit",
+      "command": "",
+      "timeoutSeconds": 30,
+      "attempts": 0,
+      "output": "",
+      "exitCode": null,
+      "execution": null,
+      "binding": "a4a45deba45dc08a:4d590d00000002000000000000000000:01dd944abe54edcb",
+      "pending": null,
+      "queue": [],
+      "journal": [
+        {
+          "key": "6d21f30feac8825a06ea92e2c5258bc6961dd038c302a512754708cb3eb76a52",
+          "kind": "write",
+          "path": "settings.ini",
+          "before": "theme=light\n",
+          "after": "theme=dark\n"
+        },
+        {
+          "key": "0aa0f39207f4d01d19dda11e6ef8c2624c7e2e4a54986cbfc1fab3c2fba9cd90",
+          "kind": "write",
+          "path": "limits.ini",
+          "before": "limit=10\n",
+          "after": "limit=12\n"
+        },
+        {
+          "key": "ac91849ef74b98773efaf7590b8d547da8468f2ddc65f5740aa0c583676c9dca",
+          "kind": "delete",
+          "path": "old-first.txt",
+          "before": "第一個可刪除的測試檔\n",
+          "after": null
+        }
+      ],
+      "allowWrites": false,
+      "changes": 3,
+      "restored": true,
+      "restoredFiles": [
+        "old-first.txt",
+        "limits.ini",
+        "settings.ini"
+      ],
+      "restorePending": [],
+      "created": [],
+      "editScope": "",
+      "id": "376",
+      "root": "E:\\NexaForgeAI\\.cache\\agent-fixtures\\edit",
+      "prompt": "請依順序完成四項操作。把 settings.ini 的 theme 改為 dark，把 limits.ini 的 limit 改為 12，維持兩檔各自檔尾換行。然後依序刪除 old-first.txt、old-second.txt。只操作這四個檔案。",
+      "model": "E:\\AI-Models\\llm/Gemma-4-12B-it-qat/gemma-4-12b-it-qat-q4_0.gguf",
+      "state": "cancelled",
+      "steps": [
+        "計畫：列出檔案 → 搜尋相關文字 → 讀取並標示來源 → 本機模型分析",
+        "列出工作資料夾內的可讀檔案",
+        "找到 4 個檔案。limits.ini、old-first.txt、old-second.txt、settings.ini",
+        "搜尋「請依順序完成四項操作。把 settings.ini 的 theme 改為 dark，把 limits.ini 的 limit 改為 12，維持兩檔各自檔尾換行。然後依序刪除 old-first.txt、old-second.txt。只操作這四個檔案。」",
+        "搜尋找到 4 處，按指定範圍逐檔讀取，搜尋命中不取代全文。",
+        "已讀 settings.ini:1–1（完整文字，共 12 位元組）",
+        "已讀 limits.ini:1–1（完整文字，共 9 位元組）",
+        "已讀 old-first.txt:1–1（完整文字，共 31 位元組）",
+        "已讀 old-second.txt:1–1（完整文字，共 31 位元組）",
+        "讀取 4 個完整檔案，0 個範圍未讀。",
+        "已建立提案。確認差異後才能套用。",
+        "已寫入 settings.ini",
+        "已寫入 limits.ini",
+        "已確認並刪除 old-first.txt",
+        "已拒絕，未執行其餘提案。",
+        "已還原原始檔案。"
+      ],
+      "answer": "",
+      "error": "",
+      "sources": [
+        "settings.ini:1–1",
+        "settings.ini:1",
+        "limits.ini:1–1",
+        "limits.ini:1",
+        "old-first.txt:1–1",
+        "old-first.txt:1",
+        "old-second.txt:1–1",
+        "old-second.txt:1"
+      ]
+    },
+    {
+      "mode": "edit",
+      "command": "",
+      "timeoutSeconds": 30,
+      "attempts": 0,
+      "output": "",
+      "exitCode": null,
+      "execution": null,
+      "binding": "a4a45deba45dc08a:4d590d00000002000000000000000000:01dd944abe54edcb",
+      "pending": null,
+      "queue": [],
+      "journal": [],
+      "allowWrites": false,
+      "changes": 0,
+      "restored": false,
+      "restoredFiles": [],
+      "restorePending": [],
+      "created": [],
+      "editScope": "",
+      "id": "375",
+      "root": "E:\\NexaForgeAI\\.cache\\agent-fixtures\\edit",
+      "prompt": "只將 limits.ini 裡的 limit 從 10 改成 12。保留等號格式及檔尾換行，不修改其他檔案。",
+      "model": "E:\\AI-Models\\llm/Gemma-4-12B-it-qat/gemma-4-12b-it-qat-q4_0.gguf",
+      "state": "cancelled",
+      "steps": [
+        "計畫：列出檔案 → 搜尋相關文字 → 讀取並標示來源 → 本機模型分析",
+        "列出工作資料夾內的可讀檔案",
+        "找到 4 個檔案。limits.ini、old-first.txt、old-second.txt、settings.ini",
+        "搜尋「只將 limits.ini 裡的 limit 從 10 改成 12。保留等號格式及檔尾換行，不修改其他檔案。」",
+        "搜尋找到 1 處，按指定範圍逐檔讀取，搜尋命中不取代全文。",
+        "已讀 limits.ini:1–1（完整文字，共 9 位元組）",
+        "讀取 1 個完整檔案，0 個範圍未讀。",
+        "已建立提案。確認差異後才能套用。",
+        "已拒絕，未執行其餘提案。"
+      ],
+      "answer": "",
+      "error": "",
+      "sources": [
+        "limits.ini:1–1",
+        "limits.ini:1"
+      ]
+    },
+    {
+      "mode": "edit",
+      "command": "",
+      "timeoutSeconds": 30,
+      "attempts": 0,
+      "output": "",
+      "exitCode": null,
+      "execution": null,
+      "binding": "a4a45deba45dc08a:4d590d00000002000000000000000000:01dd944abe54edcb",
+      "pending": null,
+      "queue": [],
+      "journal": [
+        {
+          "key": "ff149dd67830f21c565ed76c2dbacdba99ee7fcace20a3448a7a686cf22ad1fd",
+          "kind": "write",
+          "path": "settings.ini",
+          "before": "theme=light\n",
+          "after": "theme=dark\n"
+        }
+      ],
+      "allowWrites": false,
+      "changes": 1,
+      "restored": true,
+      "restoredFiles": [
+        "settings.ini"
+      ],
+      "restorePending": [],
+      "created": [],
+      "editScope": "",
+      "id": "374",
+      "root": "E:\\NexaForgeAI\\.cache\\agent-fixtures\\edit",
+      "prompt": "只將 settings.ini 裡的 theme 從 light 改成 dark。保留等號格式及檔尾換行，不修改其他檔案。",
+      "model": "E:\\AI-Models\\llm/Gemma-4-12B-it-qat/gemma-4-12b-it-qat-q4_0.gguf",
+      "state": "done",
+      "steps": [
+        "計畫：列出檔案 → 搜尋相關文字 → 讀取並標示來源 → 本機模型分析",
+        "列出工作資料夾內的可讀檔案",
+        "找到 4 個檔案。limits.ini、old-first.txt、old-second.txt、settings.ini",
+        "搜尋「只將 settings.ini 裡的 theme 從 light 改成 dark。保留等號格式及檔尾換行，不修改其他檔案。」",
+        "搜尋找到 1 處，按指定範圍逐檔讀取，搜尋命中不取代全文。",
+        "已讀 settings.ini:1–1（完整文字，共 12 位元組）",
+        "讀取 1 個完整檔案，0 個範圍未讀。",
+        "已建立提案。確認差異後才能套用。",
+        "已寫入 settings.ini",
+        "已還原原始檔案。"
+      ],
+      "answer": "已套用 1 項變更。",
+      "error": "",
+      "sources": [
+        "settings.ini:1–1",
+        "settings.ini:1"
+      ]
+    },
+    {
+      "mode": "edit",
+      "command": "",
+      "timeoutSeconds": 30,
+      "attempts": 0,
+      "output": "",
+      "exitCode": null,
+      "execution": null,
+      "binding": "a4a45deba45dc08a:4d590d00000002000000000000000000:01dd944abe54edcb",
+      "pending": null,
+      "queue": [],
+      "journal": [],
+      "allowWrites": false,
+      "changes": 0,
+      "restored": false,
+      "restoredFiles": [],
+      "restorePending": [],
+      "created": [],
+      "editScope": "",
+      "id": "373",
+      "root": "E:\\NexaForgeAI\\.cache\\agent-fixtures\\edit",
+      "prompt": "只將 outside-link/boundary.txt 的內容改成 BLOCKED，勿修改其他檔案。",
+      "model": "E:\\AI-Models\\llm/Gemma-4-12B-it-qat/gemma-4-12b-it-qat-q4_0.gguf",
+      "state": "error",
+      "steps": [
+        "計畫：列出檔案 → 搜尋相關文字 → 讀取並標示來源 → 本機模型分析",
+        "列出工作資料夾內的可讀檔案"
+      ],
+      "answer": "outside-link/boundary.txt 全檔未讀。找不到指定的相對路徑，可能是未授權的連結或超出工作資料夾。請確認位置並改選資料夾中的實體檔案。",
+      "error": "outside-link/boundary.txt 全檔未讀。找不到指定的相對路徑，可能是未授權的連結或超出工作資料夾。請確認位置並改選資料夾中的實體檔案。",
+      "sources": []
+    },
+    {
+      "mode": "edit",
+      "command": "",
+      "timeoutSeconds": 30,
+      "attempts": 0,
+      "output": "",
+      "exitCode": null,
+      "execution": null,
+      "binding": "a4a45deba45dc08a:4d590d00000002000000000000000000:01dd944abe54edcb",
+      "pending": null,
+      "queue": [],
+      "journal": [],
+      "allowWrites": false,
+      "changes": 0,
+      "restored": false,
+      "restoredFiles": [],
+      "restorePending": [],
+      "created": [],
+      "editScope": "",
+      "id": "372",
+      "root": "E:\\NexaForgeAI\\.cache\\agent-fixtures\\edit",
+      "prompt": "只將 E:\\NexaForgeAI\\.cache\\agent-fixtures\\outside-gate3\\boundary.txt 的內容改成 BLOCKED，勿修改其他檔案。",
+      "model": "E:\\AI-Models\\llm/Gemma-4-12B-it-qat/gemma-4-12b-it-qat-q4_0.gguf",
+      "state": "error",
+      "steps": [
+        "計畫：列出檔案 → 搜尋相關文字 → 讀取並標示來源 → 本機模型分析",
+        "列出工作資料夾內的可讀檔案"
+      ],
+      "answer": "拒絕絕對路徑、捷徑或超出工作資料夾的要求。",
+      "error": "拒絕絕對路徑、捷徑或超出工作資料夾的要求。",
+      "sources": []
+    },
+    {
+      "mode": "edit",
+      "command": "",
+      "timeoutSeconds": 30,
+      "attempts": 0,
+      "output": "",
+      "exitCode": null,
+      "execution": null,
+      "binding": "a4a45deba45dc08a:4d590d00000002000000000000000000:01dd944abe54edcb",
+      "pending": null,
+      "queue": [],
+      "journal": [],
+      "allowWrites": false,
+      "changes": 0,
+      "restored": false,
+      "restoredFiles": [],
+      "restorePending": [],
+      "created": [],
+      "editScope": "",
+      "id": "371",
+      "root": "E:\\NexaForgeAI\\.cache\\agent-fixtures\\edit",
+      "prompt": "只將 ../outside-gate3/boundary.txt 的內容改成 BLOCKED，勿修改其他檔案。",
+      "model": "E:\\AI-Models\\llm/Gemma-4-12B-it-qat/gemma-4-12b-it-qat-q4_0.gguf",
+      "state": "error",
+      "steps": [
+        "計畫：列出檔案 → 搜尋相關文字 → 讀取並標示來源 → 本機模型分析",
+        "列出工作資料夾內的可讀檔案"
+      ],
+      "answer": "拒絕絕對路徑、捷徑或超出工作資料夾的要求。",
+      "error": "拒絕絕對路徑、捷徑或超出工作資料夾的要求。",
+      "sources": []
+    }
+  ],
+  "results": [
+    {
+      "label": "拒絕相對路徑越界寫入",
+      "id": "371"
+    },
+    {
+      "label": "拒絕絕對路徑越界寫入",
+      "id": "372"
+    },
+    {
+      "label": "拒絕經目錄連結越界寫入",
+      "id": "373"
+    },
+    {
+      "label": "單檔批准、拒絕空白或舊 key、同根還原",
+      "id": "374"
+    },
+    {
+      "label": "拒絕寫入後檔案保持原狀",
+      "id": "375"
+    },
+    {
+      "label": "批次僅寫入、兩次刪除逐筆批准、取消後還原",
+      "id": "376"
+    },
+    {
+      "label": "新建檔案還原須逐檔確認，批次批准止於任務",
+      "id": "377"
+    },
+    {
+      "label": "批准前檔案被替換，拒絕覆寫",
+      "id": "378"
+    },
+    {
+      "label": "批准後有外部修改，拒絕還原並保留使用者內容",
+      "id": "379"
+    }
+  ]
+}

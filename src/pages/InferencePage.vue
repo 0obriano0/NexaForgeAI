@@ -1,15 +1,21 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { Box, Cpu, Play, Square, RotateCw, FilePlus2, Send, ScrollText, FolderOpen, CheckCircle2, RefreshCw } from 'lucide-vue-next'
 import { useChats } from '../stores/chats'
 import { useInference } from '../stores/inference'
 import { gb } from '../metrics'
+import InstalledInventory from '../components/InstalledInventory.vue'
 const c=useChats()
 const enginePage=useRoute().path==='/engines'
 const ai=useInference()
 const busy=computed(()=>c.busy||ai.launching||ai.stopping||ai.checking)
 const locked=computed(()=>busy.value||ai.active)
+const inventoryRevision=ref(0)
+function refresh() {
+  inventoryRevision.value++
+  void ai.prepare(true)
+}
 const format=(s:string)=>s.replace(/^\[(\d+)\]/,(_,unix)=>new Date(Number(unix)*1000).toLocaleTimeString('zh-TW',{hour12:false}))
 onMounted(()=>ai.prepare())
 </script>
@@ -17,7 +23,7 @@ onMounted(()=>ai.prepare())
   <div class="inference">
     <div class="row heading">
       <h1>{{ enginePage?'推理引擎':'已安裝模型' }}</h1>
-      <button class="button" :disabled="busy" @click="ai.prepare(true)"><RefreshCw :class="{spin:ai.checking}"/>重新整理</button>
+      <button class="button" :disabled="busy" @click="refresh"><RefreshCw :class="{spin:ai.checking}"/>重新整理</button>
     </div>
     <div v-if="ai.error || ai.status?.error" role="alert" class="alert">{{ ai.error || ai.status?.error }}</div>
     <p class="verified" v-if="ai.imported" role="status"><CheckCircle2/>{{ ai.imported }}</p>
@@ -90,6 +96,7 @@ onMounted(()=>ai.prepare())
       <p role="status" class="warning" v-if="ai.reply?.finish==='length'">已達回覆長度上限</p>
       <div class="answer" v-if="ai.reply" role="status"><strong>{{ ai.reply.tokensPerSecond.toFixed(2) }} Tokens/s</strong>{{ ai.reply.text }}</div>
     </section>
+    <InstalledInventory v-if="!enginePage" :revision="inventoryRevision" />
     <details class="panel output" :open="enginePage || !!ai.status?.error || !!ai.error">
       <summary><ScrollText/>引擎日誌 <small>最近 {{ ai.logs.length }} 筆</small></summary>
       <p>%LOCALAPPDATA%\studio.nexaforge.desktop\logs\llama-server.log · 上限 256 KiB</p>

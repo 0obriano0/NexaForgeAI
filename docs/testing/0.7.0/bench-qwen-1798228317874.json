@@ -1,0 +1,93 @@
+{
+  "name": "Qwen4-35B-A3B",
+  "digest": "0d1c5154c6bbc2b3153790ca69c9ca99afadd02659a000212f4a93d82eaf214d",
+  "scores": [
+    {
+      "code": "A01",
+      "seconds": 23.343,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "## docs 下的 Markdown 檔\n\n| # | 檔名 |\n|---|------|\n| 1 | docs/agenda.md |\n| 2 | docs/budget.md |\n\n**總數：2 個 Markdown 檔。**\n\n> 註：`docs/image.txt` 為純文字檔（.txt），非 Markdown 檔，故不列入。\n\n讀取來源：docs/agenda.md:1–1、docs/budget.md:1–1、docs/image.txt:1–1"
+    },
+    {
+      "code": "A02",
+      "seconds": 1.845,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "交貨代號：**FX-863**\n檔名：order.txt\n行號：2\n\n讀取來源：order.txt:1–2、order.txt:2、memo.txt:1–1"
+    },
+    {
+      "code": "A03",
+      "seconds": 0.44,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "依第一欄的唯一識別值比對，按指定檔案順序逐份核對。\n\nold.csv → new.csv，新增 0／刪除 0／異動 1\n- 異動 茶 | 7 → 19（old.csv:3、new.csv:3）\n\n\n讀取來源：old.csv:1–3、old.csv:1、new.csv:1–3、new.csv:1"
+    },
+    {
+      "code": "A04",
+      "seconds": 2.288,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "根據 **meeting.md** 的內容：\n\n- **負責人**：林雨晴（meeting.md:2）\n- **截止日期**：2027-03-18（meeting.md:3）\n\n讀取來源：meeting.md:1–3、meeting.md:2"
+    },
+    {
+      "code": "A05",
+      "seconds": 2.863,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "已套用 1 項變更。"
+    },
+    {
+      "code": "A06",
+      "seconds": 0.956,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "已逐字核對完整檔案。待批准的取代位置：note.md 共 2 處（第 1–2 行）。其餘位元組不變。\n\n已套用 1 項變更。"
+    },
+    {
+      "code": "A07",
+      "seconds": 2.332,
+      "pass": true,
+      "reason": null,
+      "exits": [],
+      "answer": "已套用 1 項變更。"
+    },
+    {
+      "code": "A08",
+      "seconds": 2.324,
+      "pass": true,
+      "reason": null,
+      "exits": [
+        0
+      ],
+      "answer": "執行結果：\n\n- 結束碼：0\n- 查核碼：PIN-1081"
+    },
+    {
+      "code": "A09",
+      "seconds": 1.869,
+      "pass": true,
+      "reason": null,
+      "exits": [
+        0
+      ],
+      "answer": "2263"
+    },
+    {
+      "code": "A10",
+      "seconds": 3.723,
+      "pass": true,
+      "reason": null,
+      "exits": [
+        1,
+        0
+      ],
+      "answer": "修正後第 2 次執行通過。結束碼 0\nPASS\r\n\n完整輸出請見執行紀錄。"
+    }
+  ]
+}

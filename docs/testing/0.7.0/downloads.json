@@ -1,0 +1,107 @@
+[
+  {
+    "id": "gemma-4-12b-mmproj",
+    "path": "llm/Gemma-4-12B-it-qat/mmproj-gemma-4-12b-it-qat-q4_0.gguf",
+    "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/mmproj-gemma-4-12b-it-qat-q4_0.gguf",
+    "size": 175115616,
+    "sha256": "cb018338a7538a9814d994bfe54644c71eb7ed54e31eae2f721e45fd3c260da7",
+    "license": "Apache-2.0",
+    "role": "mmproj",
+    "requires": [
+      "gemma-4-12b-it-qat-q4_0"
+    ]
+  },
+  {
+    "id": "wan21-vae",
+    "path": "visual/vae/wan_2.1_vae.safetensors",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/vae/wan_2.1_vae.safetensors",
+    "size": 253815318,
+    "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+    "license": "Apache-2.0",
+    "role": "vae",
+    "requires": []
+  },
+  {
+    "id": "wan22-i2v-high-14b",
+    "path": "visual/diffusion_models/Wan22-I2V-14B/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+    "size": 14294742832,
+    "sha256": "6122e79d55e0f235698d11d657f3b196c5273c830da00b2b013c5a048d5e6a42",
+    "license": "Apache-2.0",
+    "role": "model",
+    "requires": [
+      "umt5-xxl-fp8-e4m3fn-scaled",
+      "wan21-vae"
+    ]
+  },
+  {
+    "id": "wan22-light-high",
+    "path": "visual/loras/Wan22-I2V-14B/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+    "size": 1226977424,
+    "sha256": "d176c808d6fc461999b68e321efcb7501b20b8c3797523ed0df14f7d1deff11e",
+    "license": "Apache-2.0",
+    "role": "lora",
+    "requires": [
+      "wan22-i2v-high-14b"
+    ]
+  },
+  {
+    "id": "wan22-i2v-low-14b",
+    "path": "visual/diffusion_models/Wan22-I2V-14B/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+    "size": 14294742832,
+    "sha256": "5471a457b6ac404202a5fbe6c11595a3d5641fc766b00f38763f72303fffc21e",
+    "license": "Apache-2.0",
+    "role": "model",
+    "requires": [
+      "umt5-xxl-fp8-e4m3fn-scaled",
+      "wan21-vae"
+    ]
+  },
+  {
+    "id": "wan22-light-low",
+    "path": "visual/loras/Wan22-I2V-14B/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+    "size": 1226977424,
+    "sha256": "024f21de095bc8fad9809ded3e9e49a2e170dcf27075da8145ba7d60d8aab7f9",
+    "license": "Apache-2.0",
+    "role": "lora",
+    "requires": [
+      "wan22-i2v-low-14b"
+    ]
+  },
+  {
+    "id": "qwen-image-vae",
+    "path": "visual/vae/qwen_image_vae.safetensors",
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/vae/qwen_image_vae.safetensors",
+    "size": 253806246,
+    "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+    "license": "Apache-2.0",
+    "role": "vae",
+    "requires": []
+  },
+  {
+    "id": "qwen25-vl-7b",
+    "path": "visual/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "size": 9384670680,
+    "sha256": "cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4",
+    "license": "Apache-2.0",
+    "role": "text_encoder",
+    "requires": []
+  },
+  {
+    "id": "qwen-image-edit-2511",
+    "path": "visual/diffusion_models/Qwen-Image-Edit-2511/qwen_image_edit_2511_fp8mixed.safetensors",
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit/resolve/f68ace85e60b4a02a323e394253731947657b7d2/split_files/diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors",
+    "size": 20533762817,
+    "sha256": "c9fdc158e46d3b61ef75f21ae866ca2fe808bf4a53643120d1c1e87c19280a4e",
+    "license": "Apache-2.0",
+    "role": "model",
+    "requires": [
+      "qwen25-vl-7b",
+      "qwen-image-vae"
+    ]
+  }
+]

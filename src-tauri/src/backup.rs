@@ -169,6 +169,7 @@ pub fn restore(db:&Path,name:&str) -> Result<String> {
         // The original published backup remains the pre-upgrade image.
         let tx=image.transaction().map_err(sql)?;
         crate::chat::upgrade(&tx,version).map_err(sql)?;
+        crate::team::preserve_nodes(db,&tx)?;
         tx.execute("UPDATE messages SET finish='error',error='備份中的生成已中斷，已保留收到的文字。'
             WHERE finish='streaming'",[]).map_err(sql)?;
         tx.commit().map_err(sql)?;

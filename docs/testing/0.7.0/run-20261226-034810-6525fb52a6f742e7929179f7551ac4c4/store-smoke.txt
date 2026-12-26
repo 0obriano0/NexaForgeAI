@@ -1,0 +1,2 @@
+驗收證據： docs/testing/0.7.0/store-83cHgZ/
+Store OK 4 recommendations, 4 installed. Confirmation dismissed, queue unchanged.

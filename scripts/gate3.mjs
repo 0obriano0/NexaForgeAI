@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 const fixtures = fileURLToPath(new URL('../.cache/agent-fixtures', import.meta.url))
 const root = join(fixtures, 'edit')
 const outside = join(fixtures, 'outside-gate3')
-const reports = fileURLToPath(new URL('../docs/testing/0.6.0/', import.meta.url))
+const reports = fileURLToPath(new URL('../docs/testing/0.7.0/', import.meta.url))
 const config = 'settings.ini'
 const limits = 'limits.ini'
 const firstDelete = 'old-first.txt'

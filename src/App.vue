@@ -4,10 +4,13 @@ import { useRoute } from 'vue-router'
 import { ArrowLeft, ChevronDown, Settings, PanelLeftClose, PanelLeftOpen, Box, CircuitBoard, Download, Bell, ListChecks, ShieldCheck } from 'lucide-vue-next'
 import ChatTree from './components/ChatTree.vue'
 import ChatDialogs from './components/ChatDialogs.vue'
+import TeamCreate from './components/team/TeamCreate.vue'
+import { useTeam } from './stores/team'
 import CreativeStudio from './pages/CreativeStudio.vue'
 import { useCreative } from './stores/creative'
 import { useChats } from './stores/chats'
 import './tree.css'
+import './team.css'
 import { useInference } from './stores/inference'
 import { useModelStore } from './stores/store'
 import { useStudioStore } from './stores/studio'
@@ -20,6 +23,7 @@ const ai = useInference()
 const modelStore = useModelStore()
 const creation = useCreative()
 const chats=useChats()
+const teams=useTeam()
 const route = useRoute()
 const main = ref<HTMLElement>()
 const s = computed(() => store.snapshot)
@@ -39,8 +43,8 @@ watch(() => route.path, (path, old) => {
   main.value?.scrollTo(0,0)
   if (creativeWorkspacePaths.includes(path)) creation.monitor()
 })
-onMounted(()=>{store.start();ai.monitor();modelStore.monitor();void chats.init();if(inCreative.value)creation.monitor()})
-onBeforeUnmount(()=>{store.stop();ai.dispose();modelStore.dispose();creation.dispose()})
+onMounted(()=>{store.start();ai.monitor();modelStore.monitor();teams.monitor();void chats.init();if(inCreative.value)creation.monitor()})
+onBeforeUnmount(()=>{store.stop();ai.dispose();modelStore.dispose();creation.dispose();teams.dispose()})
 </script>
 
 <template>
@@ -118,5 +122,6 @@ onBeforeUnmount(()=>{store.stop();ai.dispose();modelStore.dispose();creation.dis
       <span>v{{ version }}</span>
     </footer>
     <ChatDialogs/>
+    <TeamCreate/>
   </div>
 </template>

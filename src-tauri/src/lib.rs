@@ -1,3 +1,7 @@
+mod director;
+mod team;
+mod vision;
+mod inventory;
 mod studio;
 mod studio_install;
 mod studio_process;
@@ -177,6 +181,7 @@ pub fn run() {
                 *manager.backup_error.lock().unwrap()=Some(e);
             }
             app.manage(studio::Studio::new(testing));
+            app.manage(team::TeamState::default());
             app.manage(store::Store::new(&folder, manager.clone()));
             app.manage(attachments::Drops::default());
             app.manage(agent::Agent::new(folder.clone()));
@@ -187,6 +192,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            team::team_list,team::team_create,team::team_action,
+            inventory::installed_inventory,vision::vision_info,vision::vision_ask,
             studio::studio_status,studio::studio_busy,studio::studio_cancel,studio::studio_setup,
             studio::studio_submit,studio::studio_media,studio::studio_delete,studio::studio_import,studio::studio_export,studio::studio_rewrite,
             store::store_home,store::store_online,store::store_search,
@@ -216,6 +223,7 @@ pub fn run() {
                 }
             }
             if matches!(event,tauri::WindowEvent::Destroyed) && window.label()=="main" {
+                if let Some(t)=window.try_state::<team::TeamState>() { t.shutdown(); }
                 if let Some(s)=window.try_state::<std::sync::Arc<studio::Studio>>() { s.shutdown(); }
                 if let Some(manager)=window.try_state::<Shared>() { let _=manager.stop(); }
             }

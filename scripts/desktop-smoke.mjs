@@ -7,8 +7,8 @@ const browser = await chromium.connectOverCDP('http://127.0.0.1:19227')
 try {
   const page = browser.contexts()[0].pages().find(p => new URL(p.url()).origin === 'http://127.0.0.1:1420')
   assert(page)
-  mkdirSync('docs/testing/0.6.0', {recursive:true})
-  const root = mkdtempSync('docs/testing/0.6.0/desktop-') + '/'
+  mkdirSync('docs/testing/0.7.0', {recursive:true})
+  const root = mkdtempSync('docs/testing/0.7.0/desktop-') + '/'
   console.log('驗收證據：', root)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
@@ -37,6 +37,7 @@ try {
     writeFileSync(root+name+'.png',Buffer.from(data,'base64'))
   }
   await cdp.send('Emulation.clearDeviceMetricsOverride')
+  assert.match(await invoke('plugin:app|identifier'), /\.smoke$/)
   assert.equal(await invoke('plugin:window|is_visible'),false)
   assert.equal(await invoke('plugin:window|is_focused'),false)
   await page.goto('http://127.0.0.1:1420/#/')

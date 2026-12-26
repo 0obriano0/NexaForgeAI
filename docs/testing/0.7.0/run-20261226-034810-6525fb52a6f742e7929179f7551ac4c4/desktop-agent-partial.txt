@@ -1,0 +1,3 @@
+驗收證據： docs/testing/0.7.0/desktop-agent-pXJP2k
+read partial 
+partial OK

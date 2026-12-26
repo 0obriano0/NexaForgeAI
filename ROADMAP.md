@@ -9,3 +9,5 @@
 - 0.6.0 整合圖片、影片及單圖轉 3D。Blender 腳本、進階減面、語音與模型評測另排。[後續驗收範圍](docs/planning/PRODUCT-SPEC.md#c-3d-工作室後續排程)
 
 各期通過[驗收條件](docs/planning/PRODUCT-SPEC.md)後再確認下一期。[實際進度](PROJECT_STATUS.md)另列。
+
+- 0.7.0 [本機 AI 團隊](docs/planning/PRODUCT-SPEC.md#v070-本機-ai-團隊)涵蓋本地分工、故事製片、分類與單張看圖。大模型先盲選，尚未指定高品質選項。

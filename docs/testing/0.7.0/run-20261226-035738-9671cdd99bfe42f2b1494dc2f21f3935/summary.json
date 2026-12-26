@@ -1,0 +1,26 @@
+{
+    "version":  "0.7.0",
+    "phase":  "VerifyRestart",
+    "started":  "2026-12-26T03:57:38.0883702+08:00",
+    "latestUpdate":  "2026-12-26T03:57:39.8206334+08:00",
+    "cases":  [
+                  {
+                      "name":  "preflight",
+                      "exitCode":  0,
+                      "seconds":  0.63,
+                      "log":  "preflight.txt"
+                  },
+                  {
+                      "name":  "restart-gate2",
+                      "exitCode":  0,
+                      "seconds":  0.52,
+                      "log":  "restart-gate2.txt"
+                  },
+                  {
+                      "name":  "restart-gate3",
+                      "exitCode":  0,
+                      "seconds":  0.51,
+                      "log":  "restart-gate3.txt"
+                  }
+              ]
+}

@@ -314,6 +314,14 @@ mod tests {
             "name":"測試模型","category":"llm","format":"gguf",
             "files":[{"role":"model","path":path,"sha256":"0".repeat(64)}]
         });
+        let auxiliary = serde_json::json!({
+            "category":"auxiliary","format":"gguf","files":[{"role":"mmproj","path":"missing.gguf"}]
+        });
+        fs::write(root.join("models.json"),serde_json::json!({"models":[entry("chat.gguf"),auxiliary]}).to_string()).unwrap();
+        let mut warnings=Vec::new();
+        let mut invalid=Vec::new();
+        assert_eq!(scan(&root,&mut warnings,&mut invalid).unwrap().len(),1);
+        assert!(warnings.is_empty() && invalid.is_empty());
         let manifest = serde_json::json!({"models":[entry("chat.gguf"), entry("../outside.gguf"), false]});
         fs::write(root.join("models.json"), manifest.to_string()).unwrap();
         let models = scan(&root,&mut vec![],&mut vec![]).unwrap();

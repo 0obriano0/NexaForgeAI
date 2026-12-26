@@ -72,11 +72,12 @@ fn session_key() -> Result<String,String> {
     Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
 }
 
-fn launch(exe: PathBuf, model: PathBuf, context:u32, gpu_layers:Option<u32>, cpu_moe:Option<u32>, log: &Arc<Log>) -> Result<Running,String> {
+fn launch(exe: PathBuf, model: PathBuf, context:u32, gpu_layers:Option<u32>, cpu_moe:Option<u32>, projector:Option<&std::path::Path>, log: &Arc<Log>) -> Result<Running,String> {
     if !exe.is_absolute() || !exe.is_file() || !model.is_absolute() || !model.is_file() {
         return Err("引擎與模型都需要現有檔案的完整路徑。".into());
     }
-    let listener = TcpListener::bind(("127.0.0.1",8080)).or_else(|_| TcpListener::bind(("127.0.0.1",0)))
+    let listener = (if projector.is_some() {TcpListener::bind(("127.0.0.1",0))}
+        else {TcpListener::bind(("127.0.0.1",8080)).or_else(|_| TcpListener::bind(("127.0.0.1",0)))})
         .map_err(|e| format!("無法配置本機連接埠：{e}"))?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
     let key = session_key()?;
@@ -94,9 +95,14 @@ fn launch(exe: PathBuf, model: PathBuf, context:u32, gpu_layers:Option<u32>, cpu
         log.push(&format!("要求 MoE 專家分載：--n-gpu-layers all --n-cpu-moe {n}。"));
         command.args(["--n-cpu-moe",&n.to_string()]);
     }
+    if let Some(path)=projector {
+        command.arg("--mmproj").arg(path).args(["--image-max-tokens","280","--batch-size","2048"]);
+    } else {
+        command.arg("--no-mmproj");
+    }
     command.args(["--host","127.0.0.1","--port",&port.to_string(),"--no-ui","--device","CUDA0",
         "--log-verbosity",if cpu_moe.is_some() { "5" } else { "4" },"--log-colors","off",
-        "--offline","--lazy-mode","auto","--no-mmproj","--fit","off","--n-gpu-layers",&gpu_layers.map_or_else(|| "all".into(), |n| n.to_string()),"--ctx-size",&context.to_string(),"--no-context-shift","--reasoning","auto","--reasoning-format","deepseek","--parallel","1",
+        "--offline","--lazy-mode","auto","--fit","off","--n-gpu-layers",&gpu_layers.map_or_else(|| "all".into(), |n| n.to_string()),"--ctx-size",&context.to_string(),"--no-context-shift","--reasoning","auto","--reasoning-format","deepseek","--parallel","1",
         "--alias","nexaforge-local","-m"]).arg(&model)
         .creation_flags(0x08000000).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     drop(listener);
@@ -120,6 +126,14 @@ impl Runtime {
     pub fn logs(&self) -> Vec<String> { self.log.entries() }
 
     pub fn start_config(&self,exe:PathBuf, model:PathBuf, name:String, ctx:u32, gpu_layers:Option<u32>, cpu_moe:Option<u32>) -> Result<(),String> {
+        self.start_inner(exe,model,name,ctx,gpu_layers,cpu_moe,None)
+    }
+
+    pub(crate) fn start_vision(&self,exe:PathBuf, model:PathBuf, name:String, ctx:u32, projector:&std::path::Path) -> Result<(),String> {
+        self.start_inner(exe,model,name,ctx,None,None,Some(projector))
+    }
+
+    fn start_inner(&self,exe:PathBuf, model:PathBuf, name:String, ctx:u32, gpu_layers:Option<u32>, cpu_moe:Option<u32>, projector:Option<&std::path::Path>) -> Result<(),String> {
         if let Some(n) = cpu_moe {
             if gpu_layers.is_some() || n == 0 || n > i32::MAX as u32 {
                 return Err("MoE 專家分載需指定正整數層數，且不可同時設定 GPU 層數。".into());
@@ -135,7 +149,7 @@ impl Runtime {
             state.generation += 1;
             state.name = Some(name);
             state.error = None;
-            match launch(exe,model,ctx,gpu_layers,cpu_moe,&self.log) {
+            match launch(exe,model,ctx,gpu_layers,cpu_moe,projector,&self.log) {
                 Ok(p) => state.process = Some(p),
                 Err(e) => { self.fail(&mut state,&e); return Err(e); }
             }
@@ -228,6 +242,18 @@ impl Runtime {
         if !system.is_empty() { messages.push(json!({"role":"system","content":system})); }
         messages.push(json!({"role":"user","content":prompt}));
         self.request(|port,key| infer(port,key,messages,limit,&self.log))
+    }
+
+    pub(crate) fn ask_vision(&self,messages:Vec<Value>)->Result<String,String>{
+        self.request(|port,key|{
+            let response=client()?.post(format!("http://127.0.0.1:{port}/v1/chat/completions"))
+                .bearer_auth(key).timeout(Duration::from_secs(180))
+                .json(&payload(messages,1024,false,false)?).send()
+                .map_err(|e|if e.is_timeout() {"看圖推理逾時。"} else {"本機看圖推理連線中斷。"})?;
+            let body=read_json(response)?;
+            body["choices"][0]["message"]["content"].as_str().map(str::trim)
+                .filter(|s|!s.is_empty()).map(str::to_owned).ok_or_else(||"看圖模型沒有傳回正式回答。".into())
+        })
     }
 
     pub fn stream(&self,messages:Vec<Value>,limit:u32,thinking:bool,cancel:&AtomicBool,emit:impl FnMut(&str,bool)->Result<(),String>) -> Result<String,String> {

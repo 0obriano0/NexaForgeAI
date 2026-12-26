@@ -242,7 +242,7 @@ async function run(modelName) {
       }
     }
     verifyFixtures()
-    const dir = new URL('../docs/testing/0.6.0/', import.meta.url)
+    const dir = new URL('../docs/testing/0.7.0/', import.meta.url)
     mkdirSync(dir, { recursive: true })
     writeFileSync(new URL('gate5-' + Date.now() + '.json', dir), report + '\n', { flag: 'wx' })
     console.log(report)

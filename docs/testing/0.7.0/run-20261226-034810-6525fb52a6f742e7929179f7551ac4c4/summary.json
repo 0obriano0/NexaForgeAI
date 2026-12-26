@@ -1,0 +1,152 @@
+{
+    "version":  "0.7.0",
+    "phase":  "Run",
+    "started":  "2026-12-26T03:48:10.6878430+08:00",
+    "latestUpdate":  "2026-12-26T03:54:26.7672046+08:00",
+    "cases":  [
+                  {
+                      "name":  "preflight",
+                      "exitCode":  0,
+                      "seconds":  0.54,
+                      "log":  "preflight.txt"
+                  },
+                  {
+                      "name":  "prepare-gate2",
+                      "exitCode":  0,
+                      "seconds":  0.07,
+                      "log":  "prepare-gate2.txt"
+                  },
+                  {
+                      "name":  "prepare-gate3",
+                      "exitCode":  0,
+                      "seconds":  0.05,
+                      "log":  "prepare-gate3.txt"
+                  },
+                  {
+                      "name":  "prepare-gate4",
+                      "exitCode":  0,
+                      "seconds":  0.06,
+                      "log":  "prepare-gate4.txt"
+                  },
+                  {
+                      "name":  "prepare-gate5",
+                      "exitCode":  0,
+                      "seconds":  0.05,
+                      "log":  "prepare-gate5.txt"
+                  },
+                  {
+                      "name":  "regression-060-gemma",
+                      "exitCode":  0,
+                      "seconds":  13.98,
+                      "log":  "regression-060-gemma.txt"
+                  },
+                  {
+                      "name":  "regression-060-qwen",
+                      "exitCode":  0,
+                      "seconds":  32.08,
+                      "log":  "regression-060-qwen.txt"
+                  },
+                  {
+                      "name":  "desktop-agent-diff",
+                      "exitCode":  0,
+                      "seconds":  10.62,
+                      "log":  "desktop-agent-diff.txt"
+                  },
+                  {
+                      "name":  "desktop-agent-partial",
+                      "exitCode":  0,
+                      "seconds":  11.18,
+                      "log":  "desktop-agent-partial.txt"
+                  },
+                  {
+                      "name":  "desktop-agent-lock",
+                      "exitCode":  0,
+                      "seconds":  13.31,
+                      "log":  "desktop-agent-lock.txt"
+                  },
+                  {
+                      "name":  "regression-051",
+                      "exitCode":  0,
+                      "seconds":  12.98,
+                      "log":  "regression-051.txt"
+                  },
+                  {
+                      "name":  "medium-benchmark",
+                      "exitCode":  0,
+                      "seconds":  131.44,
+                      "log":  "medium-benchmark.txt"
+                  },
+                  {
+                      "name":  "medium-coverage",
+                      "exitCode":  1,
+                      "seconds":  0.51,
+                      "log":  "medium-coverage.txt"
+                  },
+                  {
+                      "name":  "fixed-benchmark",
+                      "exitCode":  0,
+                      "seconds":  66.83,
+                      "log":  "fixed-benchmark.txt"
+                  },
+                  {
+                      "name":  "fixed-benchmark-threshold",
+                      "exitCode":  0,
+                      "seconds":  0.1,
+                      "log":  "fixed-benchmark-threshold.txt"
+                  },
+                  {
+                      "name":  "gate1",
+                      "exitCode":  0,
+                      "seconds":  3.16,
+                      "log":  "gate1.txt"
+                  },
+                  {
+                      "name":  "gate2",
+                      "exitCode":  0,
+                      "seconds":  14.28,
+                      "log":  "gate2.txt"
+                  },
+                  {
+                      "name":  "gate3",
+                      "exitCode":  0,
+                      "seconds":  15.85,
+                      "log":  "gate3.txt"
+                  },
+                  {
+                      "name":  "gate4",
+                      "exitCode":  0,
+                      "seconds":  18.93,
+                      "log":  "gate4.txt"
+                  },
+                  {
+                      "name":  "approval-replay",
+                      "exitCode":  0,
+                      "seconds":  1.42,
+                      "log":  "approval-replay.txt"
+                  },
+                  {
+                      "name":  "gate5",
+                      "exitCode":  0,
+                      "seconds":  15.78,
+                      "log":  "gate5.txt"
+                  },
+                  {
+                      "name":  "desktop-smoke",
+                      "exitCode":  0,
+                      "seconds":  6.15,
+                      "log":  "desktop-smoke.txt"
+                  },
+                  {
+                      "name":  "store-smoke",
+                      "exitCode":  0,
+                      "seconds":  6.18,
+                      "log":  "store-smoke.txt"
+                  },
+                  {
+                      "name":  "studio-timing",
+                      "exitCode":  0,
+                      "seconds":  0.4,
+                      "log":  "studio-timing.txt"
+                  }
+              ]
+}

@@ -9,17 +9,25 @@ from datetime import datetime, timezone, timedelta
 
 root = Path(__file__).resolve().parents[1]
 stage, mode = sys.argv[1:]
-assert stage in ("1","2","3","4","5","051","060") and mode in ("list", "save")
+assert stage in ("1","2","3","4","5","051","060","070") and mode in ("list", "save")
 def git(*args):
     return subprocess.check_output(["git", "--no-optional-locks", *args], cwd=root).decode("utf8").split("\0")
 
-creative = stage == "060"
-patch = stage == "051"
-target = root / "docs/testing/0.6.0/files.md" if creative else root / "docs/testing/0.5.1/files.md" if patch else root / f"docs/testing/0.5.0/files-{stage}.md"
+versions = {
+    "051": ("v0.5.1", "0.5.0 223c957"),
+    "060": ("v0.6.0", "0.5.1 6490a3e"),
+    "070": ("v0.7.0", "0.6.0 04cf54e"),
+}
+label, start = versions.get(stage, (f"階段 {stage}", "0.4.2"))
+if stage in versions:
+    target = root / "docs/testing" / label[1:] / "files.md"
+else:
+    target = root / f"docs/testing/0.5.0/files-{stage}.md"
+
 if mode == "list":
     changes = sorted({s[3:] for s in git("status", "--porcelain", "-uall", "-z") if s} |
                      {target.relative_to(root).as_posix()})
-    label, start = ("v0.6.0","0.5.1 6490a3e") if creative else ("v0.5.1", "0.5.0 223c957") if patch else (f"階段 {stage}", "0.4.2")
+    target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(f"# {label} 累積提交清單\n\n由使用者親手操作 Git。從 {start} 基準累計，含驗收及交接文件。\n\n" +
                       "".join(f"- `{f}`\n" for f in changes), encoding="utf8")
     print(len(changes))
@@ -27,7 +35,7 @@ if mode == "list":
 date = datetime.now(timezone(timedelta(hours=8))).date()
 base = Path("E:/NexaForgeData/snapshots")
 assert base.resolve() == base
-out = base / (f"{date}-v0.6.0" if creative else f"{date}-v0.5.1" if patch else f"{date}-stage{stage}")
+out = base / (f"{date}-{label}" if stage in versions else f"{date}-stage{stage}")
 out.mkdir(parents=True, exist_ok=not (out / "SHA256.json").exists())
 assert out.resolve() == out
 manifest = {}

@@ -15,6 +15,7 @@ const kind = ref<CreativeKind>('image')
 const prompt = ref('')
 const width = ref<number | ''>(1024), height = ref<number | ''>(1024), count = ref<number | ''>(1)
 const random = ref(true), seed = ref<number | ''>(0)
+const secondId = ref('')
 const sourceId = ref(''), clipToAdd = ref(''), clips = ref<string[]>([])
 const showSource = ref(false)
 const selectedId = ref('')
@@ -46,6 +47,7 @@ const canUseStudio = computed(() => !!studio.status?.install.ready && !studio.st
 const issue = computed(() => {
   if (usesPrompt.value && !prompt.value.trim()) return '請輸入創作提示詞。'
   if (usesPrompt.value && promptBytes.value > 6000) return '提示詞最多 6,000 位元組，請縮短內容。'
+  if (kind.value === 'edit' && secondId.value && (secondId.value===sourceId.value || !imageSources.value.some(job=>job.id===secondId.value))) return '請為第二張參考圖選擇另一件可用的圖片，或改用單圖。'
   if (wantsSource.value && !source.value) return kind.value === 'turntable' ? '請選擇已完成的 3D 作品。' : '請選擇已完成的圖片。'
   if (kind.value === 'join' && (clips.value.length < 2 || clips.value.length > 16 || clips.value.some(id => !videoSources.value.some(job => job.id === id)))) return '請依播放順序選擇 2 至 16 段已完成的影片。'
   if (imageSize.value && ![width.value, height.value].every(n => typeof n === 'number' && n >= 512 && n <= 1280 && n % 32 === 0)) return '寬與高須為 512 至 1280 間的 32 倍數。'
@@ -72,6 +74,7 @@ function selectPane(next: typeof pane.value) { notice.value = ''; pane.value = n
 function openWork(id: string) { selectedId.value = id; selectPane('works') }
 function openCreate(next: CreativeKind, id = '') {
   kind.value = next
+  secondId.value = ''
   sourceId.value = id
   selectPane('create')
 }
@@ -90,6 +93,7 @@ function moveClip(index: number, offset: number) {
 function redo(job: CreativeJob) {
   if (job.kind === 'import') return
   openCreate(job.kind, job.inputs[0] ?? '')
+  if (job.kind === 'edit') secondId.value = job.inputs[1] ?? ''
   prompt.value = job.prompt
   if (job.kind === 'join') clips.value = [...job.inputs]
   if (job.kind === 'image' || job.kind === 'edit') { width.value = job.width; height.value = job.height; count.value = 1 }
@@ -105,7 +109,7 @@ async function submit() {
     seed: kind.value === 'join' ? 0 : random.value ? crypto.getRandomValues(new Uint32Array(1))[0] : Number(seed.value),
     width: imageSize.value ? Number(width.value) : wide ? 1024 : 512,
     height: imageSize.value ? Number(height.value) : wide ? 576 : kind.value === 'mesh' ? 512 : 288,
-    inputs: kind.value === 'join' ? [...clips.value] : wantsSource.value ? [sourceId.value] : [],
+    inputs: kind.value === 'join' ? [...clips.value] : wantsSource.value ? (kind.value==='edit' && secondId.value ? [sourceId.value,secondId.value] : [sourceId.value]) : [],
     count: imageSize.value ? Number(count.value) : 1,
   }
   const ids = await studio.submit(request)
@@ -195,8 +199,16 @@ async function deleteWork() {
               <option v-for="job in sourceChoices" :key="job.id" :value="job.id">{{ title(job) }}{{ job.prompt ? ' · ' + job.prompt : '' }}</option>
             </select>
           </label>
+          <label class="creative-field" v-if="kind==='edit'">第二張參考圖（選用）
+            <select v-model="secondId" data-testid="studio-source-extra">
+              <option value="">單圖修改</option>
+              <option v-if="secondId && !imageSources.some(job=>job.id===secondId)" :value="secondId">原來源已無法取得</option>
+              <option v-for="job in imageSources" :key="job.id" :value="job.id" :disabled="job.id===sourceId">{{ title(job) }} · {{ job.prompt }}</option>
+            </select>
+          </label>
           <button v-if="source" type="button" class="creative-text-button" :aria-expanded="showSource" @click="showSource = !showSource">{{ showSource ? '收合來源預覽' : '預覽來源' }}</button>
           <MediaPreview v-if="source && showSource" :job="source" />
+          <MediaPreview v-if="showSource && kind==='edit' && secondId && jobMap.has(secondId)" :job="jobMap.get(secondId)!" />
         </template>
 
         <template v-if="kind === 'join'">

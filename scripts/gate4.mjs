@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const fixtures = fileURLToPath(new URL('../.cache/agent-fixtures', import.meta.url))
 const root = join(fixtures, 'check')
 const outside = join(fixtures, 'outside-gate4')
-const reports = fileURLToPath(new URL('../docs/testing/0.6.0/', import.meta.url))
+const reports = fileURLToPath(new URL('../docs/testing/0.7.0/', import.meta.url))
 const terminal = new Set(['done', 'error', 'cancelled'])
 const active = new Set(['running', 'paused', 'approval'])
 const keyPath = value => value.replaceAll('\\', '/').replace(/^\/\/\?\//, '').toLowerCase()
@@ -381,7 +381,11 @@ async function verify(mode) {
       assert(records.every(task => terminal.has(task.state)))
       mkdirSync(reports, { recursive: true })
       const evidence = join(reports, 'gate4-' + Date.now() + '.json')
-      writeFileSync(evidence, JSON.stringify({ model: mode, results, tasks: records }, null, 2), { flag: 'wx' })
+      const profile = process.env.USERPROFILE
+      const redact = (_, value) => typeof value === 'string' && profile
+        ? value.replaceAll(profile, '[使用者目錄]').replaceAll(profile.replaceAll('\\', '/'), '[使用者目錄]')
+        : value
+      writeFileSync(evidence, JSON.stringify({ model: mode, results, tasks: records }, redact, 2), { flag: 'wx' })
       console.log(JSON.stringify({ model: mode, results, evidence }, null, 2))
     } finally {
       const snapshot = await status().catch(() => ({ tasks: [] }))

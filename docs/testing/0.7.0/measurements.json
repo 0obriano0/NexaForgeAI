@@ -1,0 +1,184 @@
+[
+  {
+    "test": 1,
+    "button": "A",
+    "model": "Qwen Image Edit 2511",
+    "time": 294.36,
+    "seed": 7003,
+    "gpu": 15086,
+    "ram": 51131,
+    "start": [
+      3683,
+      35054
+    ],
+    "sha256": "00e32f160b26259b41998643e98d0593230abb7b52332df99723499471b3399b"
+  },
+  {
+    "test": 1,
+    "button": "B",
+    "model": "FLUX.2 klein 4B",
+    "time": 48.95,
+    "seed": 7003,
+    "gpu": 15363,
+    "ram": 47881,
+    "start": [
+      4455,
+      42506
+    ],
+    "sha256": "879bdaaef7eb0cc1b3307bc5d8029e529fd98daaf318e715c3d55d45727d5417"
+  },
+  {
+    "test": 2,
+    "button": "A",
+    "model": "Qwen Image Edit 2511",
+    "time": 245.46,
+    "seed": 7004,
+    "gpu": 14920,
+    "ram": 49927,
+    "start": [
+      2887,
+      35927
+    ],
+    "sha256": "adcc392f02473ad7d085f83ef063bce3bd4ea72d80576515a9a8ff036e4d39e6"
+  },
+  {
+    "test": 2,
+    "button": "B",
+    "model": "FLUX.2 klein 4B",
+    "time": 41.66,
+    "seed": 7004,
+    "gpu": 14967,
+    "ram": 45546,
+    "start": [
+      4694,
+      40078
+    ],
+    "sha256": "744b718cbf4faa3156c44e73c41d832eddabad556aedabcbfbfb2ea8b8842bb8"
+  },
+  {
+    "test": 3,
+    "button": "A",
+    "model": "Wan 2.2 TI2V 5B",
+    "time": 108.36,
+    "seed": 7101,
+    "gpu": 15045,
+    "ram": 47264,
+    "start": [
+      3738,
+      41650
+    ],
+    "sha256": "7459389fac122482133e0254bd726b3135655f2281fb5b722e20692c80605c76"
+  },
+  {
+    "test": 3,
+    "button": "B",
+    "model": "Wan 2.2 I2V 14B",
+    "time": 320.54,
+    "seed": 7101,
+    "gpu": 14073,
+    "ram": 61847,
+    "start": [
+      3648,
+      37484
+    ],
+    "sha256": "d436a276018e41f60b30599daaf6fa38e494f9a9caff62f0f6c91dcdc4fae24e"
+  },
+  {
+    "test": 3,
+    "button": "C",
+    "model": "Wan 2.2 I2V 14B + LightX2V",
+    "time": 75.61,
+    "seed": 7101,
+    "gpu": 14515,
+    "ram": 56921,
+    "start": [
+      3634,
+      37453
+    ],
+    "sha256": "434d6db4ab494ca6ed23c7c7bb53ee06df3a2b8aab44a0e3134a23d92b8cc979"
+  },
+  {
+    "test": 4,
+    "button": "A",
+    "model": "Wan 2.2 I2V 14B + LightX2V",
+    "time": 59.19,
+    "seed": 7102,
+    "gpu": 14613,
+    "ram": 55853,
+    "start": [
+      3578,
+      37210
+    ],
+    "sha256": "a2b2afda22afefaab4503db478bd6794fd5852891ae718dd1f930341e16a9257"
+  },
+  {
+    "test": 4,
+    "button": "B",
+    "model": "Wan 2.2 TI2V 5B",
+    "time": 106.83,
+    "seed": 7102,
+    "gpu": 15305,
+    "ram": 49076,
+    "start": [
+      3945,
+      40769
+    ],
+    "sha256": "113eb985504f81309572da7d299995dda9531fb7802f6c5393bf157ef2c6cf14"
+  },
+  {
+    "test": 4,
+    "button": "C",
+    "model": "Wan 2.2 I2V 14B",
+    "time": 334.21,
+    "seed": 7102,
+    "gpu": 14041,
+    "ram": 62097,
+    "start": [
+      3648,
+      36154
+    ],
+    "sha256": "af5562732046b768945dd27b651ccdd7c023c7d0ba1b6bb7812eaf1bdf8c2a12"
+  },
+  {
+    "test": 5,
+    "button": "A",
+    "model": "Wan 2.2 I2V 14B",
+    "time": 328.66,
+    "seed": 7103,
+    "gpu": 13977,
+    "ram": 62038,
+    "start": [
+      3659,
+      35325
+    ],
+    "sha256": "04e1648c6ad01af09712b653b72dda721b9e26daaaf9fcb1f8f07aef2c847992"
+  },
+  {
+    "test": 5,
+    "button": "B",
+    "model": "Wan 2.2 TI2V 5B",
+    "time": 76.67,
+    "seed": 7103,
+    "gpu": 15205,
+    "ram": 45107,
+    "start": [
+      5039,
+      42635
+    ],
+    "sha256": "00d70e649bc723e8c8e6b442b4c893295e80a77214e0d81bf2b4093cd705835e"
+  },
+  {
+    "test": 5,
+    "button": "C",
+    "model": "Wan 2.2 I2V 14B + LightX2V",
+    "time": 61.11,
+    "seed": 7103,
+    "gpu": 14230,
+    "ram": 56439,
+    "start": [
+      3579,
+      37111
+    ],
+    "sha256": "034b291af7f44d94de95983e3bc984e9ab88fa23db355c471c7c35fa659c49b9"
+  }
+]

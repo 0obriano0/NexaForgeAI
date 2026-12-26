@@ -17,11 +17,12 @@ pub async fn backup_list(state:State<'_,Shared>)->Result<Backups,String>{
 }
 
 #[tauri::command]
-pub async fn backup_restore(state:State<'_,Shared>,name:String,confirmed:bool)->Result<String,String>{
+pub async fn backup_restore(team:State<'_,crate::team::TeamState>,state:State<'_,Shared>,name:String,confirmed:bool)->Result<String,String>{
     if !confirmed {return Err("請先確認取代對話資料。".into())}
+    let team=team.inner().clone();
     operation(state, move|m|{
         let _guard=m.exclusive.try_lock().map_err(|_|"尚有工作執行中，請稍後還原。")?;
-        backup::restore(&db(m),&name)
+        team.restore(&db(m),&name)
     }).await
 }
 

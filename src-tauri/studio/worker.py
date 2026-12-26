@@ -108,8 +108,10 @@ def workflow(task):
                       temporal_size=32, temporal_overlap=8)
     else:
         neg = node("ConditioningZeroOut", conditioning=pos)
-        if source:
-            ref = node("VAEEncode", pixels=source, vae=vae)
+        # One independently encoded latent per reference. Keep the single-image workflow intact.
+        for i in range(len(task["files"])):
+            pixels = source if not i else node("LoadImage", image=f"input{i}.png")
+            ref = node("VAEEncode", pixels=pixels, vae=vae)
             pos = node('ReferenceLatent', conditioning=pos, latent=ref)
             neg = node('ReferenceLatent', conditioning=neg, latent=ref)
         latent = node("EmptyFlux2LatentImage", **size, batch_size=1)
@@ -262,14 +264,19 @@ def run(t):
     if t['files']:
         from PIL import Image, ImageOps
         (base/'input').mkdir(exist_ok=True)
-        with Image.open(t['files'][0]) as im:
-            if im.width*im.height>25000000 or im.format not in ('PNG','JPEG','WEBP'):
-                raise ValueError("請使用 2500 萬像素內的 PNG、JPEG 或 WebP")
-            im=ImageOps.exif_transpose(im).convert('RGB')
-            if kind=='edit':
-                im=ImageOps.fit(im,(t['width'],t['height']))
-            if kind=='mesh': im=foreground(im)
-            im.save(base/'input/input.png')
+        for i,path in enumerate(t['files']):
+            with Image.open(path) as im:
+                if im.width*im.height>25000000 or im.format not in ('PNG','JPEG','WEBP'):
+                    raise ValueError("請使用 2500 萬像素內的 PNG、JPEG 或 WebP")
+                im=ImageOps.exif_transpose(im).convert('RGB')
+                if kind=='edit':
+                    if len(t['files'])==1:
+                        im=ImageOps.fit(im,(t['width'],t['height']))
+                    else:
+                        im.thumbnail((640,640))
+                        im=ImageOps.pad(im, (640,640), color='white')
+                if kind=='mesh': im=foreground(im)
+                im.save(base/'input'/(f'input{i}.png' if i else 'input.png'))
     asyncio.run(render(t,base))
     files=sorted((base/'output').glob('frame*.png'))
     if kind=='video':
@@ -290,7 +297,7 @@ if __name__=="__main__":
         result=run(task)
         # Only remove private intermediates after the encoder has closed the result.
         work=Path(task['work'])
-        for folder,pattern in [('input','input.png'),('output','frame*.png'),('output','object*.glb')]:
+        for folder,pattern in [('input','input.png'),('input','input1.png'),('output','frame*.png'),('output','object*.glb')]:
             parent=work/folder
             if parent.is_dir() and not parent.is_symlink() and not parent.is_junction():
                 for path in parent.glob(pattern):

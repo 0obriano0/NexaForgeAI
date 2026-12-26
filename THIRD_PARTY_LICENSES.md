@@ -70,3 +70,11 @@
 - [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) 及其 [Comfy-Org 版本](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B)、[Qwen3 4B](https://huggingface.co/Qwen/Qwen3-4B) 與 VAE 採 Apache-2.0。共用識別碼為 `flux-2-klein-4b`、`qwen-3-4b`、`flux2-vae`。
 - [Wan 2.2 TI2V 5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B)、[UMT5 XXL](https://huggingface.co/google/umt5-xxl)、[Comfy-Org 權重與 VAE](https://huggingface.co/Comfy-Org/Wan-2.2) 採 Apache-2.0。識別碼為 `wan2.2-ti2v-5b-fp16`、`umt5-xxl-fp8-e4m3fn-scaled`、`wan2.2-vae`。Apache-2.0 再散布須保留授權、著作權與適用的 NOTICE，標明修改。
 - [TRELLIS.2](https://huggingface.co/microsoft/TRELLIS.2-4B) 的 [Comfy-Org 轉檔](https://huggingface.co/Comfy-Org/TRELLIS.2)主模型 `trellis-2-int8-convrot`、`trellis-2-shape-vae-bf16` 和 `trellis-2-texture-vae-bf16` 採 MIT，保留授權及著作權。影像編碼器 `dino-v3-vit-l` 適用 [Meta DINOv3 條款](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md)，使用者已同意本次使用。遵守用途與貿易限制、再散布附約及研究發表致謝。未取用 MoGe、Pixal3D、額外去背模型或騰訊權重。
+
+## 0.7.0 本機驗收權重
+
+以下均為 Apache-2.0，允許商用。權重留在共用模型庫，不隨安裝檔發布。若另行散布須保留適用的授權、歸屬及 NOTICE，修改時標示變更。逐檔來源、固定修訂、大小、相依項與 SHA-256 見[下載登記](docs/testing/0.7.0/downloads.json)。
+
+- [Google Gemma 4 12B QAT](https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf) 的官方視覺投影檔，搭配原有文字模型。
+- [Wan 2.2 I2V A14B](https://huggingface.co/Wan-AI/Wan2.2-I2V-A14B) 的高、低噪聲權重、Wan 2.1 VAE 及 [LightX2V](https://huggingface.co/lightx2v/Wan2.2-Lightning) 對應加速權重，採 [Comfy-Org 版本](https://huggingface.co/Comfy-Org/Wan-2.2)，共用既有 UMT5。
+- [Qwen Image Edit 2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) 的 [FP8 混合權重](https://huggingface.co/Comfy-Org/Qwen-Image-Edit)，搭配 [Qwen2.5 VL 與 VAE](https://huggingface.co/Comfy-Org/Qwen-Image)。沿用獨立 ComfyUI，沒有新增節點或散布其程式碼。

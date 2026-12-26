@@ -105,6 +105,12 @@ fn same(a:&Path,b:&Path)->bool{
  a==b || a.to_string_lossy().replace('/',"\\").eq_ignore_ascii_case(&b.to_string_lossy().replace('/',"\\"))
 }
 impl Manager {
+    pub(crate) fn vision_executable(&self)->Result<PathBuf,String> {
+        let dir=self.location();
+        validate(&dir)?;
+        Ok(dir.join("llama-server.exe"))
+    }
+
     pub fn new(folder:PathBuf)->Shared {
         Arc::new(Self{auto_moe:false.into(),backup_error:Mutex::default(),exclusive:Mutex::default(),
             gpu:Mutex::default(),cancelled:false.into(),chat_cancelled:false.into(),runtime:Runtime::new(folder.join("logs")), db:folder.join("settings.sqlite3"),

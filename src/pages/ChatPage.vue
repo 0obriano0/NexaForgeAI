@@ -8,13 +8,18 @@ import {
 } from 'lucide-vue-next'
 import ExportChat from '../components/ExportChat.vue'
 import MessageBody from '../components/MessageBody.vue'
+import VisionAsk from '../components/VisionAsk.vue'
+import TeamWorkspace from '../components/team/TeamWorkspace.vue'
 import type { KnowledgeSource } from '../chats'
 import { unpackQuestion, useChats } from '../stores/chats'
 import { useKnowledge } from '../stores/knowledge'
+import { useTeam } from '../stores/team'
 import '../chat.css'
 
 const c = useChats()
 const kb = useKnowledge()
+const teams = useTeam()
+const teamNode = computed(() => c.currentId === null ? undefined : teams.byNode.get(c.currentId))
 const transcript = ref<HTMLElement | null>(null)
 const sourceDialog = ref<HTMLDialogElement>()
 const activeSource = ref<KnowledgeSource>()
@@ -24,7 +29,7 @@ const following = ref(true)
 const lastMessage = computed(() => c.messages.at(-1))
 const canRequest = computed(() => !!c.current && !c.busy && !c.blocked)
 const canSend = computed(() => canRequest.value && !!c.draft.trim() && !c.attachmentIssue && !c.attachmentReading)
-const canAttach = computed(() => !!c.current && !c.busy && !c.loading && !c.forking && !c.attachmentReading && !c.restoring && !c.editing)
+const canAttach = computed(() => !teamNode.value && !!c.current && !c.busy && !c.loading && !c.forking && !c.attachmentReading && !c.restoring && !c.editing)
 const canFork = computed(() => !c.busy && !c.loading && !c.forking && !c.attachmentReading && !c.editing && !c.restoring)
 let active = true
 let stopDrop: (()=>void) | undefined
@@ -169,7 +174,8 @@ function onComposerKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <section class="chat-page" aria-label="AI 對話">
+  <TeamWorkspace v-if="teamNode" :team="teamNode.team" :step-id="teamNode.step?.id" />
+  <section v-else class="chat-page" aria-label="AI 對話">
     <template v-if="c.current">
       <div class="chat-heading">
         <div class="chat-heading-title">
@@ -198,6 +204,7 @@ function onComposerKeydown(event: KeyboardEvent) {
       </div>
 
       <div class="chat-context" :key="c.current.id">
+        <button type="button" class="chat-tool-button team-chat-entry" data-testid="team-create-from-chat" :disabled="c.busy || teams.pending" @click="teams.showCreator(c.current.id)">建立 AI 團隊</button>
         <details class="chat-prompt">
           <summary><ChevronDown aria-hidden="true" />系統提示<span v-if="c.promptSource">{{ c.promptSource }}</span></summary>
           <div class="chat-prompt-panel" tabindex="0">{{ c.effectivePrompt || '未設定系統提示' }}</div>
@@ -292,6 +299,7 @@ function onComposerKeydown(event: KeyboardEvent) {
         </details>
         <div class="chat-compose-box">
           <button type="button" class="chat-icon-button" aria-label="附加檔案" title="附加檔案或將檔案拖到對話" :disabled="!canAttach" @click="c.readAttachments('pick')"><Paperclip aria-hidden="true" /></button>
+          <VisionAsk />
           <textarea ref="composerInput" v-model="c.draft" rows="2" aria-label="輸入訊息" placeholder="輸入訊息…" aria-describedby="chat-keyboard-hint" @keydown="onComposerKeydown"></textarea>
           <button v-if="c.busy" type="button" class="chat-send chat-stop" @click="c.cancel()"><Square aria-hidden="true" /><span>停止</span></button>
           <button v-else type="submit" class="chat-send" aria-label="送出訊息" title="送出訊息" :disabled="!canSend"><ArrowUp aria-hidden="true" /><span>送出</span></button>
@@ -306,6 +314,7 @@ function onComposerKeydown(event: KeyboardEvent) {
       <h1>AI 對話</h1>
       <p>從側欄選擇一段對話，或建立新對話。</p>
       <button type="button" class="chat-send" :disabled="c.busy" @click="c.newChat(null)"><Plus aria-hidden="true" />新增對話</button>
+      <button type="button" class="chat-tool-button" data-testid="team-create-from-chat" :disabled="c.busy || teams.pending" @click="teams.showCreator()">建立 AI 團隊</button>
       <p v-if="c.error" class="chat-problem" role="alert">{{ c.error }}</p>
     </div>
     <dialog ref="sourceDialog" class="chat-source-dialog" aria-labelledby="chat-source-title">

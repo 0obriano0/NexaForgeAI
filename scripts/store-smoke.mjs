@@ -8,12 +8,13 @@ try {
   const page = browser.contexts()[0].pages().find(p => new URL(p.url()).origin === 'http://127.0.0.1:1420')
   assert(page)
   const call = (cmd, args) => page.evaluate(([cmd,args]) => window.__TAURI_INTERNALS__.invoke(cmd,args),[cmd,args])
+  assert.match(await call('plugin:app|identifier'), /\.smoke$/)
   assert.equal(await call('plugin:window|is_visible'),false)
   assert.equal(await call('plugin:window|is_focused'),false)
   const cdp = await page.context().newCDPSession(page)
   const key = name => page.getByRole('button',{name,exact:true})
-  mkdirSync('docs/testing/0.6.0', {recursive:true})
-  const root = mkdtempSync('docs/testing/0.6.0/store-') + '/'
+  mkdirSync('docs/testing/0.7.0', {recursive:true})
+  const root = mkdtempSync('docs/testing/0.7.0/store-') + '/'
   console.log('驗收證據：', root)
   const errors = []
   page.on('pageerror',e=>errors.push(e.message))
